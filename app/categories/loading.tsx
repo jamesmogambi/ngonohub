@@ -1,10 +1,10 @@
+import VideoListSkeleton from "@/components/VideoListSkeleton";
 import React from "react";
-import CategoryListSkeleton from "./CategoryListSkeleton";
 
 const Loading = () => {
   return (
     <div>
-      <CategoryListSkeleton />
+      <VideoListSkeleton />
     </div>
   );
 };

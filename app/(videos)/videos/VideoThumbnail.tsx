@@ -88,8 +88,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
           fill
           priority
           quality={100}
-          alt="Video Thumbnail"
-          className="absolute bg-green-500 w-full h-full object-cover"
+          alt="Thumbnail"
+          className="absolute text-base  text-primary bg-purple-darker w-full h-full object-cover"
         />
 
         <TooltipProvider>

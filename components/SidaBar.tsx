@@ -56,6 +56,11 @@ const SidaBar = ({ className }: Prop) => {
     }
     return item;
   });
+
+  const filteredNav = nav.filter(
+    (item) => !(item.path === "/history?page=1" && !isSignedIn)
+  );
+
   return (
     <nav
       className={cn(
@@ -85,11 +90,18 @@ const SidaBar = ({ className }: Prop) => {
         </div>
         <div>
           <ul className="space-y-8">
-            {nav.map((item) => (
+            {/* {nav.map((item) => (
               <li key={item.id}>
                 <SideBarItem navItem={item} toggle={toggle} />
               </li>
-            ))}
+            ))}  */}
+            {filteredNav.map((item) => {
+              return (
+                <li key={item.id}>
+                  <SideBarItem navItem={item} toggle={toggle} />
+                </li>
+              );
+            })}
 
             {isSignedIn && (
               <button

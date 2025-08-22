@@ -140,7 +140,7 @@ const PlayListThumbnail = ({ playlist, className }: Prop) => {
 
           <div className="flex gap-1 items-center">
             <Users className="h-4 w-4" />
-            <span className="uppercase">{views}</span>
+            <span className="uppercase">{subscriberCount}</span>
           </div>
         </div>
       </div>

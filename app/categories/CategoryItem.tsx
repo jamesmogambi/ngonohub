@@ -36,15 +36,19 @@ const CategoryItem = ({ category, className }: Prop) => {
       className={cn("w-full", className)}
     >
       <div className="relative w-full h-[130px]  lg:h-[150px] ">
-        <Image
-          src={`${thumbnail}`}
-          // src={`/images/test-thumbnail.jpg`}
-          alt="Category Thumbnail"
-          fill
-          style={{ objectFit: "cover" }}
-          className="absolute backdrop-contrast-125 bg-purple-darker saturate-125"
-          priority
-        />
+        {thumbnail ? (
+          <Image
+            src={`${thumbnail}`}
+            // src={`/images/test-thumbnail.jpg`}
+            alt="Category Thumbnail"
+            fill
+            style={{ objectFit: "cover" }}
+            className="absolute backdrop-contrast-125 bg-purple-darker saturate-125"
+            priority
+          />
+        ) : (
+          <div className="flex-1 bg-purple-darker flex  h-full w-full"></div>
+        )}
       </div>
 
       <div className="text-[16px] text-white mt-2">{formatWord(name)}</div>

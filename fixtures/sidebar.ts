@@ -66,7 +66,7 @@ export const navItems = [
   },
 
   {
-    id: 4,
+    id: 32324,
     name: "Watch Later",
     path: "/members/62637/?s=watch_later_videos",
     icon: {
@@ -78,7 +78,7 @@ export const navItems = [
   {
     id: 42,
     name: "Playlists",
-    path: "/playlists?sortBy=latest-updates?page=1",
+    path: "/playlists",
     icon: {
       name: "playlists",
       classes: "",

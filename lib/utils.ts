@@ -132,3 +132,9 @@ export function formatViewCount(views: number): string {
 
   return `${(views / 1_000_000_000).toFixed(1)}B `;
 }
+
+export const scrollToTop = () => {
+  if (typeof window !== "undefined") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+};

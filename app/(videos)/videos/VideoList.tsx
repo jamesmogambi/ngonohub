@@ -18,7 +18,12 @@ const VideoList = ({ videos }: Prop) => {
   return (
     <div className="grid grid-cols-1 py-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-2 w-full">
       {videos.map((video, o) => (
-        <VideoThumbnail key={video.id + o} video={video} />
+        <VideoThumbnail
+          key={
+            video._id.toString() + o.toString() + video.title + video.videoId
+          }
+          video={video}
+        />
       ))}
     </div>
   );

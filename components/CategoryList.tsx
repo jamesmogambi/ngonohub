@@ -100,12 +100,12 @@ const CategoryList = async ({ className }: Prop) => {
             View All Categories
           </Link>
 
-          {categories?.map((item: Category, d: Number) => (
+          {categories?.map((item: Category, d: any) => (
             <Link
-              href={`/tag/${convertToHyphenated(
+              href={`/categories/${convertToHyphenated(
                 item.name
-              )}?sortBy=latest-updates?page=1`}
-              key={item + `${d}`}
+              )}?sortBy=latest-updates&?page=1`}
+              key={item._id + d.toString()}
               className="inline-flex hover:bg-primary text-nowrap font-normal text-light px-4 p-2 foo:bg-primary hover:text-white  items-center gap-2 bg-purple-darker "
             >
               {item.name}

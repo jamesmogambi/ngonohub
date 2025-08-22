@@ -1,6 +1,6 @@
 "use server";
 
-import { connectToDB } from "@/lib/mongoose";
+import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
 import { convertToObjectID } from "@/lib/utils";
 import Playlist from "@/models/Playlist";
 import mongoose from "mongoose";
@@ -121,51 +121,6 @@ export async function getPlaylistsByUserId(userId: string) {
   }
 }
 
-// export async function getMyPlaylists(userId: string) {
-//   await connectToDB();
-
-//   if (!userId) {
-//     return {
-//       success: false,
-//       message: "Missing userId",
-//     };
-//   }
-
-//   try {
-//     // 🔍 Step 1: Find user by UID
-//     const user = await User.findOne({ uid: userId });
-
-//     if (!user || !user._id) {
-//       return {
-//         success: false,
-//         message: "User not found",
-//       };
-//     }
-
-//     const userObjectId = convertToObjectID(user._id);
-
-//     // 🎥 Step 2: Fetch playlists created by the user
-//     const playlists = await Playlist.find({
-//       user: userObjectId,
-//     })
-//       // .populate("user", "username uid") // Populate user field with name and image
-//       .sort({ createdAt: -1 })
-//       .lean(); // returns plain JS objects
-
-//     const safeData = JSON.parse(JSON.stringify(playlists));
-
-//     return {
-//       success: true,
-//       playlists: safeData,
-//     };
-//   } catch (error) {
-//     console.error("Error fetching playlists:", error);
-//     return {
-//       success: false,
-//       message: "Server error while fetching playlists",
-//     };
-//   }
-// }
 export async function getMyPlaylists(userId: string) {
   await connectToDB();
 
@@ -288,4 +243,22 @@ export async function addVideoToPlaylist({
     success: true,
     message: `Video added to playlist ${playlist.title}`,
   };
+}
+
+export async function getPublicPlaylists() {
+  try {
+    const playlists = await Playlist.find({ visibility: "Public" })
+      .populate("user", "username uid") // Populate user field with name and image
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const safeData = serializeMongoDocs(playlists);
+    return {
+      success: true,
+      playlists: safeData,
+    };
+  } catch (error) {
+    console.error("Error fetching public playlists:", error);
+    return [];
+  }
 }

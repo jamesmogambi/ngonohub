@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import React from "react";
+import { auth } from "@clerk/nextjs/server";
+import { useAuth } from "@clerk/nextjs";
 
 interface Prop {
   className?: string;
@@ -16,7 +18,12 @@ interface Prop {
   };
   toggle: boolean;
 }
+
+// if (item.name === "Watch History" && !isSignedIn) return null;
+
 const SideBarItem = ({ className, navItem, toggle }: Prop) => {
+  // const { userId } = await auth();
+
   return (
     <Link
       href={navItem.path}

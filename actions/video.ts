@@ -1,7 +1,7 @@
 // GET Videos
 // create a function that filters by filterBy parameter and also does pagination
 "use server";
-import { connectToDB } from "@/lib/mongoose";
+import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
 import Video from "@/models/Video";
 import { toast } from "sonner";
 import ErrorToast from "../components/Toasts/ErrorToast";
@@ -71,12 +71,14 @@ export async function getVideos({
       .skip(skip)
       .limit(limit)
       .lean()) as { _id: any }[];
-    videos.forEach((video) => (video._id = video._id.toString()));
+
+    const safeData = serializeMongoDocs(videos);
+    // videos.forEach((video) => (video._id = video._id.toString()));
     // Get total count for pagination
     const totalVideos = await Video.countDocuments(durationFilter);
     const totalPages = Math.ceil(totalVideos / limit);
 
-    return { videos, totalPages, currentPage: page };
+    return { videos: safeData, totalPages, currentPage: page };
   } catch (error) {
     console.error("Error fetching videos:", error);
     return { videos: [], totalPages: 1 };
@@ -439,12 +441,18 @@ export async function getVideosByCategory({
       .limit(limit)
       .lean();
 
-    videos.forEach((video: any) => (video._id = video._id.toString()));
+    // videos.forEach((video: any) => (video._id = video._id.toString()));
+    // const formattedVideos = videos.map((video: any) => ({
+    //   ...video,
+    //   _id: video._id.toString(),
+    // }));
+
+    const safeData = JSON.parse(JSON.stringify(videos));
 
     const totalVideos = await Video.countDocuments(filters);
     const totalPages = Math.ceil(totalVideos / limit);
 
-    return { videos, totalPages, currentPage: page };
+    return { videos: safeData, totalPages, currentPage: page };
   } catch (error) {
     console.error("Error fetching videos:", error);
     return { videos: [], totalPages: 1 };
