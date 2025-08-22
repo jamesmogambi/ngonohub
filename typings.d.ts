@@ -1,8 +1,11 @@
-interface Tag {
-  name: string;
-  id: string;
+interface SearchTag {
+  _id: string; // ObjectId as string after serialization
+  tag: string;
+  count: number;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+  __v?: number;
 }
-
 interface Category {
   thumbnail: string;
   name: string;

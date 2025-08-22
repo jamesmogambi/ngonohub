@@ -30,6 +30,8 @@ const CustomVideoPlayer = ({ video, className }: Prop) => {
       <MuxPlayer
         playbackId={muxPlaybackId}
         accentColor="#e93458"
+        // primaryColor="yellow"
+        muted
         renditionOrder="desc"
         placeholder={`https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?`}
         metadata={{

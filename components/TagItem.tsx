@@ -4,19 +4,19 @@ import React from "react";
 
 interface Prop {
   className?: string;
-  tag: Tag;
+  tag: SearchTag;
 }
 
 const TagItem = ({ tag, className }: Prop) => {
   return (
     <Link
-      href={`/search?page=1&searchchTerm=&${tag.name}`}
+      href={`/search?q=${tag.tag}&page=1`}
       className={cn(
-        "p-2  text-light  hover:bg-primary   px-4   hover:bg-primary",
+        "p-2  text-light text-base capitalize  bg-purple-darker   px-4   hover:bg-primary",
         className
       )}
     >
-      {tag.name}
+      {tag.tag}
     </Link>
   );
 };

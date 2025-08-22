@@ -1,4 +1,4 @@
-export const tags: Tag[] = [
+export const tags: any = [
   {
     id: "fdf",
     name: "Hentai Fentanari",
