@@ -18,7 +18,7 @@ const Tags = ({
       <h2 className=" ">{title}</h2>
 
       {/* // loop over tags */}
-      <div className="mt-5 flex flex-wrap justify-center items-center gap-2">
+      <div className="mt-5 flex flex-wrap justify-start items-center gap-2">
         {tags.map((tag: any, i: any) => (
           <TagItem tag={tag} key={i} />
         ))}
