@@ -1,3 +1,4 @@
+// "use client";
 import React from "react";
 
 import "next-cloudinary/dist/cld-video-player.css";
@@ -25,7 +26,7 @@ const CustomVideoPlayer = ({ video, className }: Prop) => {
   };
 
   return (
-    <div className="relative w-full aspect-video overflow-hidden">
+    <div className="relative w-full h-full aspect-video overflow-hidden">
       <MuxPlayer
         playbackId={muxPlaybackId}
         accentColor="#e93458"

@@ -10,7 +10,7 @@ export default function PathAwareSection() {
 
   return (
     <section>
-      <p className="text-[14px] text-light ">
+      <p className="text-[15px]  text-start text-light ">
         Exclusive new porn videos and best sex movies available absolutely for
         free. Every minute new porn video for download and streaming.
         NaiPorn.Com! On NaiPorn.com latest porn videos are constantly appearing.

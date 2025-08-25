@@ -128,7 +128,8 @@ const SidaBar = ({ className }: Prop) => {
                   : "flex-row"
               )}
               href="https://theporndude.com/"
-              passHref
+              target="_blank" // Open in a new tab
+              rel="noopener noreferrer"
             >
               😎
               <p className="font-light ">ThePornDude</p>
