@@ -1,4 +1,3 @@
-"use client";
 import { Button } from "@/components/ui/button";
 import {
   cn,
@@ -6,11 +5,9 @@ import {
   formatSlugToTitle,
   getFirstLetterUppercase,
 } from "@/lib/utils";
-import { useUser } from "@clerk/nextjs";
-import { Settings } from "lucide-react";
+
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React from "react";
 
 interface Prop {
   className?: string;
@@ -18,11 +15,6 @@ interface Prop {
   videos?: any[];
 }
 const PlaylistHeader = ({ className, playlist, videos }: Prop) => {
-  const { user, isSignedIn, isLoaded } = useUser();
-  const router = useRouter();
-
-  const [loading, setLoading] = useState(false);
-
   // get my play list stats
 
   return (
@@ -100,9 +92,9 @@ const PlaylistHeader = ({ className, playlist, videos }: Prop) => {
 
         <div className="flex flex-col gap-3 ">
           <div className="flex items-center gap-3">
-            <h2 className="capitalize ">
+            <h5 className="capitalize mb-3 text-2xl ">
               {formatSlugToTitle(playlist?.title)} Playlist
-            </h2>
+            </h5>
           </div>
 
           <button

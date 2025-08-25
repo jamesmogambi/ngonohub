@@ -1,7 +1,7 @@
 // GET Videos
 // create a function that filters by filterBy parameter and also does pagination
 "use server";
-import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
+import { connectToDB, safeClone, serializeMongoDocs } from "@/lib/mongoose";
 import Video from "@/models/Video";
 import { toast } from "sonner";
 import ErrorToast from "../components/Toasts/ErrorToast";
@@ -282,8 +282,9 @@ export async function getVideoById(videoId: string) {
   try {
     const video = await Video.findOne({ videoId }).lean();
 
-    const res = parseMongoDocument(video);
-    return res;
+    const safeData = safeClone(video);
+    // const res = parseMongoDocument(video);
+    return safeData;
   } catch (error) {
     console.error(`Error fetching video with ID ${videoId}:`, error);
     return null;
@@ -496,31 +497,35 @@ export async function getVideosByIds(videoIds: string[]) {
     throw new Error("No valid video IDs");
   }
 
-  const videos = await Video.find({ _id: { $in: validIds } }).lean();
-  console.log("get videos by ids", videos);
-  return videos.map((video: any) => ({
-    _id: video._id.toString(),
-    videoId: video.videoId,
-    title: video.title,
-    duration: video.duration,
-    views: video.views,
-    likes: video.likes,
-    dislikes: video.dislikes,
-    videoQuality: video.videoQuality,
-    sourceUrl: video.sourceUrl,
-    muxStatus: video.muxStatus,
-    muxAssetId: video.muxAssetId,
-    muxPlaybackId: video.muxPlaybackId,
-    muxResolution: video.muxResolution,
-    muxAspectRatio: video.muxAspectRatio,
-    categories: video.categories,
-    tags: video.tags,
-    pornstars: video.pornstars,
-    uploader: video.uploader,
-    userLikes: video.userLikes,
-    userDislikes: video.userDislikes,
-    comments: video.comments,
-    createdAt: video.createdAt.toISOString(),
-    updatedAt: video.updatedAt.toISOString(),
-  }));
+  const res = await Video.find({ _id: { $in: validIds } }).lean();
+  const videos = serializeMongoDocs(res);
+  console.log("get videos by ids////----", videos);
+
+  return videos;
+
+  // return videos.map((video: any) => ({
+  //   _id: video._id.toString(),
+  //   videoId: video.videoId,
+  //   title: video.title,
+  //   duration: video.duration,
+  //   views: video.views,
+  //   likes: video.likes,
+  //   dislikes: video.dislikes,
+  //   videoQuality: video.videoQuality,
+  //   sourceUrl: video.sourceUrl,
+  //   muxStatus: video.muxStatus,
+  //   muxAssetId: video.muxAssetId,
+  //   muxPlaybackId: video.muxPlaybackId,
+  //   muxResolution: video.muxResolution,
+  //   muxAspectRatio: video.muxAspectRatio,
+  //   categories: video.categories,
+  //   tags: video.tags,
+  //   pornstars: video.pornstars,
+  //   uploader: video.uploader,
+  //   userLikes: video.userLikes,
+  //   userDislikes: video.userDislikes,
+  //   comments: video.comments,
+  //   createdAt: video.createdAt.toISOString(),
+  //   updatedAt: video.updatedAt.toISOString(),
+  // }));
 }

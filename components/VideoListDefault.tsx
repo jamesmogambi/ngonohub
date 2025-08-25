@@ -46,8 +46,8 @@ const VideoListDefault = ({
       </div>
 
       <div className="grid grid-cols-1 py-8  sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-2 w-full">
-        {videos.map((video) => (
-          <VideoThumbnail video={video} />
+        {videos.map((video, o) => (
+          <VideoThumbnail key={o} video={video} />
         ))}
       </div>
     </div>

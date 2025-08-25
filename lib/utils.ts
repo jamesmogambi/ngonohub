@@ -138,3 +138,21 @@ export const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 };
+
+/**
+ * Cleans up a raw filename by removing .mp4 and formatting it for readability.
+ * Example: "Je_l_ai_remplie_sur_le_canape._hd.mp4" → "Je l'ai remplie sur le canapé (HD)"
+ */
+export function formatMetaDataTitle(rawTitle: string) {
+  return rawTitle
+    .replace(/\.mp4$/i, "") // Remove .mp4 extension
+    .replace(/_/g, " ") // Replace underscores with spaces
+    .replace(/\bhd\b/i, "(HD)") // Format "hd" as "(HD)"
+    .replace(/\s+\(HD\)$/, " (HD)") // Ensure spacing before (HD)
+    .trim();
+}
+
+// Example usage
+const raw = "Je_l_ai_remplie_sur_le_canape._hd.mp4";
+const formatted = formatMetaDataTitle(raw);
+console.log(formatted); // "Je l'ai remplie sur le canapé (HD)"

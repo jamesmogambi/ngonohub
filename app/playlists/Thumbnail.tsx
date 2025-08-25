@@ -38,7 +38,7 @@ const Thumbnail = ({ playlist, className }: Prop) => {
 
   return (
     <Link
-      href={`/playlists/${playlistId}/${playListSlug}/`}
+      href={`/playlists/${playlist._id}/${playListSlug}/`}
       className={cn(
         "cursor-pointer group w-full  pb-5 relative overflow-hidden transition",
         className
@@ -131,16 +131,16 @@ const Thumbnail = ({ playlist, className }: Prop) => {
         <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
           <div className="flex gap-2 items-center">
             <Video className="h-4 w-4" />
-            <span>{videoCount}</span>
+            <span>{playlist?.videos.length}</span>
           </div>
           <div className="flex gap-1 items-center">
             <Eye className="h-4 w-4" />
-            <span className="uppercase">{views}</span>
+            <span className="uppercase">{playlist?.views}</span>
           </div>
 
           <div className="flex gap-1 items-center">
             <Users className="h-4 w-4" />
-            <span className="uppercase">{subscriberCount}</span>
+            <span className="uppercase">{playlist?.subscribers.length}</span>
           </div>
         </div>
       </div>

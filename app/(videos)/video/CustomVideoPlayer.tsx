@@ -1,4 +1,3 @@
-// "use client";
 import React from "react";
 
 import "next-cloudinary/dist/cld-video-player.css";

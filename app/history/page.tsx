@@ -23,7 +23,7 @@ const page = async ({
 
   return (
     <div className="min-h-screen">
-      <h1>{page}</h1>
+      <h1>Watch History</h1>
       <VideoList videos={history} />
     </div>
   );

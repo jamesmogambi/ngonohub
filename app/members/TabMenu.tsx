@@ -48,6 +48,7 @@ const TabMenu = () => {
     try {
       let response;
       switch (tab) {
+        // TODO:// IMPLEMENT LOGIC FOR FETCHING FAVORITES
         case "favorites":
         case "watch-later":
           if (userId) {
@@ -71,22 +72,22 @@ const TabMenu = () => {
             console.log("playlists from db", res);
 
             // transform playlists data
-            const stats = res.playlists.map((playlist: any) => ({
-              playlistId: playlist._id.toString(),
-              title: playlist.title,
-              views: playlist.views || 0,
-              videoCount: playlist.videos?.length || 0,
-              subscriberCount: playlist.subscribers?.length || 0,
-              user: playlist.user,
-              videos: playlist.videos || [],
-              description: playlist.description || "",
-              visibility: playlist.visibility || "Public",
-              createdAt: playlist.createdAt,
-              updatedAt: playlist.updatedAt,
-            }));
-            console.log("plalyoist stats", stats);
+            // const stats = res.playlists.map((playlist: any) => ({
+            //   playlistId: playlist._id.toString(),
+            //   title: playlist.title,
+            //   views: playlist.views || 0,
+            //   videoCount: playlist.videos?.length || 0,
+            //   subscriberCount: playlist.subscribers?.length || 0,
+            //   user: playlist.user,
+            //   videos: playlist.videos || [],
+            //   description: playlist.description || "",
+            //   visibility: playlist.visibility || "Public",
+            //   createdAt: playlist.createdAt,
+            //   updatedAt: playlist.updatedAt,
+            // }));
+            // console.log("plalyoist stats", stats);
 
-            setPlaylist(stats ?? []);
+            setPlaylist(res.playlists ?? []);
           } else {
             throw new Error("User ID is not available");
           }
@@ -109,7 +110,7 @@ const TabMenu = () => {
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
-    router.push(`?tab=${value}`, { scroll: false });
+    router.push(`?tab=${value}`, { scroll: true });
   };
 
   return (
@@ -118,7 +119,7 @@ const TabMenu = () => {
       onValueChange={handleTabChange}
       className="bg-purple-dark w-full"
     >
-      <TabsList className="lg:w-1/2 underline-offset-2 w-full gap-5 md:gap-0 overflow-x-auto bg-purple-dark rounded-full border-stone-700">
+      <TabsList className="lg:w-1/2 border-0 underline-offset-2 w-full gap-5 md:gap-0 overflow-x-auto bg-purple-dark rounded-full border-stone-700">
         {dropDownItems.map((item) => (
           <TabsTrigger
             key={item.value}
@@ -144,7 +145,7 @@ const TabMenu = () => {
           Change Password
         </TabsTrigger>
       </TabsList>
-      <div className="border-b -mt-4 border-stone-700 mb-6">
+      <div className=" -mt-4 border-stone-700 mb-6">
         <TabsContent className="" value="favorites">
           {loading ? <VideoListSkeleton /> : <VideoList videos={videos} />}
         </TabsContent>

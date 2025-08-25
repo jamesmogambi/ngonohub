@@ -1,5 +1,5 @@
 "use server";
-import { connectToDB } from "@/lib/mongoose";
+import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
 import { formatSlugToTitle } from "@/lib/utils";
 import Category from "@/models/Category";
 
@@ -10,14 +10,12 @@ export async function getAllCategories() {
     const count = await Category.countDocuments();
     console.log(`Total categories: ${count}`);
 
-    const categories = await Category.find({}).lean();
+    const res = await Category.find({}).lean();
+
+    const categories = serializeMongoDocs(res);
     console.log("fetched categories---", categories);
 
-    return categories.map((cat: any) => ({
-      _id: cat._id.toString(),
-      name: cat.name,
-      thumbnail: cat.thumbnail,
-    }));
+    return categories;
   } catch (error) {
     console.error("Failed to fetch categories:", error);
     return [];
