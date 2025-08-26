@@ -14,29 +14,14 @@ const page = async ({
 
   const res: any = await getPublicPlaylists();
 
-  // console.log("public playlists******", res);
-
-  const stats = res.playlists.map((playlist: any) => ({
-    playlistId: playlist._id.toString(),
-    title: playlist.title,
-    views: playlist.views || 0,
-    videoCount: playlist.videos?.length || 0,
-    subscriberCount: playlist.subscribers?.length || 0,
-    user: playlist.user,
-    videos: playlist.videos || [],
-    description: playlist.description || "",
-    visibility: playlist.visibility || "Public",
-    createdAt: playlist.createdAt,
-    updatedAt: playlist.updatedAt,
-  }));
-  // console.log("plalis stats========", stats);
+  console.log("plalist stats========", res);
 
   return (
     <div className="text-5xl py-6">
       <div className="">
         <h3 className="text-3xl ">Porn Playlists</h3>
       </div>
-      <PublicPlayList playlists={stats} />
+      <PublicPlayList playlists={res.playlists} />
     </div>
   );
 };

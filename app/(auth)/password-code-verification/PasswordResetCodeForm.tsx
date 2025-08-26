@@ -18,6 +18,7 @@ import { createUser } from "@/actions/user";
 import { useDialogStore } from "@/store/useDialogStore";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import { useResetCodeStore } from "@/store/useResetCodeStore";
+// import { watch } from "fs";
 
 const schema = z.object({
   code: z
@@ -32,11 +33,14 @@ const PasswordResetCodeForm = () => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
+    setValue,
+    watch,
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
   const { setActive } = useClerk();
+  const code = watch("code") || "";
 
   const { resetCode, setResetCode, clearResetCode } = useResetCodeStore();
 
@@ -73,8 +77,9 @@ const PasswordResetCodeForm = () => {
       </h4>
 
       <div className="my-12">
-        <InputOTP
-          name="code"
+        {/* <InputOTP
+          // name="code"
+          onChange={(newValue: any) => setValue("code", newValue)}
           {...register("code")}
           className=""
           maxLength={6}
@@ -106,7 +111,7 @@ const PasswordResetCodeForm = () => {
               index={5}
             />
           </InputOTPGroup>
-        </InputOTP>
+        </InputOTP> */}
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <MyButton

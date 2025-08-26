@@ -107,6 +107,7 @@ export async function getPlaylistsByUserId(userId: string) {
       .lean(); // returns plain JS objects
 
     const safeData = JSON.parse(JSON.stringify(playlists));
+    console.log("------- for user playlist******//////----", safeData);
 
     return {
       success: true,
@@ -152,6 +153,7 @@ export async function getMyPlaylists(userId: string) {
   return safeData;
 }
 
+// TODO:"fIX THIS SERVER ACTION"
 export async function getPlaylistsById(playlistId: string) {
   await connectToDB();
 
@@ -163,16 +165,16 @@ export async function getPlaylistsById(playlistId: string) {
     const ObjectId = convertToObjectID(playlistId);
 
     // 🎥 Step 1: Fetch playlist created by the user
-    const playlist = await Playlist.findById(ObjectId)
+    const doc: any = await Playlist.findById(ObjectId)
 
       // .populate("user", "username uid") // Populate user field with name and image
       .lean(); // returns plain JS objects
 
-    // const safeData = JSON.parse(JSON.stringify(playlist));
-
+    const safeData = JSON.parse(JSON.stringify(doc));
+    console.log("playlists-by-ud ", safeData);
     return {
       success: true,
-      playlist: parseMongoDocument(playlist), // Use the utility to parse the document
+      playlist: safeData, // Use the utility to parse the document
     };
   } catch (error) {
     console.error("Error fetching playlist:", error);

@@ -68,12 +68,12 @@ const LoginForm = ({ children, className }: Prop) => {
     try {
       if (signIn) {
         await signIn.create({ identifier: email, password });
-        +(
-          // TODO: Close the dialogue after successful login programtically
 
-          setOpen(false)
-        );
-        router.push("/");
+        // TODO: Close the dialogue after successful login programtically
+
+        setOpen(false);
+
+        router.push("/videos?sortBy=latest-updates");
         router.refresh();
       } else {
         throw new Error("SignIn instance is undefined.");

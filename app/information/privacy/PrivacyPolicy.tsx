@@ -8,7 +8,7 @@ const PrivacyPolicy = () => {
 
       <p className="text-white/70  my-6">Last Updated: August 24, 2025</p>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="font-medium text-white text-base">Introduction</h6>
 
         <p className="mt-4 ">
@@ -68,7 +68,7 @@ const PrivacyPolicy = () => {
         </ul>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-base text-white font-medium">General terms</h6>
 
         <p>
@@ -106,7 +106,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 f">
         <h6 className="my-4 text-base text-white  font-medium">
           Changes to the Privacy Policy
         </h6>
@@ -123,7 +123,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className=" my-4 text-base text-white font-medium">
           Personal Information that We Collect
         </h6>
@@ -152,7 +152,7 @@ const PrivacyPolicy = () => {
         </ul>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-base text-white font-medium">
           How We Collect Information from You
         </h6>
@@ -175,7 +175,7 @@ const PrivacyPolicy = () => {
         </ul>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-base text-white font-medium">
           How We Use Your Personal Data
         </h6>
@@ -206,7 +206,7 @@ const PrivacyPolicy = () => {
         </ul>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-base text-white font-medium">
           Purposes for Which We Use Your Personal Information
         </h6>
@@ -264,7 +264,7 @@ const PrivacyPolicy = () => {
         </ul>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 font-medium text-base text-white">
           Disclosure of Your Personal Information
         </h6>
@@ -311,7 +311,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-white text-base font-medium">
           Transfers of Your Personal Information to Other Countries
         </h6>
@@ -330,7 +330,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80">
         <h6 className="font-medium text-base text-white my-4">
           Retention of Personal Information
         </h6>
@@ -370,7 +370,7 @@ const PrivacyPolicy = () => {
         </ul>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-white text-base font-medium">
           How We Protect Your Personal Information
         </h6>
@@ -392,7 +392,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-white text-base font-medium">
           Choices About How We Collect, Use and Disclose Your Personal
           Information
@@ -427,7 +427,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h4 className="my-4 text-base text-white font-medium">
           Your rights related to your personal information
         </h4>
@@ -485,7 +485,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-white text-base font-medium">Cooperation</h6>
         <p>
           We regularly review our compliance with this privacy policy. Please
@@ -499,7 +499,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="font-medium text-white text-base my-4">
           No Rights of Third Parties
         </h6>
@@ -510,7 +510,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-base text-white font-medium">
           Our Policy Towards Minors
         </h6>
@@ -525,7 +525,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-base text-white font-medium">
           No Error Free Performance
         </h6>
@@ -536,7 +536,7 @@ const PrivacyPolicy = () => {
         </p>
       </section>
 
-      <section className="text-white/80 font-medium">
+      <section className="text-white/80 ">
         <h6 className="my-4 text-white text-base font-medium">
           Contact Information
         </h6>

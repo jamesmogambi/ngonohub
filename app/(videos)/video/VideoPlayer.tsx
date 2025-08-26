@@ -4,6 +4,7 @@ import {
   cn,
   convertToHyphenated,
   formatLargeNumber,
+  formatMetaDataTitle,
   formatSlugToTitle,
   timeAgo,
 } from "@/lib/utils";
@@ -81,23 +82,24 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
       if (!userId) return;
       const res = await getPlaylistsByUserId(userId);
 
+      console.log(" for user playlist******", res);
       // transform playlists data
-      const stats = res.playlists.map((playlist: any) => ({
-        playlistId: playlist._id.toString(),
-        title: playlist.title,
-        views: playlist.views || 0,
-        videoCount: playlist.videos?.length || 0,
-        subscriberCount: playlist.subscribers?.length || 0,
-        user: playlist.user,
-        videos: playlist.videos || [],
-        description: playlist.description || "",
-        visibility: playlist.visibility || "Public",
-        createdAt: playlist.createdAt,
-        updatedAt: playlist.updatedAt,
-      }));
-      console.log("playlists from db", stats);
+      // const stats = res.playlists.map((playlist: any) => ({
+      //   playlistId: playlist._id.toString(),
+      //   title: playlist.title,
+      //   views: playlist.views || 0,
+      //   videoCount: playlist.videos?.length || 0,
+      //   subscriberCount: playlist.subscribers?.length || 0,
+      //   user: playlist.user,
+      //   videos: playlist.videos || [],
+      //   description: playlist.description || "",
+      //   visibility: playlist.visibility || "Public",
+      //   createdAt: playlist.createdAt,
+      //   updatedAt: playlist.updatedAt,
+      // }));
+      // console.log("playlists from db", stats);
 
-      setPlaylists(stats ?? []);
+      setPlaylists(res.playlists ?? []);
     }
 
     if (userId) fetchPlaylists();
@@ -253,7 +255,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
         <div className="flex  mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
           <div className="">
-            <h1 className="text-[20px]">{formatSlugToTitle(title)}</h1>
+            <h1 className="text-[20px]">{formatMetaDataTitle(title)}</h1>
             <div className="flex text-light">
               <span className="flex text-sm items-center">
                 <span className="text-[12px]">
@@ -329,52 +331,56 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                     // onClick={handleDislike}
                     className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                   >
-                    <Dialog open={open} onOpenChange={setOpen}>
-                      <DialogTrigger>
-                        <CirclePlus className="h-5 w-5 shrink-0" />
-                      </DialogTrigger>
-                      <DialogContent className="border-none w-[400px] -mt-24 bg-purple-darker  rounded-none">
-                        <DialogHeader>
-                          <DialogTitle className="mb-6 font-light">
-                            Add to
-                          </DialogTitle>
-                          <DialogDescription className="space-y-3">
-                            <Button
-                              onClick={handleFavouriteVideo}
-                              className="w-full cursor-pointer py-6 text-light bg-purple-dark font-light bg rounded-none"
-                            >
-                              Favourites
-                            </Button>
+                    <>
+                      <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogTrigger>
+                          <CirclePlus className="h-5 w-5 shrink-0" />
+                        </DialogTrigger>
+                        <DialogContent className="border-none w-[400px] -mt-24 bg-purple-darker  rounded-none">
+                          <DialogHeader>
+                            <DialogTitle className="mb-6 font-light">
+                              Add to
+                            </DialogTitle>
+                            <DialogDescription className="space-y-3">
+                              <Button
+                                onClick={handleFavouriteVideo}
+                                className="w-full cursor-pointer py-6 text-light bg-purple-dark font-light bg rounded-none"
+                              >
+                                Favourites
+                              </Button>
 
-                            <Button
-                              onClick={handleWatchLater}
-                              className="w-full cursor-pointer py-6 text-light bg-purple-dark font-light bg rounded-none"
-                            >
-                              Watch later
-                            </Button>
-                            <div>
-                              <DialogTitle className="mb-6 text-white mt-3  font-light">
-                                PlayLists
-                              </DialogTitle>
+                              <Button
+                                onClick={handleWatchLater}
+                                className="w-full cursor-pointer py-6 text-light bg-purple-dark font-light bg rounded-none"
+                              >
+                                Watch later
+                              </Button>
+                              <div>
+                                <DialogTitle className="mb-6 text-white mt-3  font-light">
+                                  PlayLists
+                                </DialogTitle>
 
-                              <div className="space-y-3">
-                                {playlists?.map((item: any) => (
-                                  <Button
-                                    onClick={() =>
-                                      handleAddVideoToPlaylist(item.playlistId)
-                                    }
-                                    key={item.playlistId}
-                                    className="w-full text-left py-6 cursor-pointer text-light bg-purple-dark font-light bg rounded-none"
-                                  >
-                                    {item.title}
-                                  </Button>
-                                ))}
+                                <div className="space-y-3">
+                                  {playlists?.map((item: any) => (
+                                    <Button
+                                      onClick={() =>
+                                        handleAddVideoToPlaylist(
+                                          item.playlistId
+                                        )
+                                      }
+                                      key={item.playlistId}
+                                      className="w-full text-left py-6 cursor-pointer text-light bg-purple-dark font-light bg rounded-none"
+                                    >
+                                      {item.title}
+                                    </Button>
+                                  ))}
+                                </div>
                               </div>
-                            </div>
-                          </DialogDescription>
-                        </DialogHeader>
-                      </DialogContent>
-                    </Dialog>
+                            </DialogDescription>
+                          </DialogHeader>
+                        </DialogContent>
+                      </Dialog>
+                    </>
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>Add To</p>

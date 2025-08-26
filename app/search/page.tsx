@@ -6,12 +6,10 @@ import { searchVideosFuzzy } from "@/actions/search";
 import Paginator from "@/components/Paginator";
 import VideoList from "../(videos)/videos/VideoList";
 import EmptyList from "@/components/EmptyList";
-
-export default async function SearchPage({
-  searchParams,
-}: {
-  searchParams: { q?: string; page?: string };
-}) {
+{
+  // searchParams: { q?: string; page?: string };
+}
+export default async function SearchPage({ searchParams }: any) {
   const query = searchParams.q || "";
   const page = parseInt(searchParams.page || "1", 10);
 

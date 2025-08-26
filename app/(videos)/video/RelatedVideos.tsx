@@ -30,7 +30,7 @@ const RelatedVideos = ({
   return (
     <div className={cn(className)}>
       <h2 className="text-[18px] mb-3">{title}</h2>
-      <div className="grid grid-cols-1 py-8 pt-0 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-2 w-full">
+      <div className="grid grid-cols-2 py-8 pt-0 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-2 w-full">
         {videos.slice(0, visibleCount).map((video, index) => (
           <VideoThumbnail key={video._id || index} video={video} />
         ))}

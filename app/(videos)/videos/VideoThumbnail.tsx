@@ -3,6 +3,7 @@ import {
   capitalizeFirstLetter,
   cn,
   convertToHyphenated,
+  formatMetaDataTitle,
   formatSlugToTitle,
   formatViewCount,
   getLikePercentage,
@@ -71,14 +72,14 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
   return (
     <Link
-      href={`/video/${videoId}/${slugName}/`}
+      href={`/video/${videoId}/${formatMetaDataTitle(slugName)}/`}
       className={cn(
         "cursor-pointer group w-full pb-5 relative overflow-hidden transition",
         className
       )}
     >
       <div
-        className="w-full bg-[#1f1539] relative h-[125px]"
+        className="w-full bg-[#1f1539] relative  h-[140px] lg:[h-[130px]"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >

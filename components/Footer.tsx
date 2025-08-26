@@ -33,11 +33,15 @@ const Footer = async () => {
       </div>
 
       <div className="flex flex-col items-center md:flex-row gap-8 justify-center">
-        <Link href={"https://www.rtalabel.org/index.php?content=parents"}>
+        <Link
+          target="_blank" // Open in a new tab
+          rel="noopener noreferrer"
+          href={"https://www.rtalabel.org/index.php?content=parents"}
+        >
           <RTA />
         </Link>
         <div className="text-[14px]  text-[#9292a9]">
-          Copyright &copy; 2025 InPorn.com
+          Copyright &copy; 2025 NaiPorn.com
         </div>
       </div>
     </div>

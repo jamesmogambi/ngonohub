@@ -35,15 +35,15 @@ const CategoryItem = ({ category, className }: Prop) => {
       )}?sortBy=latest-updates&page=1`}
       className={cn("w-full", className)}
     >
-      <div className="relative w-full h-[130px]  lg:h-[150px] ">
+      <div className="relative w-full h-[170px]  lg:h-[150px] ">
         {thumbnail ? (
           <Image
             src={`${thumbnail}`}
             // src={`/images/test-thumbnail.jpg`}
             alt="Category Thumbnail"
             fill
-            style={{ objectFit: "cover" }}
-            className="absolute backdrop-contrast-125 bg-purple-darker saturate-125"
+            // style={{ objectFit: "cover" }}
+            className=" object-cover backdrop-contrast-125 bg-purple-darker saturate-125"
             priority
           />
         ) : (

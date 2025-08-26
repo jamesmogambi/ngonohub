@@ -15,7 +15,7 @@ interface Prop {
   };
 }
 
-const page = async ({ params, searchParams }: Prop) => {
+const page = async ({ params, searchParams }: any) => {
   const sortBy = searchParams?.sortBy || "latest-updates";
   const page = Number(searchParams?.page) || 1;
   const duration = searchParams?.duration;

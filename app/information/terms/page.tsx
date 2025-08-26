@@ -1,7 +1,8 @@
 import React from "react";
 import Terms from "./Terms";
+import { Metadata } from "next";
 
-export const metaData = {
+export const metadata: Metadata = {
   title: "Information",
 };
 const page = () => {

@@ -171,7 +171,7 @@ const Header = () => {
                     >
                       <Link
                         className="text-[15px]"
-                        href={`/members/${item.path}`}
+                        href={`/members/${userId}?tab=${item.value}`}
                       >
                         {item.name}
                       </Link>

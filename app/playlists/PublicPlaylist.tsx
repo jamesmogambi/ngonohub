@@ -6,10 +6,10 @@ import { Stats } from "fs";
 import Thumbnail from "./Thumbnail";
 
 interface Props {
-  playlists: PlaylistStats[];
+  playlists: any[];
 }
 const PublicPlayList = ({ playlists }: Props) => {
-  console.log("playlist from thumbnail", playlists);
+  console.log("playlist from thumbnail--->>>>>", playlists);
 
   if (playlists.length === 0) {
     return (
@@ -29,7 +29,7 @@ const PublicPlayList = ({ playlists }: Props) => {
       {/* // render playlists */}
       <div className="grid grid-cols-1 py-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-2 w-full">
         {playlists.map((playlist, o) => (
-          <Thumbnail playlist={playlist} />
+          <Thumbnail key={playlist._id} playlist={playlist} />
           //   <PlayListThumbnail key={o} playlist={playlists} />
         ))}
       </div>

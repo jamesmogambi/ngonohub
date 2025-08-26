@@ -24,7 +24,7 @@ const layout = ({ children }: Prop) => {
     <div className="py-4">
       <div className="space-y-5">
         <div className="flex items-center gap-3">
-          <h1>Porn Video </h1>
+          <h1>Porn Video Categories</h1>
           {category && (
             <Link
               href="/categories"
