@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import TagList from "@/components/TagList";
 import { Cat } from "lucide-react";
 import Head from "next/head";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +56,7 @@ export default function RootLayout({
             position="top-right"
             duration={10000}
           />
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>
