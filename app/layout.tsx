@@ -10,6 +10,7 @@ import { categories } from "@/fixtures/categories";
 import { Toaster } from "@/components/ui/sonner";
 import TagList from "@/components/TagList";
 import { Cat } from "lucide-react";
+import Head from "next/head";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

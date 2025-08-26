@@ -3,9 +3,11 @@ import React from "react";
 
 const Article = () => {
   return (
-    <article className=" font-medium text-white/80 mt-10 mb-14">
+    <article className="  text-white/80 mt-10 mb-14">
       <section>
-        <h4 className="text-xl text-white mb-4">18 USC 2257 Statement</h4>
+        <h4 className="text-xl text-white mb-4 font-medium">
+          18 USC 2257 Statement
+        </h4>
 
         <p>
           All models, actors, actresses and other persons that appear in any

@@ -13,7 +13,7 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 export async function generateMetadata(
-  { params, searchParams }: Props,
+  { params, searchParams }: any,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
   // read route params
@@ -42,7 +42,7 @@ interface Prop {
     videoId: string;
   };
 }
-const page = async ({ params }: Prop) => {
+const page = async ({ params }: any) => {
   //get authenticated user
 
   // get video by id

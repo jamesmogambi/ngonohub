@@ -3,7 +3,7 @@ import React from "react";
 
 const Terms = () => {
   return (
-    <article className="text-white/80 font-medium">
+    <article className="text-white/80 ">
       <section className="">
         <h4 className="text-xl text-white font-medium">Terms and Conditions</h4>
         <p className="mt-4">

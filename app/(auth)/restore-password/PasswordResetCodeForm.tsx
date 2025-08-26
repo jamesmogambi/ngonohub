@@ -27,20 +27,23 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-interface Prop{
-  onResetCode: any,
+interface Prop {
+  onResetCode: any;
 }
 
-const PasswordResetCodeForm = ({onResetCode}:Prop) => {
+const PasswordResetCodeForm = ({ onResetCode }: Prop) => {
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
+    setValue,
+    watch,
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
   const { setActive } = useClerk();
+  const code = watch("code") || "";
 
   const { resetCode, setResetCode, clearResetCode } = useResetCodeStore();
 
@@ -55,8 +58,7 @@ const PasswordResetCodeForm = ({onResetCode}:Prop) => {
     setLoader(true);
     try {
       if (code) {
-        onResetCode(code)
-       
+        onResetCode(code);
       } else {
         setError("Please input the code sent to your email!");
       }
@@ -75,9 +77,11 @@ const PasswordResetCodeForm = ({onResetCode}:Prop) => {
       </h4>
 
       <div className="my-12">
-        <InputOTP
-          name="code"
+        {/* <InputOTP
+          // name="code"
+          value="code"
           {...register("code")}
+          onChange={(val: any) => setValue("code", val)}
           className=""
           maxLength={6}
           pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
@@ -108,7 +112,7 @@ const PasswordResetCodeForm = ({onResetCode}:Prop) => {
               index={5}
             />
           </InputOTPGroup>
-        </InputOTP>
+        </InputOTP> */}
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <MyButton

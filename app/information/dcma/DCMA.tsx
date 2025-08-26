@@ -4,7 +4,7 @@ import React from "react";
 const DCMA = () => {
   return (
     <div className="pb-10">
-      <article className="text-white/80 font-medium">
+      <article className="text-white/80 ">
         <h4 className="text-xl text-white font-semibold">DCMA</h4>
 
         <p className="mt-5 ">

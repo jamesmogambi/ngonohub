@@ -9,7 +9,7 @@ import { useSignIn } from "@clerk/nextjs";
 import { toast } from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import { useRouter } from "next/navigation";
-import PasswordResetCodeForm from "./PasswordResetCodeForm";
+// import PasswordResetCodeForm from "./PasswordResetCodeForm";
 
 const schema = z.object({
   email: z
@@ -80,7 +80,7 @@ const RestorePasswordForm = () => {
           error={errors.email?.message}
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-primary">{error}</p>}
       <MyButton
         label={loading ? "Submitting..." : "Recover password"}
         type="submit"

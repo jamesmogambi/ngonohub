@@ -6,7 +6,7 @@ export const MobileLogo = () => {
     <Link href={"/"}>
       <div className="flex uppercase tracking-wider">
         <div className="text-primary font-extrabold    px-2 text-lg p-2 border-4 border-primary bg-transparent">
-          pn
+          ke
         </div>
       </div>
     </Link>
