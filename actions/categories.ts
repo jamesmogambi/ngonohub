@@ -22,6 +22,8 @@ export async function getAllCategories() {
   }
 }
 
+
+
 export async function fetchCategories() {
   try {
     await connectToDB();
