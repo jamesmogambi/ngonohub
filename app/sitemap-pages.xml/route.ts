@@ -16,8 +16,8 @@ export async function GET() {
     '/information/2257',
     '/information/support',
     '/playlists',
-    '/videos?sortBy=top-rated&page=1',
-    '/videos?sortBy=most-popular&page=1'
+    '/videos?sortBy=top-rated&amp;page=1',
+    '/videos?sortBy=most-popular&amp;page=1'
   ];
 
   const urls = pages.map((path) => {
