@@ -14,7 +14,7 @@ const page = async ({
 
   const res: any = await getPublicPlaylists();
 
-  console.log("plalist stats========", res);
+  console.log("s stats========", res);
 
   return (
     <div className="text-5xl py-6">

@@ -529,3 +529,24 @@ export async function getVideosByIds(videoIds: string[]) {
   //   updatedAt: video.updatedAt.toISOString(),
   // }));
 }
+
+
+
+
+// get all videos
+export async function getAllVideos() {
+  try {
+    await connectToDB();
+
+
+    const allVideos = await Video.find({}).lean();
+
+    const safeData = serializeMongoDocs(allVideos);
+  
+
+    return { videos:safeData};
+  } catch (error) {
+    console.error("Error fetching videos:", error);
+    return { videos: [] };
+  }
+}
