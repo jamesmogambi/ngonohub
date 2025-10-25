@@ -37,10 +37,13 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en">
-       <Head>
+        <Head>
           {/* <!-- Google Site Verification --> */}
-  <meta name="google-site-verification" content= "googlec537491a65a77e7c.html" />
-       </Head>
+          <meta
+            name="google-site-verification"
+            content="googlec537491a65a77e7c.html"
+          />
+        </Head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased flex min-h-screen h-screen flex-1  flex-row overflow-y-hidden `}
         >

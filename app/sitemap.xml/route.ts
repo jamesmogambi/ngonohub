@@ -1,5 +1,5 @@
 // app/sitemap.xml/route.ts
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
 export async function GET() {
   const baseUrl = `${process.env.BASE_URL}`;
@@ -9,7 +9,7 @@ export async function GET() {
      <sitemap>
         <loc>${baseUrl}/sitemap-videos.xml</loc>
       </sitemap>
-      <sitemap>
+      <sitemap> 
         <loc>${baseUrl}/sitemap-pages.xml</loc>
       </sitemap>
       <sitemap>
@@ -22,7 +22,7 @@ export async function GET() {
 
   return new NextResponse(sitemapIndex, {
     headers: {
-      'Content-Type': 'application/xml',
+      "Content-Type": "application/xml",
     },
   });
 }
