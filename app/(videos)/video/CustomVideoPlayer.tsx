@@ -1,7 +1,7 @@
 // "use client";
 import React from "react";
 
-import "next-cloudinary/dist/cld-video-player.css";
+// import "next-cloudinary/dist/cld-video-player.css";
 
 import MuxPlayer from "@mux/mux-player-react";
 import { saveWatchHistory } from "@/actions/history";
