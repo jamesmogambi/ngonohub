@@ -332,7 +332,7 @@ export async function handleLikeOrDislike({
         updatedVideo = await Video.findByIdAndUpdate(
           videoObjectId,
           { $pull: { userLikes: userId }, $inc: { likes: -1 } },
-          { new: true }
+          { new: true },
         );
       } else {
         // If the user hasn't liked, add the like and remove dislike if it exists
@@ -346,7 +346,7 @@ export async function handleLikeOrDislike({
               dislikes: video.userDislikes.includes(userId) ? -1 : 0,
             },
           },
-          { new: true }
+          { new: true },
         );
       }
     } else if (action === "dislike") {
@@ -355,7 +355,7 @@ export async function handleLikeOrDislike({
         updatedVideo = await Video.findByIdAndUpdate(
           videoObjectId,
           { $pull: { userDislikes: userId }, $inc: { dislikes: -1 } },
-          { new: true }
+          { new: true },
         );
       } else {
         // If the user hasn't disliked, add the dislike and remove like if it exists
@@ -369,7 +369,7 @@ export async function handleLikeOrDislike({
               likes: video.userLikes.includes(userId) ? -1 : 0,
             },
           },
-          { new: true }
+          { new: true },
         );
       }
     }
@@ -530,23 +530,48 @@ export async function getVideosByIds(videoIds: string[]) {
   // }));
 }
 
-
-
-
 // get all videos
 export async function getAllVideos() {
   try {
     await connectToDB();
 
-
     const allVideos = await Video.find({}).lean();
 
     const safeData = serializeMongoDocs(allVideos);
-  
 
-    return { videos:safeData};
+    return { videos: safeData };
   } catch (error) {
     console.error("Error fetching videos:", error);
     return { videos: [] };
+  }
+}
+
+// Get Newest Videos
+type GetLatestVideosParams = {
+  limit?: number;
+};
+
+export async function getLatestVideos({
+  limit = 20,
+}: GetLatestVideosParams = {}) {
+  try {
+    await connectToDB();
+
+    const videos = await Video.find()
+      .sort({ createdAt: -1 }) // newest first
+      .limit(limit)
+      .lean(); // faster & serializable
+
+    return {
+      success: true,
+      data: videos,
+    };
+  } catch (error) {
+    console.error("Failed to fetch latest videos:", error);
+    return {
+      success: false,
+      data: [],
+      error: "Failed to fetch latest videos",
+    };
   }
 }
