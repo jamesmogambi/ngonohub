@@ -1,4 +1,4 @@
-import { getVideos } from "@/actions/video";
+import { getLatestVideos, getVideos } from "@/actions/video";
 import VideoListDefault from "@/components/VideoListDefault";
 
 export default async function Home() {
@@ -8,15 +8,17 @@ export default async function Home() {
 
   const newVideos = await getVideos({ sortBy: "latest-updates", limit: 40 });
 
+  // TODO: GET NEWEST UPLOADED VIDEOS
+
+  const newestVideos = await getLatestVideos(40);
   // get latest videos
 
-  // const latestVideos =
   return (
     <div className="">
       <main className="min-screen">
         <VideoListDefault
           title="Free Porn Videos"
-          videos={randomVideos?.videos}
+          videos={newestVideos}
           path={`/videos/?sortBy=most-popular`}
         />
 

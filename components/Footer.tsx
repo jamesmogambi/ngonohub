@@ -10,7 +10,6 @@ import PathAwareSection from "@/app/information/PathAwareSection";
 const Footer = async () => {
   // get mosts searched Tags
   const tags: any = await getTopSearchTags();
-  console.log("moset serached tags from fooetr", tags);
 
   return (
     <div className="">
@@ -41,7 +40,7 @@ const Footer = async () => {
           <RTA />
         </Link>
         <div className="text-[14px]  text-[#9292a9]">
-          Copyright &copy; 2025 NaiPorn.com
+          Copyright &copy; 2026 NaiPorn.com
         </div>
       </div>
     </div>
