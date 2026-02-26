@@ -22,15 +22,18 @@ interface Prop {
 // if (item.name === "Watch History" && !isSignedIn) return null;
 
 const SideBarItem = ({ className, navItem, toggle }: Prop) => {
-  // const { userId } = await auth();
+  // Case-insensitive comparison
+  const isKenyaEscorts = navItem.name.toLowerCase() === "kenya escorts";
 
   return (
     <Link
       href={navItem.path}
+      target={isKenyaEscorts ? "_blank" : undefined}
+      rel={isKenyaEscorts ? "noopener noreferrer" : undefined}
       className={cn(
         "flex items-center gap-3",
         toggle ? "flex-col gap-0" : "flex-row ",
-        className
+        className,
       )}
     >
       <navItem.icon.icon
@@ -42,5 +45,4 @@ const SideBarItem = ({ className, navItem, toggle }: Prop) => {
     </Link>
   );
 };
-
 export default SideBarItem;
