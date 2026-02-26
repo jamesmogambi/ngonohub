@@ -1,0 +1,274 @@
+# robots.txt for Adult Content Site - Kenya
+# Environment: Production
+# Last Updated: 2026
+
+# -------------------- MAIN RULES --------------------
+User-agent: *
+Disallow: /cgi-bin/
+Disallow: /admin/
+Disallow: /admin/*
+Disallow: /dashboard/
+Disallow: /dashboard/*
+Disallow: /user/
+Disallow: /user/*
+Disallow: /profile/
+Disallow: /profile/*
+Disallow: /account/
+Disallow: /account/*
+Disallow: /login
+Disallow: /register
+Disallow: /signup
+Disallow: /logout
+Disallow: /password-reset
+Disallow: /api/
+Disallow: /api/*
+Disallow: /search
+Disallow: /search/*
+Disallow: /ajax/
+Disallow: /includes/
+Disallow: /private/
+Disallow: /temp/
+Disallow: /tmp/
+Disallow: /cache/
+Disallow: /logs/
+Disallow: /backup/
+Disallow: /config/
+Disallow: /database/
+Disallow: /includes/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /assets/src/
+Disallow: /*.json$
+Disallow: /*.xml$
+Disallow: /*.txt$  # Except this robots.txt
+Disallow: /*.sql$
+Disallow: /*.log$
+Disallow: /*.env$
+Disallow: /*.git$
+Disallow: /*.bak$
+Disallow: /*.old$
+Disallow: /?ref=
+Disallow: /*?ref=*
+Disallow: /*?utm_*
+Disallow: /*?source=*
+Disallow: /tag/*/page/
+Disallow: /category/*/page/
+Disallow: /page/*
+Disallow: */page/*
+Disallow: /preview/
+Disallow: /embed/
+Disallow: /embed/*
+
+# -------------------- ADULT CONTENT SPECIFIC RULES --------------------
+User-agent: *
+Disallow: /age-verification
+Disallow: /age-verify
+Disallow: /content-warning
+Disallow: /disclaimer
+Disallow: /terms-of-service
+Disallow: /dmca
+Disallow: /2257  # 18 USC 2257 compliance page
+Disallow: /compliance
+Disallow: /report-abuse
+Disallow: /report-content
+Disallow: /upload
+Disallow: /upload/*
+Disallow: /submit
+Disallow: /submit/*
+Disallow: /premium/
+Disallow: /premium/*
+Disallow: /members/
+Disallow: /members/*
+Disallow: /members-only/
+Disallow: /subscribe
+Disallow: /subscription
+Disallow: /payment
+Disallow: /checkout
+Disallow: /cart
+Disallow: /my-list
+Disallow: /watchlist
+Disallow: /favorites
+Disallow: /liked
+Disallow: /history
+Disallow: /recommendations
+
+# -------------------- CRAWL DELAY FOR SERVER LOAD --------------------
+User-agent: *
+Crawl-delay: 2  # Reduced crawl speed to protect server resources
+
+# -------------------- SPECIFIC BOT HANDLING --------------------
+
+# Googlebot (main Google crawler)
+User-agent: Googlebot
+Disallow: /private/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /search?
+Disallow: /*?ref=
+Disallow: /*?utm_*
+Allow: /$.html  # Allow HTML pages
+Allow: /*.css$
+Allow: /*.js$
+Crawl-delay: 1
+
+# Googlebot-Image (Google image crawler)
+User-agent: Googlebot-Image
+Disallow: /private/
+Disallow: /admin/
+Allow: /*.jpg$
+Allow: /*.jpeg$
+Allow: /*.png$
+Allow: /*.gif$
+Allow: /*.webp$
+
+# Googlebot-Video (Google video crawler)
+User-agent: Googlebot-Video
+Allow: /video/
+Allow: /watch
+Allow: /embed/
+Allow: /*.mp4$
+Allow: /*.webm$
+Disallow: /private/
+Disallow: /members/
+Disallow: /premium/
+
+# Bingbot (Microsoft Bing)
+User-agent: Bingbot
+Disallow: /private/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /search?
+Crawl-delay: 2
+
+# Yandex (Russian search engine - often stricter with adult content)
+User-agent: Yandex
+Disallow: /private/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /search?
+Clean-param: ref /watch
+Clean-param: utm_source /watch
+Crawl-delay: 3
+
+# Baidu (Chinese search engine)
+User-agent: Baiduspider
+Disallow: /
+# Note: Baidu may not index adult content anyway
+
+# DuckDuckBot (Privacy-focused search)
+User-agent: DuckDuckBot
+Disallow: /private/
+Disallow: /admin/
+Disallow: /api/
+Crawl-delay: 2
+
+# -------------------- SOCIAL MEDIA BOTS --------------------
+
+# Twitterbot (needs access for card previews)
+User-agent: Twitterbot
+Allow: /$
+Allow: /video/
+Allow: /watch
+Allow: /*.jpg$
+Allow: /*.png$
+Allow: /*.webp$
+Disallow: /private/
+Disallow: /admin/
+Disallow: /members/
+
+# Facebook crawler (needs access for OG previews)
+User-agent: facebookexternalhit
+Allow: /$
+Allow: /video/
+Allow: /watch
+Allow: /*.jpg$
+Allow: /*.png$
+Disallow: /private/
+Disallow: /admin/
+
+# LinkedIn crawler
+User-agent: LinkedInBot
+Allow: /$
+Allow: /video/
+Allow: /watch
+Disallow: /private/
+
+# Pinterest crawler
+User-agent: Pinterestbot
+Allow: /$
+Allow: /video/
+Allow: /watch
+Allow: /*.jpg$
+Allow: /*.png$
+Disallow: /private/
+
+# -------------------- ADULT CONTENT FILTER BOTS --------------------
+# Some parental control software uses these bots
+
+# ICRA (Internet Content Rating Association) - now defunct but some filters still check
+User-agent: ICRA
+Allow: /$
+Allow: /about
+Allow: /content-rating
+
+# PICS (Platform for Internet Content Selection)
+User-agent: PICS
+Allow: /$
+Allow: /content-rating
+
+# -------------------- ARCHIVE AND UTILITY BOTS --------------------
+
+# Internet Archive
+User-agent: ia_archiver
+Allow: /$
+Allow: /video/
+Allow: /watch
+Disallow: /private/
+Disallow: /members/
+Disallow: /premium/
+
+# Google AdsBot (checks landing page quality)
+User-agent: AdsBot-Google
+Allow: /$
+Allow: /video/
+Allow: /watch
+Disallow: /private/
+Disallow: /admin/
+
+# -------------------- SEO CRAWLER FRIENDLY BOTS --------------------
+# Bots that should have full access to video content
+
+User-agent: SemrushBot
+Allow: /
+Crawl-delay: 5
+
+User-agent: AhrefsBot
+Allow: /
+Crawl-delay: 5
+
+User-agent: MJ12bot
+Allow: /
+Crawl-delay: 3
+
+User-agent: DotBot
+Allow: /
+Crawl-delay: 3
+
+# -------------------- SITEMAP LOCATION --------------------
+Sitemap: https://kenyantapes.com/sitemap.xml
+Sitemap: https://kenyantapes.com/video-sitemap.xml
+Sitemap: https://kenyatapes.com/category-sitemap.xml
+
+# -------------------- HOST DIRECTIVE --------------------
+Host: https://kenyantapes.com
+
+# -------------------- CLEAN PARAMETERS --------------------
+# Remove tracking parameters from URLs to avoid duplicate content
+Clean-param: ref /watch
+Clean-param: source /watch
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content /watch
+Clean-param: from /watch
+Clean-param: list /watch
+Clean-param: sort /category
+Clean-param: order /category
+Clean-param: page /category

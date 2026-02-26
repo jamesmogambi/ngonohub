@@ -72,7 +72,7 @@ export async function getVideos({
       .limit(limit)
       .lean()) as { _id: any }[];
 
-    const safeData = serializeMongoDocs(videos);
+    const safeData = safeClone(videos);
     // videos.forEach((video) => (video._id = video._id.toString()));
     // Get total count for pagination
     const totalVideos = await Video.countDocuments(durationFilter);
@@ -540,7 +540,7 @@ export async function getLatestVideos(limit: number = 20) {
       .limit(limit)
       .lean();
 
-    return videos;
+    return safeClone(videos);
   } catch (error) {
     console.error("❌ Failed to fetch latest videos:", error);
 
@@ -555,7 +555,7 @@ export async function getAllVideos() {
 
     const allVideos = await Video.find({}).lean();
 
-    const safeData = serializeMongoDocs(allVideos);
+    const safeData = safeClone(allVideos);
 
     return { videos: safeData };
   } catch (error) {

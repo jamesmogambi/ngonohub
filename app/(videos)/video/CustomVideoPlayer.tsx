@@ -41,6 +41,7 @@ const CustomVideoPlayer = ({ video, className }: Prop) => {
         preload="auto"
         className="absolute inset-0 w-full h-full object-cover bg-purple-darker"
         onPlay={handlePlaybackEvent}
+        crossOrigin="anonymous"
       />
     </div>
   );
