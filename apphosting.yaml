@@ -1,26 +1,27 @@
 # Settings for Backend (on Cloud Run).
 # See https://firebase.google.com/docs/app-hosting/configure#cloud-run
 runConfig:
-  minInstances: 1
-  maxInstances: 50
-  concurrency: 20
-  cpu: 2
-  memoryMiB: 4096
+  minInstances:
+    0
 
-  # Environment variables and secrets.
-  # env:
-  # Configure environment variables.
-  # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
-  # - variable: MESSAGE
-  #   value: Hello world!
-  #   availability:
-  #     - BUILD
-  #     - RUNTIME
+    # maxInstances: 100
+    # concurrency: 80
+    # cpu: 1
+    # memoryMiB: 512
+    # Environment variables and secrets.
+    # env:
+    # Configure environment variables.
+    # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
+    # - variable: MESSAGE
+    #   value: Hello world!
+    #   availability:
+    #     - BUILD
+    #     - RUNTIME
 
-  # Grant access to secrets in Cloud Secret Manager.
-  # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
-  # - variable: MY_SECRET
-  #   secret: mySecretRef
+    # Grant access to secrets in Cloud Secret Manager.
+    # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
+    # - variable: MY_SECRET
+    #   secret: mySecretRef
 env:
   - variable: BRIGHT_DATA_PASSWORD
     secret: BRIGHT_DATA_PASSWORD
@@ -30,3 +31,5 @@ env:
     secret: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
   - variable: CLERK_SECRET_KEY
     secret: CLERK_SECRET_KEY
+  - variable: NEXT_PUBLIC_BASE_URL
+    secret: NEXT_PUBLIC_BASE_URL
