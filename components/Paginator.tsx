@@ -39,8 +39,13 @@ const Paginator = ({ className, totalPages = 1 }: Prop) => {
 
   const handlePageChange = (page: number) => {
     params.set("page", page.toString());
-    router.replace(`?${params.toString()}`, { scroll: false });
+    router.replace(`?${params.toString()}`);
   };
+
+  // TODO:// NOT RENDER PAGINATOR IF TOTALPAGES IS 1
+  if (totalPages === 1) {
+    return null;
+  }
 
   return (
     <div className={cn("mt-8 mb-14", className)}>
@@ -91,7 +96,7 @@ const Paginator = ({ className, totalPages = 1 }: Prop) => {
                     "bg-none hover:bg-transparent text-light hover:text-light text-lg",
                     currentPage === page
                       ? "font-semibold text-primary hover:text-primary"
-                      : ""
+                      : "",
                   )}
                 >
                   {page}

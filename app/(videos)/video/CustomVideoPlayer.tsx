@@ -26,7 +26,7 @@ const CustomVideoPlayer = ({ video, className }: Prop) => {
   };
 
   return (
-    <div className="relative w-full h-full aspect-video overflow-hidden">
+    <div className="relative  h-full aspect-video overflow-hidden">
       <MuxPlayer
         playbackId={muxPlaybackId}
         accentColor="#e93458"

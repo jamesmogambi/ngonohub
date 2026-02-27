@@ -40,7 +40,7 @@ const Footer = async () => {
           <RTA />
         </Link>
         <div className="text-[14px]  text-[#9292a9]">
-          Copyright &copy; 2026 NaiPorn.com
+          Copyright &copy; 2026 KenyaTapes.com
         </div>
       </div>
     </div>

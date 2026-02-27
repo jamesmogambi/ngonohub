@@ -82,23 +82,6 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
       if (!userId) return;
       const res = await getPlaylistsByUserId(userId);
 
-      console.log(" for user playlist******", res);
-      // transform playlists data
-      // const stats = res.playlists.map((playlist: any) => ({
-      //   playlistId: playlist._id.toString(),
-      //   title: playlist.title,
-      //   views: playlist.views || 0,
-      //   videoCount: playlist.videos?.length || 0,
-      //   subscriberCount: playlist.subscribers?.length || 0,
-      //   user: playlist.user,
-      //   videos: playlist.videos || [],
-      //   description: playlist.description || "",
-      //   visibility: playlist.visibility || "Public",
-      //   createdAt: playlist.createdAt,
-      //   updatedAt: playlist.updatedAt,
-      // }));
-      // console.log("playlists from db", stats);
-
       setPlaylists(res.playlists ?? []);
     }
 
@@ -255,7 +238,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
         <div className="flex  mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
           <div className="">
-            <h1 className="text-[20px]">{formatMetaDataTitle(title)}</h1>
+            <h2 className="text-lg ">{formatMetaDataTitle(title)}</h2>
             <div className="flex text-light">
               <span className="flex text-sm items-center">
                 <span className="text-[12px]">
@@ -365,7 +348,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                                     <Button
                                       onClick={() =>
                                         handleAddVideoToPlaylist(
-                                          item.playlistId
+                                          item.playlistId,
                                         )
                                       }
                                       key={item.playlistId}

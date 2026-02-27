@@ -73,9 +73,10 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
   return (
     <Link
       href={`/video/${videoId}/${formatMetaDataTitle(slugName)}/`}
+      scroll={true}
       className={cn(
         "cursor-pointer group w-full pb-5 relative overflow-hidden transition",
-        className
+        className,
       )}
     >
       <div

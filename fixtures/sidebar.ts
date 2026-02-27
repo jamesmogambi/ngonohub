@@ -99,7 +99,7 @@ export const navItems = [
   {
     id: 6,
     name: "Kenya Escorts",
-    path: "/",
+    path: "https://kenyadivas.com/",
     icon: {
       name: "tag",
       classes: "h-5 w-5",
