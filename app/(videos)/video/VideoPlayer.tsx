@@ -255,7 +255,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
         <div className="flex  mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
           <div className="">
-            <h1 className="text-[20px]">{formatMetaDataTitle(title)}</h1>
+            <h2 className="text-base ">{formatMetaDataTitle(title)}</h2>
             <div className="flex text-light">
               <span className="flex text-sm items-center">
                 <span className="text-[12px]">
@@ -365,7 +365,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                                     <Button
                                       onClick={() =>
                                         handleAddVideoToPlaylist(
-                                          item.playlistId
+                                          item.playlistId,
                                         )
                                       }
                                       key={item.playlistId}

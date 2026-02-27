@@ -70,7 +70,7 @@ const Header = () => {
   const { openDialog } = useDialogStore();
   return (
     <>
-      <div className="w-full hidden lg:flex items-center justify-between">
+      <header className="w-full hidden lg:flex items-center justify-between">
         <Logo />
 
         <div className="flex items-center gap-3">
@@ -189,7 +189,7 @@ const Header = () => {
             </LoginForm>
           )}
         </div>
-      </div>
+      </header>
       <MobileNav className="flex lg:hidden" />
     </>
   );
