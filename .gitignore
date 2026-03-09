@@ -52,3 +52,9 @@ public/videos/sample.mp4
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+
+# IDE 
+kenyatapes.iml
+modules.xml
+workspace.xml
