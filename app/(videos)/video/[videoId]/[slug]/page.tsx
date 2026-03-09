@@ -11,7 +11,7 @@
 // import { notFound } from "next/navigation";
 
 // type Props = {
-//   params: Promise<{ slug: string; videoId: string }>;
+//   params: Promise5<{ slug: string; videoId: string }>;
 //   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 // };
 
