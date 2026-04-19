@@ -67,9 +67,33 @@ export function serializeObject(obj: any): any {
   return serialized;
 }
 
-// Serialize an array of documents
-export function serializeDocs<T = any>(
-  docs: QueryDocumentSnapshot<DocumentData>[],
-): (T & { id: string })[] {
-  return docs.map((doc) => serializeDoc<T>(doc));
+// lib/serialize.ts
+export function serializeFirestoreData<T>(data: any): T {
+  if (!data) return data;
+
+  // Handle arrays
+  if (Array.isArray(data)) {
+    return data.map((item) => serializeFirestoreData(item)) as T;
+  }
+
+  // Handle Firestore Timestamp (object with toDate method)
+  if (data && typeof data === "object" && typeof data.toDate === "function") {
+    return data.toDate().toISOString() as T;
+  }
+
+  // Handle Date objects
+  if (data instanceof Date) {
+    return data.toISOString() as T;
+  }
+
+  // Handle plain objects
+  if (typeof data === "object" && data !== null) {
+    const serialized: any = {};
+    for (const [key, value] of Object.entries(data)) {
+      serialized[key] = serializeFirestoreData(value);
+    }
+    return serialized;
+  }
+
+  return data;
 }

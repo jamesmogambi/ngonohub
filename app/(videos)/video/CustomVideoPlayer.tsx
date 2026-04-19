@@ -5,9 +5,10 @@ import React from "react";
 
 import MuxPlayer from "@mux/mux-player-react";
 import { saveWatchHistory } from "@/actions/history";
+import { Video } from "@/types/video";
 
 interface Prop {
-  video: IVideo;
+  video: Video;
   className?: string;
   thumbnail?: string;
 }

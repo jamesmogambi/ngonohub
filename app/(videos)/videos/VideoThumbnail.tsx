@@ -23,10 +23,10 @@ import { addWatchLater } from "@/actions/user";
 import { toast } from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
-import ReactPlayer from "react-player/lazy";
+import { Video } from "@/types/video";
 
 interface VideoThumbnailProps {
-  video: IVideo;
+  video: Video;
   className?: string;
 }
 
@@ -38,11 +38,11 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     duration,
     title,
     views,
-    _id,
     likes,
     dislikes,
     muxPlaybackId,
     videoId,
+    id,
   } = video;
 
   const { user, isLoaded, isSignedIn } = useUser(); // Retrieve Clerk user
@@ -54,7 +54,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     e.preventDefault(); // Prevent navigation
     try {
       if (user) {
-        const res = await addWatchLater({ userId: user.id, videoId: _id });
+        const res = await addWatchLater({ userId: user.id, videoId: videoId });
         toast.custom(() => (
           <SuccessToast message={`${title} ${res.message}`} />
         ));
@@ -80,7 +80,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
       )}
     >
       <div
-        className="w-full bg-[#1f1539] relative  h-[140px] lg:[h-[130px]"
+        className="w-full bg-[#1f1539] relative  h-35 lg:[h-[130px]"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -89,8 +89,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
           // src={thumbnail}
           fill
           priority
-          quality={100}
-          alt="Thumbnail"
+          quality={90}
+          alt={`${title} Thumbnail`}
           className="absolute text-base  text-primary bg-purple-darker w-full h-full object-cover"
         />
 

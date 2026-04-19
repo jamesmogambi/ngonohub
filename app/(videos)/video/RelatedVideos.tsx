@@ -40,7 +40,7 @@ const RelatedVideos = ({
           onClick={handleShowMore}
           className="w-full mt-3 py-5.5 rounded-none cursor-pointer items-center bg-primary hover:shadow-lg text-white flex justify-center gap-2"
         >
-          <span className="font-[400]">
+          <span className="font-normal">
             {isMaxReached
               ? "View All Related Porn Videos"
               : "Show More Related Porn Videos"}

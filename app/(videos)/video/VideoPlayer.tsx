@@ -48,18 +48,18 @@ import {
   getPlaylistsById,
   getPlaylistsByUserId,
 } from "@/actions/playlist";
+import { Video } from "@/types/video";
 
 interface Prop {
   className?: string;
   numOfComments?: number;
   children?: React.ReactNode;
-  video: IVideo;
+  video: Video;
 }
 
 const VideoPlayer = ({ className, children, video }: Prop) => {
   const {
-    _id,
-
+    id,
     views,
     tags,
     likes,
@@ -153,7 +153,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     setLoading(true);
     try {
       const response = await addWatchLater({
-        videoId: _id,
+        videoId: id,
         userId,
       });
       toast.custom(() => (

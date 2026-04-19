@@ -1,0 +1,405 @@
+// lib/video-service.ts
+import { adminDb } from "./firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
+import { Video, VideoInput } from "@/types/video";
+import { serializeFirestoreData } from "@/lib/firebase-serializer";
+
+const videosCollection = adminDb.collection("videos");
+
+// Helper function to serialize a single document
+function serializeVideoDoc(doc: any): Video {
+  const data = doc.data();
+  return serializeFirestoreData({
+    id: doc.id,
+    ...data,
+  });
+}
+
+// Helper function to serialize multiple documents
+function serializeVideoDocs(docs: any[]): Video[] {
+  return docs.map((doc) => serializeVideoDoc(doc));
+}
+
+export class VideoService {
+  // Create new video
+  static async create(videoData: any): Promise<Video> {
+    const docRef = await videosCollection.add(videoData);
+    const doc = await docRef.get();
+    return serializeVideoDoc(doc);
+  }
+
+  // Find video by videoId
+  static async findByVideoId(videoId: string): Promise<Video | null> {
+    const snapshot = await videosCollection
+      .where("videoId", "==", videoId)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) return null;
+
+    return serializeVideoDoc(snapshot.docs[0]);
+  }
+
+  // Find by Mux Asset ID
+  static async findByMuxAssetId(muxAssetId: string): Promise<Video | null> {
+    const snapshot = await videosCollection
+      .where("muxAssetId", "==", muxAssetId)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) return null;
+
+    return serializeVideoDoc(snapshot.docs[0]);
+  }
+
+  // Get all videos
+  static async getAllVideos(limit = 50): Promise<Video[]> {
+    const snapshot = await videosCollection
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get only READY videos (processed by Mux)
+  static async getReadyVideos(limit = 50): Promise<Video[]> {
+    const snapshot = await videosCollection
+      .where("muxStatus", "==", "ready")
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get videos by category
+  static async getVideosByCategory(
+    category: string,
+    limit = 20,
+  ): Promise<Video[]> {
+    const snapshot = await videosCollection
+      .where("categories", "array-contains", category)
+      .where("muxStatus", "==", "ready")
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get featured videos (most viewed)
+  static async getFeaturedVideos(limit = 10): Promise<Video[]> {
+    const snapshot = await videosCollection
+      .where("muxStatus", "==", "ready")
+      .orderBy("views", "desc")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get popular videos (most liked)
+  static async getPopularVideos(limit = 10): Promise<Video[]> {
+    const snapshot = await videosCollection
+      .where("muxStatus", "==", "ready")
+      .orderBy("likes", "desc")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get videos by pornstar
+  static async getVideosByPornstar(
+    pornstar: string,
+    limit = 20,
+  ): Promise<Video[]> {
+    const snapshot = await videosCollection
+      .where("pornstars", "array-contains", pornstar)
+      .where("muxStatus", "==", "ready")
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Update Mux data
+  static async updateMuxData(
+    videoId: string,
+    muxData: {
+      muxAssetId?: string;
+      muxPlaybackId?: string;
+      muxStatus?: "preparing" | "ready" | "errored";
+      muxResolution?: string;
+      muxAspectRatio?: string;
+      muxDuration?: number;
+      thumbnail?: string;
+      muxMaxFrameRate?: string;
+      muxVideoCodec?: string;
+      muxAudioCodec?: string;
+      muxAudioChannels?: number;
+      muxVideoBitrate?: number;
+      muxAudioBitrate?: number;
+      muxFileSize?: number;
+      muxError?: string;
+    },
+  ): Promise<void> {
+    const video = await this.findByVideoId(videoId);
+    if (!video || !video.id) {
+      throw new Error(`Video not found: ${videoId}`);
+    }
+
+    const updateData: any = {
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+
+    // Add all provided fields
+    if (muxData.muxAssetId !== undefined)
+      updateData.muxAssetId = muxData.muxAssetId;
+    if (muxData.muxPlaybackId !== undefined)
+      updateData.muxPlaybackId = muxData.muxPlaybackId;
+    if (muxData.muxStatus !== undefined)
+      updateData.muxStatus = muxData.muxStatus;
+    if (muxData.muxResolution !== undefined)
+      updateData.muxResolution = muxData.muxResolution;
+    if (muxData.muxAspectRatio !== undefined)
+      updateData.muxAspectRatio = muxData.muxAspectRatio;
+    if (muxData.muxDuration !== undefined)
+      updateData.muxDuration = muxData.muxDuration;
+    if (muxData.thumbnail !== undefined)
+      updateData.thumbnail = muxData.thumbnail;
+    if (muxData.muxMaxFrameRate !== undefined)
+      updateData.muxMaxFrameRate = muxData.muxMaxFrameRate;
+    if (muxData.muxVideoCodec !== undefined)
+      updateData.muxVideoCodec = muxData.muxVideoCodec;
+    if (muxData.muxAudioCodec !== undefined)
+      updateData.muxAudioCodec = muxData.muxAudioCodec;
+    if (muxData.muxAudioChannels !== undefined)
+      updateData.muxAudioChannels = muxData.muxAudioChannels;
+    if (muxData.muxVideoBitrate !== undefined)
+      updateData.muxVideoBitrate = muxData.muxVideoBitrate;
+    if (muxData.muxAudioBitrate !== undefined)
+      updateData.muxAudioBitrate = muxData.muxAudioBitrate;
+    if (muxData.muxFileSize !== undefined)
+      updateData.muxFileSize = muxData.muxFileSize;
+    if (muxData.muxError !== undefined) updateData.muxError = muxData.muxError;
+
+    await videosCollection.doc(video.id).update(updateData);
+  }
+
+  // Update video views
+  static async incrementViews(videoId: string): Promise<void> {
+    const video = await this.findByVideoId(videoId);
+    if (!video || !video.id) return;
+
+    await videosCollection.doc(video.id).update({
+      views: FieldValue.increment(1),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+
+  // Update video likes
+  static async updateLike(
+    videoId: string,
+    userId: string,
+    like: boolean,
+  ): Promise<void> {
+    const video = await this.findByVideoId(videoId);
+    if (!video || !video.id) return;
+
+    if (like) {
+      await videosCollection.doc(video.id).update({
+        likes: FieldValue.increment(1),
+        userLikes: FieldValue.arrayUnion(userId),
+        userDislikes: FieldValue.arrayRemove(userId),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    } else {
+      await videosCollection.doc(video.id).update({
+        likes: FieldValue.increment(-1),
+        userLikes: FieldValue.arrayRemove(userId),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  // Get video by Firestore document ID
+  static async getVideoById(id: string): Promise<Video | null> {
+    const doc = await videosCollection.doc(id).get();
+    if (!doc.exists) return null;
+
+    return serializeVideoDoc(doc);
+  }
+
+  // Delete video
+  static async deleteVideo(videoId: string): Promise<boolean> {
+    const video = await this.findByVideoId(videoId);
+    if (!video || !video.id) return false;
+
+    await videosCollection.doc(video.id).delete();
+    return true;
+  }
+
+  // Get video count
+  static async getVideoCount(): Promise<number> {
+    const snapshot = await videosCollection
+      .where("muxStatus", "==", "ready")
+      .count()
+      .get();
+    return snapshot.data().count;
+  }
+
+  // Search videos by title
+  static async searchVideos(searchTerm: string, limit = 20): Promise<Video[]> {
+    const endTerm = searchTerm + "\uf8ff";
+
+    const snapshot = await videosCollection
+      .where("title", ">=", searchTerm)
+      .where("title", "<=", endTerm)
+      .where("muxStatus", "==", "ready")
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get related videos based on current video
+  static async getRelatedVideos(
+    currentVideoId: string,
+    limit = 10,
+  ): Promise<Video[]> {
+    // First, get the current video to extract categories and pornstars
+    const currentVideo = await this.findByVideoId(currentVideoId);
+
+    if (!currentVideo) {
+      return [];
+    }
+
+    // Build query for related videos
+    // Strategy: Find videos that share categories OR pornstars with the current video
+    // Exclude the current video itself
+
+    const relatedVideosMap = new Map<string, { video: Video; score: number }>();
+
+    // Query 1: Videos with same categories
+    if (currentVideo.categories && currentVideo.categories.length > 0) {
+      for (const category of currentVideo.categories.slice(0, 3)) {
+        // Limit to first 3 categories
+        const categoryVideos = await videosCollection
+          .where("categories", "array-contains", category)
+          .where("muxStatus", "==", "ready")
+          .where("videoId", "!=", currentVideoId)
+          .limit(limit)
+          .get();
+
+        for (const doc of categoryVideos.docs) {
+          const video = serializeVideoDoc(doc);
+          const existing = relatedVideosMap.get(video.videoId);
+          if (existing) {
+            existing.score += 2; // Higher score for category match
+          } else {
+            relatedVideosMap.set(video.videoId, { video, score: 2 });
+          }
+        }
+      }
+    }
+
+    // Query 2: Videos with same pornstars
+    if (currentVideo.pornstars && currentVideo.pornstars.length > 0) {
+      for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
+        const pornstarVideos = await videosCollection
+          .where("pornstars", "array-contains", pornstar)
+          .where("muxStatus", "==", "ready")
+          .where("videoId", "!=", currentVideoId)
+          .limit(limit)
+          .get();
+
+        for (const doc of pornstarVideos.docs) {
+          const video = serializeVideoDoc(doc);
+          const existing = relatedVideosMap.get(video.videoId);
+          if (existing) {
+            existing.score += 3; // Higher score for pornstar match
+          } else {
+            relatedVideosMap.set(video.videoId, { video, score: 3 });
+          }
+        }
+      }
+    }
+
+    // Query 3: Fallback - Get recent videos if not enough related videos
+    if (relatedVideosMap.size < limit) {
+      const remainingCount = limit - relatedVideosMap.size;
+      const recentVideos = await this.getReadyVideos(remainingCount + 5);
+
+      for (const video of recentVideos) {
+        if (
+          video.videoId !== currentVideoId &&
+          !relatedVideosMap.has(video.videoId)
+        ) {
+          relatedVideosMap.set(video.videoId, { video, score: 1 });
+        }
+      }
+    }
+
+    // Convert map to array, sort by score, and return top results
+    const relatedVideos = Array.from(relatedVideosMap.values())
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map((item) => item.video);
+
+    return relatedVideos;
+  }
+
+  // Simplified: Get videos by same categories
+  static async getVideosBySameCategories(
+    categories: string[],
+    excludeVideoId: string,
+    limit = 10,
+  ): Promise<Video[]> {
+    if (!categories || categories.length === 0) {
+      return [];
+    }
+
+    // Use the first category for the query
+    const snapshot = await videosCollection
+      .where("categories", "array-contains", categories[0])
+      .where("muxStatus", "==", "ready")
+      .where("videoId", "!=", excludeVideoId)
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get videos by same pornstar
+  static async getVideosBySamePornstar(
+    pornstars: string[],
+    excludeVideoId: string,
+    limit = 10,
+  ): Promise<Video[]> {
+    if (!pornstars || pornstars.length === 0) {
+      return [];
+    }
+
+    const snapshot = await videosCollection
+      .where("pornstars", "array-contains", pornstars[0])
+      .where("muxStatus", "==", "ready")
+      .where("videoId", "!=", excludeVideoId)
+      .limit(limit)
+      .get();
+
+    return serializeVideoDocs(snapshot.docs);
+  }
+
+  // Get recommended videos based on user's watch history
+  static async getRecommendedVideos(
+    userId: string,
+    limit = 10,
+  ): Promise<Video[]> {
+    // This would require user watch history in Firestore
+    // For now, fallback to featured videos
+    return this.getFeaturedVideos(limit);
+  }
+}

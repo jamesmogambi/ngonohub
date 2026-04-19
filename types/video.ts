@@ -1,6 +1,7 @@
 // types/video.ts
 import { Timestamp } from "firebase-admin/firestore";
 
+// types/video.ts
 export interface Video {
   id?: string;
   videoId: string;
@@ -8,27 +9,28 @@ export interface Video {
   sourceUrl: string;
   thumbnail: string;
   views: number;
+  likes: number;
+  dislikes: number;
   duration: string;
   videoQuality: string;
   uploader: string;
-  rating?: number;
-  tags?: string[];
-  likes: number;
-  dislikes: number;
-  userLikes: string[]; // Array of user IDs
-  userDislikes: string[]; // Array of user IDs
   categories: string[];
   pornstars: string[];
-  comments: VideoComment[];
+  tags: string[];
+  userLikes: string[];
+  userDislikes: string[];
+  comments: any[];
+  // These are now ISO strings, not Timestamp objects
+  createdAt: string;
+  updatedAt: string;
+  // Mux fields
   muxAssetId: string;
   muxPlaybackId: string;
-  muxResolution: string;
-  muxAspectRatio: string;
+  muxDuration: number;
   muxStatus: "preparing" | "ready" | "errored";
-  createdAt: Timestamp | string;
-  updatedAt: Timestamp | string;
+  muxAspectRatio: string;
+  muxResolution: string;
 }
-
 export interface VideoComment {
   userId: string;
   comment: string;
