@@ -20,6 +20,16 @@ function serializeVideoDocs(docs: any[]): Video[] {
   return docs.map((doc) => serializeVideoDoc(doc));
 }
 
+export interface PaginatedPageResult<T> {
+  data: T[];
+  total: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
 export class VideoService {
   // Create new video
   static async create(videoData: any): Promise<Video> {
@@ -401,5 +411,185 @@ export class VideoService {
     // This would require user watch history in Firestore
     // For now, fallback to featured videos
     return this.getFeaturedVideos(limit);
+  }
+
+  static async searchVideosByPage(
+    searchTerm: string,
+    page = 1,
+    pageSize = 20,
+  ): Promise<PaginatedPageResult<Video>> {
+    if (!searchTerm || searchTerm.trim() === "") {
+      return {
+        data: [],
+        total: 0,
+        totalPages: 0,
+        currentPage: 1,
+        pageSize,
+        hasNext: false,
+        hasPrev: false,
+      };
+    }
+
+    const endTerm = searchTerm + "\uf8ff";
+
+    // Get total count first
+    const countSnapshot = await videosCollection
+      .where("title", ">=", searchTerm)
+      .where("title", "<=", endTerm)
+      .where("muxStatus", "==", "ready")
+      .count()
+      .get();
+
+    const total = countSnapshot.data().count;
+    const totalPages = Math.ceil(total / pageSize);
+
+    // Calculate offset
+    const offset = (page - 1) * pageSize;
+
+    // Build query with pagination
+    let query = videosCollection
+      .where("title", ">=", searchTerm)
+      .where("title", "<=", endTerm)
+      .where("muxStatus", "==", "ready")
+      .orderBy("title")
+      .limit(pageSize);
+
+    // Firestore doesn't support skip/offset directly, so we need to use startAfter
+    if (offset > 0) {
+      // Get the last document of the previous page
+      const previousPageQuery = await videosCollection
+        .where("title", ">=", searchTerm)
+        .where("title", "<=", endTerm)
+        .where("muxStatus", "==", "ready")
+        .orderBy("title")
+        .limit(offset)
+        .get();
+
+      const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
+      if (lastDoc) {
+        query = query.startAfter(lastDoc);
+      }
+    }
+
+    const snapshot = await query.get();
+
+    return {
+      data: serializeVideoDocs(snapshot.docs),
+      total,
+      totalPages,
+      currentPage: page,
+      pageSize,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    };
+  }
+
+  // Advanced search with page-based pagination
+  static async advancedSearchByPage(params: {
+    query: string;
+    category?: string;
+    pornstar?: string;
+    sortBy?: "relevance" | "views" | "likes" | "recent";
+    page?: number;
+    pageSize?: number;
+  }): Promise<PaginatedPageResult<Video>> {
+    const {
+      query,
+      category,
+      pornstar,
+      sortBy = "relevance",
+      page = 1,
+      pageSize = 20,
+    } = params;
+
+    if (!query || query.trim() === "") {
+      return {
+        data: [],
+        total: 0,
+        totalPages: 0,
+        currentPage: 1,
+        pageSize,
+        hasNext: false,
+        hasPrev: false,
+      };
+    }
+
+    // Build base query for count
+    let countQuery: any = videosCollection;
+    let dataQuery: any = videosCollection;
+
+    if (category) {
+      countQuery = countQuery.where("categories", "array-contains", category);
+      dataQuery = dataQuery.where("categories", "array-contains", category);
+    }
+
+    if (pornstar) {
+      countQuery = countQuery.where("pornstars", "array-contains", pornstar);
+      dataQuery = dataQuery.where("pornstars", "array-contains", pornstar);
+    }
+
+    countQuery = countQuery.where("muxStatus", "==", "ready");
+    dataQuery = dataQuery.where("muxStatus", "==", "ready");
+
+    // Add text search
+    const endTerm = query + "\uf8ff";
+    countQuery = countQuery
+      .where("title", ">=", query)
+      .where("title", "<=", endTerm);
+
+    dataQuery = dataQuery
+      .where("title", ">=", query)
+      .where("title", "<=", endTerm);
+
+    // Get total count
+    const countSnapshot = await countQuery.count().get();
+    const total = countSnapshot.data().count;
+    const totalPages = Math.ceil(total / pageSize);
+
+    // Apply sorting
+    if (sortBy === "views") {
+      dataQuery = dataQuery.orderBy("views", "desc");
+    } else if (sortBy === "likes") {
+      dataQuery = dataQuery.orderBy("likes", "desc");
+    } else if (sortBy === "recent") {
+      dataQuery = dataQuery.orderBy("createdAt", "desc");
+    } else {
+      dataQuery = dataQuery.orderBy("title");
+    }
+
+    // Apply pagination
+    const offset = (page - 1) * pageSize;
+    dataQuery = dataQuery.limit(pageSize);
+
+    if (offset > 0) {
+      const previousPageQuery = await dataQuery.limit(offset).get();
+      const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
+      if (lastDoc) {
+        dataQuery = dataQuery.startAfter(lastDoc);
+      }
+    }
+
+    const snapshot = await dataQuery.get();
+    let results = serializeVideoDocs(snapshot.docs);
+
+    // For relevance sorting on first page
+    if (sortBy === "relevance" && page === 1) {
+      results.sort((a, b) => {
+        const aExact = a.title.toLowerCase() === query.toLowerCase() ? 1 : 0;
+        const bExact = b.title.toLowerCase() === query.toLowerCase() ? 1 : 0;
+        if (aExact !== bExact) return bExact - aExact;
+        return a.title.localeCompare(b.title);
+      });
+    }
+
+    return {
+      data: results,
+      total,
+      totalPages,
+      currentPage: page,
+      pageSize,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    };
   }
 }

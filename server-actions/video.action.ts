@@ -1,7 +1,7 @@
 // server-actions/video.action.ts
 "use server";
 
-import { VideoService } from "@/lib/video-service";
+import { PaginatedPageResult, VideoService } from "@/lib/video-service";
 import { Video } from "@/types/video";
 
 // Get all videos
@@ -137,5 +137,64 @@ export async function getVideosBySamePornstar(
   } catch (error) {
     console.error("Error fetching videos by pornstar:", error);
     return [];
+  }
+}
+
+// server-actions/video.action.ts - Add page-based search
+
+export async function searchVideosByPage(
+  searchTerm: string,
+  page = 1,
+  pageSize = 20,
+): Promise<PaginatedPageResult<Video>> {
+  try {
+    if (!searchTerm || searchTerm.trim() === "") {
+      return {
+        data: [],
+        total: 0,
+        totalPages: 0,
+        currentPage: 1,
+        pageSize,
+        hasNext: false,
+        hasPrev: false,
+      };
+    }
+
+    return await VideoService.searchVideosByPage(searchTerm, page, pageSize);
+  } catch (error) {
+    console.error("Error searching videos:", error);
+    return {
+      data: [],
+      total: 0,
+      totalPages: 0,
+      currentPage: 1,
+      pageSize,
+      hasNext: false,
+      hasPrev: false,
+    };
+  }
+}
+
+export async function advancedSearchByPage(params: {
+  query: string;
+  category?: string;
+  pornstar?: string;
+  sortBy?: "relevance" | "views" | "likes" | "recent";
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedPageResult<Video>> {
+  try {
+    return await VideoService.advancedSearchByPage(params);
+  } catch (error) {
+    console.error("Error in advanced search:", error);
+    return {
+      data: [],
+      total: 0,
+      totalPages: 0,
+      currentPage: 1,
+      pageSize: params.pageSize || 20,
+      hasNext: false,
+      hasPrev: false,
+    };
   }
 }

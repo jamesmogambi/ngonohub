@@ -7,7 +7,7 @@ import { getComments } from "@/actions/comment";
 import type { Metadata, ResolvingMetadata } from "next";
 import { formatMetaDataTitle } from "@/lib/utils";
 import { notFound } from "next/navigation";
-import { getVideoById } from "@/server-actions/video.action";
+import { getRelatedVideos, getVideoById } from "@/server-actions/video.action";
 import { Video } from "@/types/video";
 
 type Props = {
@@ -35,9 +35,7 @@ export async function generateMetadata(
 
     return {
       title: formatMetaDataTitle(video.title),
-      description:
-        video.title?.substring(0, 160) ||
-        `Watch ${video.title} on KenyaTapes.com`,
+      description: `Watch ${video.title} on KenyaTapes.com`,
       openGraph: {
         title: video.title,
         description: `Watch ${video.title} on KenyaTapes.com`,
@@ -90,35 +88,30 @@ const VideoPage = async ({ params }: PageProps) => {
   const { videoId, slug } = await params;
 
   // Fetch video by id
-  const video: any = await getVideoById(videoId);
+  const video: Video | null = await getVideoById(videoId);
 
   if (!video) {
     return notFound();
   }
 
   // Get related videos
-  const relatedVideos = await getRelatedVideos(video?.videoId);
-
-  // Get video comments
-  const comments = await getComments({
-    videoId: video?._id,
-  });
+  const relatedVideos: Video[] = await getRelatedVideos(video?.videoId);
 
   // Generate JSON-LD structured data (using the awaited values)
   const videoJsonLd = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
     name: video.title,
-    description: video.description || `Watch ${video.title} on KenyaTapes.com`,
+    description: `Watch ${video.title} on KenyaTapes.com`,
     thumbnailUrl: `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg`,
     uploadDate: video.createdAt || new Date().toISOString(),
     duration: video.duration ? `PT${video.duration}` : "PT0M",
-    contentUrl: `https://kenyantapes.com/api/video/${video._id}/stream`,
+    contentUrl: `https://kenyantapes.com/api/video/${video.videoId}/stream`,
     embedUrl: `https://kenyantapes.com/embed/${videoId}`,
     interactionCount: video.views?.toString() || "0",
     regionsAllowed: "KE",
     isFamilyFriendly: "false",
-    genre: video.category || "Adult",
+    genre: "Adult",
     keywords: video.tags?.join(", ") || "",
   };
 
@@ -162,7 +155,7 @@ const VideoPage = async ({ params }: PageProps) => {
       <VideoPlayer video={video} />
       <RelatedVideos className="mb-4" videos={relatedVideos} />
       <div className="my-8">
-        <Comments videoId={video?._id} comments={comments.comments} />
+        <Comments videoId={video.videoId} comments={video?.comments} />
       </div>
     </div>
   );
