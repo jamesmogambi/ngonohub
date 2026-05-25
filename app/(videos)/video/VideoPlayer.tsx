@@ -99,7 +99,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     setLoading(true);
     try {
       const response = await handleLikeOrDislike({
-        videoId: video.id,
+        videoId: video.id || '',
         uid: userId,
         action: "like",
       });
@@ -125,7 +125,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     setLoading(true);
     try {
       const response = await handleLikeOrDislike({
-        videoId: video._id,
+        videoId: video.videoId || '',
         uid: userId,
         action: "dislike",
       });
@@ -153,7 +153,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     setLoading(true);
     try {
       const response: any = await addWatchLater({
-        videoId: id,
+        videoId: id || '',
         userId,
       });
       toast.custom(() => (
@@ -179,7 +179,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
     setLoading(true);
     try {
-      const videoId = _id;
+      const videoId = id;
       const response = await addToFavorites(userId, videoId);
       toast.custom(() => <SuccessToast message={`Video ${title} favorited`} />);
       router.refresh();
@@ -204,7 +204,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     try {
       const response = await addVideoToPlaylist({
         playlistId,
-        videoId: _id,
+        videoId: id || '',
       });
       toast.custom(() => <SuccessToast message={`${response.message}`} />);
       router.refresh();

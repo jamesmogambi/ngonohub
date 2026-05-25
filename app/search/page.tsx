@@ -64,7 +64,7 @@ export default async function SearchPage({ searchParams }: Prop) {
       </h2>
       <VideoList videos={data} />
       {totalPages > 1 && (
-        <Paginator totalPages={totalPages} currentPage={currentPage} />
+        <Paginator totalPages={totalPages}   />
       )}
     </div>
   );
