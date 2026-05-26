@@ -17,7 +17,8 @@ const page = async ({
   const sortBy = query.sortBy || "latest-updates";
   const page = Number(query.page) || 1;
 
-  const res = await getVideos({ sortBy, page });
+  // const res = await getVideos({ sortBy, page });
+  const res: any = [];
 
   console.log("--latest videos--", res);
 

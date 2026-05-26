@@ -22,8 +22,8 @@ const SearchInput = ({ className }: Prop) => {
   return (
     <form
       className={cn(
-        "h-[48px] w-[350px] px-4 flex items-center gap-2 pr-0 my-auto bg-purple-darker",
-        className
+        "h-12 w-87.5 px-4 flex items-center gap-2 pr-0 my-auto bg-purple-darker",
+        className,
       )}
       onSubmit={handleSearch}
     >

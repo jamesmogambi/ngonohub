@@ -16,7 +16,8 @@ const Footer = async () => {
       <div className="border-y-[0.2px] border-stone-700 py-8">
         <PathAwareSection />
 
-        <Tags className="mt-10" tags={tags} />
+        {/*TODO: get top search tags and display them here*/}
+        {/*<Tags className="mt-10" tags={tags} />*/}
       </div>
 
       <div className="pt-6 pb-12 flex flex-col md:flex-row justify-center items-center gap-10  text-light">

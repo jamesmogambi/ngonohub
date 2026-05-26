@@ -6,10 +6,11 @@ import { Tooltip, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import Link from "next/link";
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { cn } from "@/lib/utils";
+import { Video } from "@/types/video";
 
 interface Prop {
   className?: String;
-  videos: any[];
+  videos: Video[];
   title?: string;
   pagination?: boolean;
   path?: string;
@@ -30,7 +31,7 @@ const VideoListDefault = ({
           <Tooltip>
             <TooltipTrigger
               className={cn(
-                "hover:bg-green-300   justify-center   cursor-pointer  flex items-center gap-3 hover:text-white text-green-300"
+                "hover:bg-green-300   justify-center   cursor-pointer  flex items-center gap-3 hover:text-white text-green-300",
               )}
               asChild
             >

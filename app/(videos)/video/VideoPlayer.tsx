@@ -48,18 +48,18 @@ import {
   getPlaylistsById,
   getPlaylistsByUserId,
 } from "@/actions/playlist";
+import { Video } from "@/types/video";
 
 interface Prop {
   className?: string;
   numOfComments?: number;
   children?: React.ReactNode;
-  video: IVideo;
+  video: Video;
 }
 
 const VideoPlayer = ({ className, children, video }: Prop) => {
   const {
-    _id,
-
+    id,
     views,
     tags,
     likes,
@@ -99,7 +99,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     setLoading(true);
     try {
       const response = await handleLikeOrDislike({
-        videoId: _id,
+        videoId: video.id || '',
         uid: userId,
         action: "like",
       });
@@ -125,7 +125,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     setLoading(true);
     try {
       const response = await handleLikeOrDislike({
-        videoId: video._id,
+        videoId: video.videoId || '',
         uid: userId,
         action: "dislike",
       });
@@ -152,8 +152,8 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
     setLoading(true);
     try {
-      const response = await addWatchLater({
-        videoId: _id,
+      const response: any = await addWatchLater({
+        videoId: id || '',
         userId,
       });
       toast.custom(() => (
@@ -179,7 +179,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
     setLoading(true);
     try {
-      const videoId = _id;
+      const videoId = id;
       const response = await addToFavorites(userId, videoId);
       toast.custom(() => <SuccessToast message={`Video ${title} favorited`} />);
       router.refresh();
@@ -204,7 +204,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     try {
       const response = await addVideoToPlaylist({
         playlistId,
-        videoId: _id,
+        videoId: id || '',
       });
       toast.custom(() => <SuccessToast message={`${response.message}`} />);
       router.refresh();
@@ -227,13 +227,6 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
   return (
     <div className={cn("w-full mb-6 flex justify-start", className)}>
       <div className="basis-full flex flex-col border-white bg-purple-darker  lg:basis-[80%]">
-        {/* <iframe
-          src={videoUrl}
-          width="100%"
-          height="500"
-          allowFullScreen
-        ></iframe> */}
-
         <CustomVideoPlayer video={video} />
 
         <div className="flex  mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
@@ -319,7 +312,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                         <DialogTrigger>
                           <CirclePlus className="h-5 w-5 shrink-0" />
                         </DialogTrigger>
-                        <DialogContent className="border-none w-[400px] -mt-24 bg-purple-darker  rounded-none">
+                        <DialogContent className="border-none w-100 -mt-24 bg-purple-darker  rounded-none">
                           <DialogHeader>
                             <DialogTitle className="mb-6 font-light">
                               Add to
@@ -392,7 +385,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
           {tags?.map((tag: string, i: number) => (
             <Link
               href={`/tag/${convertToHyphenated(tag)}`}
-              className="bg-purple-dark text-[14px] px-[12px] py-[6px] text-light hover:bg-primary hover:text-white"
+              className="bg-purple-dark text-[14px] px-3 py-1.5 text-light hover:bg-primary hover:text-white"
               key={i}
             >
               {formatSlugToTitle(tag)}

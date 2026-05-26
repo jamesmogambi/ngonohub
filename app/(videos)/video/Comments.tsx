@@ -4,10 +4,10 @@ import CommentItem from "./[videoId]/[slug]/CommentItem";
 
 interface Prop {
   comments: any[];
-  userId?: any;
-  videoId: any;
+  videoId: string;
+  userId?: string;
 }
-const Comments = ({ comments, videoId }: Prop) => {
+const Comments = ({ comments, videoId, userId }: Prop) => {
   // TODO: Get comments of a video
   return (
     <div id="comments" className="w-full ">

@@ -1,23 +1,9 @@
-// import React, { Suspense } from "react";
-// import { fetchCategories, getAllCategories } from "@/actions/categories";
-// import List from "./List";
-// import { Metadata } from "next";
-
-// const page = async () => {
-//   const categories: any = await getAllCategories();
-//   return (
-//     <div>
-//       <List categories={categories} />
-//     </div>
-//   );
-// };
-
-// export default page;
-
 import React from "react";
-import { getAllCategories } from "@/actions/categories";
 import List from "./List";
 import { Metadata } from "next";
+import { getAllCategories } from "@/server-actions/category.action";
+import { Category, CategoryResponse } from "@/types/category";
+import { notFound } from "next/navigation";
 
 type Props = {
   params: Promise<{}>;
@@ -28,7 +14,8 @@ export async function generateMetadata({
   params,
   searchParams,
 }: Props): Promise<Metadata> {
-  const categories: any = await getAllCategories();
+  const response: any = await getAllCategories();
+  const categories: Category[] = response.success ? response.data : [];
   const categoryCount = categories?.length || 0;
 
   const baseMetadata: any = {
@@ -98,7 +85,15 @@ export async function generateMetadata({
 }
 
 const page = async () => {
-  const categories: any = await getAllCategories();
+  const res: CategoryResponse = await getAllCategories();
+
+  if (!res.success || !res.data) {
+    notFound();
+  }
+
+  const categories: Category[] = Array.isArray(res.data)
+    ? res.data
+    : [res.data];
 
   // Generate category list for structured data
   const categoryList =

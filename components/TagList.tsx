@@ -8,7 +8,8 @@ interface Prop {
   className?: string;
 }
 const TagList = async ({ className }: Prop) => {
-  const tags: any = await fetchTags();
+  // const tags: any = await fetchTags();
+  const tags: any = [];
   return (
     <div className="pr-6  mx-auto w-full">
       <ScrollArea className={cn("  scroll-smooth w-auto ", className)}>
@@ -37,7 +38,7 @@ const TagList = async ({ className }: Prop) => {
           {tags?.map((item: Category, d: Number) => (
             <Link
               href={`/tag/${convertToHyphenated(
-                item.name
+                item.name,
               )}?sortBy=latest-updates?page=1`}
               key={item + `${d}`}
               className="inline-flex hover:bg-primary text-nowrap font-normal text-light px-4 p-2 foo:bg-primary hover:text-white  items-center gap-2 bg-purple-darker "

@@ -3,20 +3,18 @@ import { ScrollArea, ScrollBar } from "./ui/scroll-area";
 import Link from "next/link";
 import { cn, convertToHyphenated } from "@/lib/utils";
 import { fetchTags } from "@/actions/tag";
-import { fetchCategories, getAllCategories } from "@/actions/categories";
+import { getVideosByCategory } from "@/actions/video";
+import { Category } from "@/types/category";
+import { getAllCategories } from "@/server-actions/category.action";
 
 interface Prop {
   className?: string;
 }
 const CategoryList = async ({ className }: Prop) => {
-  // const tags: any = await fetchTags();
+  const res: any = await getAllCategories();
+  const categories: Category[] = res.data;
 
-  // const categories: any = await fetchCategories();
-  const categories: any = await getAllCategories();
-  // console.log("categiories", categories);
-  // console.log("tags", tags);
-
-  console.log("categiories all", categories);
+  console.log("categories ==> ", categories);
 
   return (
     <div className="pr-6  mx-auto w-full">
@@ -46,9 +44,9 @@ const CategoryList = async ({ className }: Prop) => {
           {categories?.map((item: Category, d: any) => (
             <Link
               href={`/categories/${convertToHyphenated(
-                item.name
+                item.name,
               )}?sortBy=latest-updates&?page=1`}
-              key={item._id + d.toString()}
+              key={item.id}
               className="inline-flex hover:bg-primary text-nowrap font-normal text-light px-4 p-2 foo:bg-primary hover:text-white  items-center gap-2 bg-purple-darker "
             >
               {item.name}

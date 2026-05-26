@@ -8,8 +8,6 @@ import CategoryList from "@/components/CategoryList";
 import { ClerkProvider } from "@clerk/nextjs";
 import { categories } from "@/fixtures/categories";
 import { Toaster } from "@/components/ui/sonner";
-import TagList from "@/components/TagList";
-import { Cat } from "lucide-react";
 import Head from "next/head";
 import { Analytics } from "@vercel/analytics/next";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -274,7 +272,7 @@ export default function RootLayout({
             position="top-right"
             duration={10000}
           />
-          <Analytics />
+          {/*<Analytics />*/}
         </body>
       </html>
     </ClerkProvider>
