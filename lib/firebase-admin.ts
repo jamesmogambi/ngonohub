@@ -16,9 +16,9 @@ let categoriesCollection: CollectionReference<CategoryFirestoreData>;
 
 // Validate required environment variables
 const requiredEnvVars = [
-  "FIREBASE_ADMIN_PROJECT_ID",
-  "FIREBASE_ADMIN_CLIENT_EMAIL",
-  "FIREBASE_ADMIN_PRIVATE_KEY",
+  "ADMIN_PROJECT_ID",
+  "ADMIN_CLIENT_EMAIL",
+  "ADMIN_PRIVATE_KEY",
   "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
 ];
 
@@ -33,9 +33,9 @@ if (!getApps().length) {
   try {
     app = initializeApp({
       credential: cert({
-        projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(
+        projectId: process.env.ADMIN_PROJECT_ID,
+        clientEmail: process.env.ADMIN_CLIENT_EMAIL,
+        privateKey: process.env.ADMIN_PRIVATE_KEY?.replace(
           /\\n/g,
           "\n",
         ),
