@@ -2,8 +2,6 @@ import React from "react";
 import { ScrollArea, ScrollBar } from "./ui/scroll-area";
 import Link from "next/link";
 import { cn, convertToHyphenated } from "@/lib/utils";
-import { fetchTags } from "@/actions/tag";
-import { getVideosByCategory } from "@/actions/video";
 import { Category } from "@/types/category";
 import { getAllCategories } from "@/server-actions/category.action";
 
@@ -45,7 +43,7 @@ const CategoryList = async ({ className }: Prop) => {
             <Link
               href={`/categories/${convertToHyphenated(
                 item.name,
-              )}?sortBy=latest-updates&?page=1`}
+              )}`}
               key={item.id}
               className="inline-flex hover:bg-primary text-nowrap font-normal text-light px-4 p-2 foo:bg-primary hover:text-white  items-center gap-2 bg-purple-darker "
             >

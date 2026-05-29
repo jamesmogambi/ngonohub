@@ -19,7 +19,7 @@ const EmptyList = ({
     >
       <div className="inline-flex flex-col items-center gap2">
         <AlertOctagon className="text-primary h-14 w-14" />
-        <p className="">{title}</p>
+        <p className="text-base">{title}</p>
       </div>
     </div>
   );

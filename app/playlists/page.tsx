@@ -19,7 +19,7 @@ const page = async ({
   return (
     <div className="text-5xl py-6">
       <div className="">
-        <h3 className="text-3xl ">Porn Playlists</h3>
+        <h3 className="text-2xl ">Porn Playlists</h3>
       </div>
       <PublicPlayList playlists={res.playlists} />
     </div>

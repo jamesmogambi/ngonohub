@@ -83,19 +83,81 @@ export class VideoService {
     return serializeVideoDocs(snapshot.docs);
   }
 
-  // Get videos by category
-  static async getVideosByCategory(
-    category: string,
-    limit = 20,
-  ): Promise<Video[]> {
-    const snapshot = await videosCollection
+  // Get videos by category with pagination and sorting
+  static async getVideosByCategory(params: {
+    category: string;
+    page?: number;
+    pageSize?: number;
+    sortBy?:
+      | "createdAt"
+      | "views"
+      | "likes"
+      | "title"
+      | "muxDuration"
+      | "commentCount"
+      | "rating"
+      | "popularity";
+    sortOrder?: "asc" | "desc";
+  }): Promise<PaginatedPageResult<Video>> {
+    const {
+      category,
+      page = 1,
+      pageSize = 20,
+      sortBy = "createdAt",
+      sortOrder = "desc",
+    } = params;
+
+    // Get total count for this category
+    const countSnapshot = await videosCollection
       .where("categories", "array-contains", category)
       .where("muxStatus", "==", "ready")
-      .orderBy("createdAt", "desc")
-      .limit(limit)
+      .count()
       .get();
+    const total = countSnapshot.data().count;
+    const totalPages = Math.ceil(total / pageSize);
 
-    return serializeVideoDocs(snapshot.docs);
+    // Build query
+    let query = videosCollection
+      .where("categories", "array-contains", category)
+      .where("muxStatus", "==", "ready");
+
+    // Map internal sortBy to Firestore field if necessary
+    let firestoreSortBy: string = sortBy;
+    if (sortBy === "rating") {
+      firestoreSortBy = "likes";
+    } else if (sortBy === "popularity") {
+      firestoreSortBy = "views";
+    }
+
+    query = query.orderBy(firestoreSortBy, sortOrder).limit(pageSize);
+
+    // Apply pagination
+    const offset = (page - 1) * pageSize;
+    if (offset > 0) {
+      const previousPageQuery = await videosCollection
+        .where("categories", "array-contains", category)
+        .where("muxStatus", "==", "ready")
+        .orderBy(firestoreSortBy, sortOrder)
+        .limit(offset)
+        .get();
+
+      const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
+      if (lastDoc) {
+        query = query.startAfter(lastDoc);
+      }
+    }
+
+    const snapshot = await query.get();
+
+    return {
+      data: serializeVideoDocs(snapshot.docs),
+      total,
+      totalPages,
+      currentPage: page,
+      pageSize,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    };
   }
 
   // Get featured videos (most viewed)
@@ -414,18 +476,21 @@ export class VideoService {
   }
 
   // Get videos with pagination and sorting
-  static async getVideos(params: {
-    page?: number;
-    pageSize?: number;
-    sortBy?:
-      | "createdAt"
-      | "views"
-      | "likes"
-      | "title"
-      | "muxDuration"
-      | "commentCount"
-      | "rating";
-    sortOrder?: "asc" | "desc";
+  static async getVideos({params}: {
+      params: {
+          page?: number;
+          pageSize?: number;
+          sortBy?:
+            | "createdAt"
+            | "views"
+            | "likes"
+            | "title"
+            | "muxDuration"
+            | "commentCount"
+            | "rating"
+            | "popularity";
+          sortOrder?: "asc" | "desc"
+      }
   }): Promise<PaginatedPageResult<Video>> {
     const {
       page = 1,
@@ -450,6 +515,9 @@ export class VideoService {
     if (sortBy === "rating") {
       // In Firestore, we sort by 'likes' as the representative for rating
       firestoreSortBy = "likes";
+    } else if (sortBy === "popularity") {
+      // Popularity maps to views
+      firestoreSortBy = "views";
     }
 
     query = query.orderBy(firestoreSortBy, sortOrder).limit(pageSize);
@@ -565,7 +633,8 @@ export class VideoService {
       | "recent"
       | "duration"
       | "comments"
-      | "rating";
+      | "rating"
+      | "popularity";
     page?: number;
     pageSize?: number;
   }): Promise<PaginatedPageResult<Video>> {
@@ -623,7 +692,7 @@ export class VideoService {
     const totalPages = Math.ceil(total / pageSize);
 
     // Apply sorting
-    if (sortBy === "views") {
+    if (sortBy === "views" || sortBy === "popularity") {
       dataQuery = dataQuery.orderBy("views", "desc");
     } else if (sortBy === "likes") {
       dataQuery = dataQuery.orderBy("likes", "desc");

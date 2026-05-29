@@ -36,7 +36,7 @@ export const navItems = [
   {
     id: 3,
     name: "Popular",
-    path: "/videos?sortBy=likes",
+    path: "/videos?sortBy=popularity",
     icon: {
       name: "thumbs-up",
       classes: "h-6 w-6",

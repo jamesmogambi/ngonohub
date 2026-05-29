@@ -24,16 +24,38 @@ export async function getReadyVideos(limit = 50): Promise<Video[]> {
   }
 }
 
-// Get videos by category
-export async function getVideosByCategory(
-  category: string,
-  limit = 20,
-): Promise<Video[]> {
+// Get videos by category with pagination and sorting
+export async function getVideosByCategory(params: {
+  category: string;
+  page?: number;
+  pageSize?: number;
+  sortBy?:
+    | "createdAt"
+    | "views"
+    | "likes"
+    | "title"
+    | "muxDuration"
+    | "commentCount"
+    | "rating"
+    | "popularity";
+  sortOrder?: "asc" | "desc";
+}): Promise<PaginatedPageResult<Video>> {
   try {
-    return await VideoService.getVideosByCategory(category, limit);
+    return await VideoService.getVideosByCategory(params);
   } catch (error) {
-    console.error(`Error fetching videos for category ${category}:`, error);
-    return [];
+    console.error(
+      `Error fetching videos for category ${params.category}:`,
+      error,
+    );
+    return {
+      data: [],
+      total: 0,
+      totalPages: 0,
+      currentPage: params.page || 1,
+      pageSize: params.pageSize || 20,
+      hasNext: false,
+      hasPrev: false,
+    };
   }
 }
 
@@ -48,11 +70,12 @@ export async function getVideos(params: {
     | "title"
     | "muxDuration"
     | "commentCount"
-    | "rating";
+    | "rating"
+    | "popularity";
   sortOrder?: "asc" | "desc";
 }): Promise<PaginatedPageResult<Video>> {
   try {
-    return await VideoService.getVideos(params);
+    return await VideoService.getVideos({params: params});
   } catch (error) {
     console.error("Error fetching videos:", error);
     return {
@@ -216,7 +239,8 @@ export async function advancedSearchByPage(params: {
     | "recent"
     | "duration"
     | "comments"
-    | "rating";
+    | "rating"
+    | "popularity";
   page?: number;
   pageSize?: number;
 }): Promise<PaginatedPageResult<Video>> {

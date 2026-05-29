@@ -64,14 +64,14 @@ const HeaderSection = ({ sortBy, className }: Prop) => {
 
   // Map sortBy values to human-readable titles
   const sortByTitles: Record<string, string> = {
-    "createdAt": "Newest Videos",
+    "createdAt": "Newest Porn Videos",
     duration: "Longest Videos",
     comments: "Most Commented ",
-    popularity: "Most Popular",
+    likes: "Most Popular Porn Videos",
     rating: "Top Rated Videos",
     "latest-updates": "Latest",
     "top-rated": "Top Rated",
-    "most-popular": "Most Popular",
+    "popularity": "Most Popular Porn Videos",
     longest: "Longest",
   };
 

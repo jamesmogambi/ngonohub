@@ -1,37 +1,15 @@
-import { getVideosByCategory } from "@/actions/video";
+import { getVideosByCategory } from "@/server-actions/video.action";
 import VideoList from "@/app/(videos)/videos/VideoList";
 import Paginator from "@/components/Paginator";
 import { formatSlugToTitle } from "@/lib/utils";
-import { Metadata, ResolvingMetadata } from "next";
 import React from "react";
+import EmptyList from "@/components/EmptyList";
+
 
 type Props = {
   params: Promise<{ slug: string; videoId: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
-export async function generateMetadata(
-  { params, searchParams }: Props,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
-  // read route params
-  const { slug } = await params;
-
-  // fetch data
-  // const video = await getVideoById(videoId);
-
-  // optionally access and extend (rather than replace) parent metadata
-  // const previousImages = (await parent).openGraph?.images || [];
-  const formattedCategory = formatSlugToTitle(slug);
-  return {
-    title: `Best ${formattedCategory} Porn Videos and Free XXX clips`,
-    // openGraph: {
-    //   images: [
-    //     `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?`,
-    //     ...previousImages,
-    //   ],
-    // },
-  };
-}
 
 const page = async ({
   params,
@@ -46,17 +24,27 @@ const page = async ({
   // get videos by vcategory and respective parameters
   const category = formatSlugToTitle(slug);
   console.log("category", category);
+
+  const sortBy = (query.sortBy as any) || "createdAt";
+  const pageNumber = Number(query.page) || 1;
+  const pageSize = Number(query.pageSize) || 50;
+
   const res = await getVideosByCategory({
     category,
-    sortBy: query.sortBy || "latest-updates",
-    page: Number(query.page) || 1,
+    sortBy,
+    page: pageNumber,
+    pageSize,
   });
 
-  // TODO: FIX BUFFERING ISSUE FROM MONGODB
   console.log("videos-by-category", res);
+
+  if (!res || !res.data || res.data.length === 0) {
+    return <EmptyList title={'No videos found for this category'}/> ;
+  }
+
   return (
     <div className="min-h-screen">
-      <VideoList videos={res.videos} />
+      <VideoList videos={res.data} />
       <Paginator totalPages={res.totalPages} />
     </div>
   );

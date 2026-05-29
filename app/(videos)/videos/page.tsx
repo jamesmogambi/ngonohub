@@ -20,7 +20,7 @@ const page = async ({
 
   const res = await getVideos({ sortBy, page, pageSize });
 
-  console.log(res);
+  // console.log(res);
 
   if (!res || !res.data || res.data.length === 0) {
     return <div className="text-center mt-10">No videos found</div>;
