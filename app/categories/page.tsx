@@ -5,11 +5,10 @@ import { getAllCategories } from "@/server-actions/category.action";
 import { Category, CategoryResponse } from "@/types/category";
 import { notFound } from "next/navigation";
 
-type Props = {
-  params: Promise<{}>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+export const metadata: Metadata = {
+  title: "Kenyan Porn Categories - Browse Local Adult Content",
+  description: "Explore a wide range of Kenyan porn categories, including amateur tapes, local girls, and more on KenyaTapes.com",
 };
-
 
 const page = async () => {
   const res: CategoryResponse = await getAllCategories();

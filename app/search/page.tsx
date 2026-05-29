@@ -37,8 +37,16 @@ export default async function SearchPage({ searchParams }: Prop) {
     };
   }
 
-  const { data, currentPage, hasNext, hasPrev, pageSize, total, totalPages } =
-    res;
+  const {
+    data,
+    currentPage,
+    hasNext,
+    hasPrev,
+    pageSize,
+    total,
+    totalPages,
+    searchTime,
+  } = res;
 
   if (!data || data.length === 0) {
     return (
@@ -55,17 +63,24 @@ export default async function SearchPage({ searchParams }: Prop) {
     currentPage,
     "Total Pages:",
     totalPages,
+    "Search Time:",
+    searchTime,
   );
 
   return (
     <div className="min-h-screen">
-      <h2 className="text-xl font-semibold capitalize">
-        {`${query} Porn Videos`}
-      </h2>
+      <div className="mb-4">
+        <h2 className="text-xl font-semibold capitalize">
+          {`${query} Porn Videos`}
+        </h2>
+        {searchTime !== undefined && (
+          <p className="text-sm text-muted-foreground">
+            About {total} results ({searchTime.toFixed(2)} seconds)
+          </p>
+        )}
+      </div>
       <VideoList videos={data} />
-      {totalPages > 1 && (
-        <Paginator totalPages={totalPages}   />
-      )}
+      {totalPages > 1 && <Paginator totalPages={totalPages} />}
     </div>
   );
 }

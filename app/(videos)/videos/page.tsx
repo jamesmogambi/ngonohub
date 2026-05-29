@@ -3,6 +3,12 @@ import VideoList from "./VideoList";
 import { video } from "@/fixtures/video";
 import { getVideos } from "@/server-actions/video.action";
 import Paginator from "@/components/Paginator";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "All Kenyan Porn Videos - Latest Kenyan Tapes and Local Content",
+  description: "Browse our collection of the best Kenyan porn videos, home-made tapes, and local Kenyan adult content.",
+};
 
 const page = async ({
   params,

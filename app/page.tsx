@@ -3,6 +3,12 @@ import {
   getFeaturedVideos,
   getReadyVideos,
 } from "@/server-actions/video.action";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Kenyan Tapes - New Kenyan Porn Videos and Best Local Content",
+  description: "Watch the latest Kenyan porn video, local content and best videos from Kenya.",
+};
 
 export default async function Home() {
   async function FeaturedVideos() {

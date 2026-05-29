@@ -4,20 +4,26 @@ import Paginator from "@/components/Paginator";
 import { formatSlugToTitle } from "@/lib/utils";
 import React from "react";
 import EmptyList from "@/components/EmptyList";
-
+import { Metadata } from "next";
 
 type Props = {
-  params: Promise<{ slug: string; videoId: string }>;
+  params: Promise<{ slug: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const title = formatSlugToTitle(slug);
+  return {
+    title: `${title} Porn Videos - Kenyan Tapes`,
+    description: `Watch the best ${title} porn videos from Kenya. High-quality local adult content on KenyaTapes.com`,
+  };
+}
 
 const page = async ({
   params,
   searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) => {
+}: Props) => {
   const { slug } = await params;
   const query = await searchParams;
 

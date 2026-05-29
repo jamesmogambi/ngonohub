@@ -28,6 +28,7 @@ export interface PaginatedPageResult<T> {
   pageSize: number;
   hasNext: boolean;
   hasPrev: boolean;
+  searchTime?: number;
 }
 
 export class VideoService {
@@ -555,6 +556,7 @@ export class VideoService {
     page = 1,
     pageSize = 20,
   ): Promise<PaginatedPageResult<Video>> {
+    const startTime = Date.now();
     if (!searchTerm || searchTerm.trim() === "") {
       return {
         data: [],
@@ -609,6 +611,7 @@ export class VideoService {
     }
 
     const snapshot = await query.get();
+    const endTime = Date.now();
 
     return {
       data: serializeVideoDocs(snapshot.docs),
@@ -618,6 +621,7 @@ export class VideoService {
       pageSize,
       hasNext: page < totalPages,
       hasPrev: page > 1,
+      searchTime: (endTime - startTime) / 1000,
     };
   }
 
@@ -638,6 +642,7 @@ export class VideoService {
     page?: number;
     pageSize?: number;
   }): Promise<PaginatedPageResult<Video>> {
+    const startTime = Date.now();
     const {
       query,
       category,
@@ -722,6 +727,7 @@ export class VideoService {
     }
 
     const snapshot = await dataQuery.get();
+    const endTime = Date.now();
     let results = serializeVideoDocs(snapshot.docs);
 
     // For relevance sorting on first page
@@ -742,6 +748,7 @@ export class VideoService {
       pageSize,
       hasNext: page < totalPages,
       hasPrev: page > 1,
+      searchTime: (endTime - startTime) / 1000,
     };
   }
 }
