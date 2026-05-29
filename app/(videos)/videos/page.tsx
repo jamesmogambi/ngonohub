@@ -1,7 +1,7 @@
 import React from "react";
 import VideoList from "./VideoList";
 import { video } from "@/fixtures/video";
-import { getVideos } from "@/actions/video";
+import { getVideos } from "@/server-actions/video.action";
 import Paginator from "@/components/Paginator";
 
 const page = async ({
@@ -14,20 +14,20 @@ const page = async ({
   const { slug } = await params;
   const query = await searchParams;
 
-  const sortBy = query.sortBy || "latest-updates";
+  const sortBy = (query.sortBy as any) || "createdAt";
   const page = Number(query.page) || 1;
+  const pageSize = Number(query.pageSize || 50);
 
-  // const res = await getVideos({ sortBy, page });
-  const res: any = [];
+  const res = await getVideos({ sortBy, page, pageSize });
 
-  console.log("--latest videos--", res);
+  console.log(res);
 
-  if (!res || !res.videos) {
-    return <div className="text-center">No videos found</div>;
+  if (!res || !res.data || res.data.length === 0) {
+    return <div className="text-center mt-10">No videos found</div>;
   }
   return (
     <div className="min-h-screen">
-      <VideoList videos={res.videos} />
+      <VideoList videos={res.data} />
       <Paginator totalPages={res.totalPages} />
     </div>
   );

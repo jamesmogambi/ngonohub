@@ -37,6 +37,36 @@ export async function getVideosByCategory(
   }
 }
 
+// Get videos with pagination and sorting
+export async function getVideos(params: {
+  page?: number;
+  pageSize?: number;
+  sortBy?:
+    | "createdAt"
+    | "views"
+    | "likes"
+    | "title"
+    | "muxDuration"
+    | "commentCount"
+    | "rating";
+  sortOrder?: "asc" | "desc";
+}): Promise<PaginatedPageResult<Video>> {
+  try {
+    return await VideoService.getVideos(params);
+  } catch (error) {
+    console.error("Error fetching videos:", error);
+    return {
+      data: [],
+      total: 0,
+      totalPages: 0,
+      currentPage: params.page || 1,
+      pageSize: params.pageSize || 20,
+      hasNext: false,
+      hasPrev: false,
+    };
+  }
+}
+
 // Get single video by ID
 export async function getVideoById(videoId: string): Promise<Video | null> {
   try {
@@ -179,7 +209,14 @@ export async function advancedSearchByPage(params: {
   query: string;
   category?: string;
   pornstar?: string;
-  sortBy?: "relevance" | "views" | "likes" | "recent";
+  sortBy?:
+    | "relevance"
+    | "views"
+    | "likes"
+    | "recent"
+    | "duration"
+    | "comments"
+    | "rating";
   page?: number;
   pageSize?: number;
 }): Promise<PaginatedPageResult<Video>> {

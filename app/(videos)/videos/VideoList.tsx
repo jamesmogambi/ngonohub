@@ -1,9 +1,10 @@
 import React, { Suspense } from "react";
 import VideoThumbnail from "./VideoThumbnail";
 import EmptyList from "@/components/EmptyList";
+import {Video}from "@/types/video"
 
 interface Prop {
-  videos: any[];
+  videos: Video[];
 }
 
 const VideoList = ({ videos }: Prop) => {
@@ -20,7 +21,7 @@ const VideoList = ({ videos }: Prop) => {
       {videos.map((video, o) => (
         <VideoThumbnail
           key={
-            video._id.toString() + o.toString() + video.title + video.videoId
+            video.id + o.toString() + video.title + video.videoId
           }
           video={video}
         />

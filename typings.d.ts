@@ -15,12 +15,12 @@ interface Category {
   updatedAt: string;
 }
 
-interface Video {
-  id: string;
-  thumbnail: string;
-  duration: string;
-  video_url: string;
-}
+// interface Video {
+//   id: string;
+//   thumbnail: string;
+//   duration: string;
+//   video_url: string;
+// }
 
 // interface IVideo {
 //   _id: string;

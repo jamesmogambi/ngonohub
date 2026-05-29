@@ -413,6 +413,75 @@ export class VideoService {
     return this.getFeaturedVideos(limit);
   }
 
+  // Get videos with pagination and sorting
+  static async getVideos(params: {
+    page?: number;
+    pageSize?: number;
+    sortBy?:
+      | "createdAt"
+      | "views"
+      | "likes"
+      | "title"
+      | "muxDuration"
+      | "commentCount"
+      | "rating";
+    sortOrder?: "asc" | "desc";
+  }): Promise<PaginatedPageResult<Video>> {
+    const {
+      page = 1,
+      pageSize = 20,
+      sortBy = "createdAt",
+      sortOrder = "desc",
+    } = params;
+
+    // Get total count
+    const countSnapshot = await videosCollection
+      .where("muxStatus", "==", "ready")
+      .count()
+      .get();
+    const total = countSnapshot.data().count;
+    const totalPages = Math.ceil(total / pageSize);
+
+    // Build query
+    let query = videosCollection.where("muxStatus", "==", "ready");
+
+    // Map internal sortBy to Firestore field if necessary
+    let firestoreSortBy: string = sortBy;
+    if (sortBy === "rating") {
+      // In Firestore, we sort by 'likes' as the representative for rating
+      firestoreSortBy = "likes";
+    }
+
+    query = query.orderBy(firestoreSortBy, sortOrder).limit(pageSize);
+
+    // Apply pagination
+    const offset = (page - 1) * pageSize;
+    if (offset > 0) {
+      const previousPageQuery = await videosCollection
+        .where("muxStatus", "==", "ready")
+        .orderBy(firestoreSortBy, sortOrder)
+        .limit(offset)
+        .get();
+
+      const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
+      if (lastDoc) {
+        query = query.startAfter(lastDoc);
+      }
+    }
+
+    const snapshot = await query.get();
+
+    return {
+      data: serializeVideoDocs(snapshot.docs),
+      total,
+      totalPages,
+      currentPage: page,
+      pageSize,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    };
+  }
+
   static async searchVideosByPage(
     searchTerm: string,
     page = 1,
@@ -489,7 +558,14 @@ export class VideoService {
     query: string;
     category?: string;
     pornstar?: string;
-    sortBy?: "relevance" | "views" | "likes" | "recent";
+    sortBy?:
+      | "relevance"
+      | "views"
+      | "likes"
+      | "recent"
+      | "duration"
+      | "comments"
+      | "rating";
     page?: number;
     pageSize?: number;
   }): Promise<PaginatedPageResult<Video>> {
@@ -553,6 +629,13 @@ export class VideoService {
       dataQuery = dataQuery.orderBy("likes", "desc");
     } else if (sortBy === "recent") {
       dataQuery = dataQuery.orderBy("createdAt", "desc");
+    } else if (sortBy === "duration") {
+      dataQuery = dataQuery.orderBy("muxDuration", "desc");
+    } else if (sortBy === "comments") {
+      dataQuery = dataQuery.orderBy("commentCount", "desc");
+    } else if (sortBy === "rating") {
+      // Use 'likes' as the metric for rating since Firestore doesn't support complex sorting on calculated fields
+      dataQuery = dataQuery.orderBy("likes", "desc");
     } else {
       dataQuery = dataQuery.orderBy("title");
     }

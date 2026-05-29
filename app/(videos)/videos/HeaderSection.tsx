@@ -64,7 +64,7 @@ const HeaderSection = ({ sortBy, className }: Prop) => {
 
   // Map sortBy values to human-readable titles
   const sortByTitles: Record<string, string> = {
-    "publication-date": "Newest Videos",
+    "createdAt": "Newest Videos",
     duration: "Longest Videos",
     comments: "Most Commented ",
     popularity: "Most Popular",
@@ -91,7 +91,7 @@ const HeaderSection = ({ sortBy, className }: Prop) => {
 
   return (
     <div className={cn("flex justify-between items-center ", className)}>
-      <h1>{title} Porn Videos</h1>
+      <h1 className={'font-normal'}>{title}</h1>
 
       <DropdownMenu open={isOpen} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
