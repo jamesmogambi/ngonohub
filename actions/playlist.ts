@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 
 import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
@@ -107,7 +111,7 @@ export async function getPlaylistsByUserId(userId: string) {
       .lean(); // returns plain JS objects
 
     const safeData = JSON.parse(JSON.stringify(playlists));
-    console.log("------- for user playlist******//////----", safeData);
+    console.log("------- for user playlist****** //////----", safeData);
 
     return {
       success: true,
@@ -264,3 +268,5 @@ export async function getPublicPlaylists() {
     return [];
   }
 }
+
+*/

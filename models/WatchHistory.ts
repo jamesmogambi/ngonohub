@@ -1,3 +1,4 @@
+/*
 import { Schema, model, models } from "mongoose";
 
 const WatchHistorySchema = new Schema(
@@ -42,3 +43,4 @@ const WatchHistorySchema = new Schema(
 WatchHistorySchema.index({ userId: 1, videoId: 1 }, { unique: true });
 
 export default models.WatchHistory || model("WatchHistory", WatchHistorySchema);
+*/

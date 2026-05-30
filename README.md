@@ -1,228 +1,118 @@
-![Logo](https://l537i0glqr.ufs.sh/f/mdRqgFvAOftbOSds2oGygWJ3IqGBH42VDMkwTYmipfXcEx5h)
+# Kenyantapes
 
-# Nai-porn
+Kenyantapes is a high-performance video streaming platform built with Next.js 15, focusing on delivering a seamless user experience for video content discovery and playback.
 
-Only on NaiPorn.Com you can enjoy thousands of free porn videos in highest quality ever. Free HD porn tubes in full length! In search of the perfect porn videos, you will find: anal and classic movies, sex with blacks, girls in stockings in crazy films, naked redheads in XXX movies, squirt - we do not miss anything. The main task is to satisfy the requests of visitors with high-quality porn videos. Only here a guy fucks a friend's wife in homemade porn clips, and she gradually goes crazy and lets him fuck himself harder and harder. Plunge into the world of debauchery online, and you will not be able to stop, because we have little African girls sucking a dick with an innocent face, and Black women with huge, but real asses are ready to show what they are capable of. Wet fingers are drowning in a hot vagina and getting cancer, they are ready to fulfill any of your whims. We are waiting for your revelations and dirty fantasies. Erotica, porn, pleasure and let the whole world wait.
+## 🚀 Tech Stack
 
-## Documentation
+- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+- **Language:** [TypeScript](https://www.typescriptlang.org/)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/), [Shadcn UI](https://ui.shadcn.com/)
+- **Database:** [Firestore](https://www.mongodb.com/) (via [Google Cloud](https://mongoosejs.com/))
+- **Authentication:** [Clerk](https://clerk.com/)
+- **Video Infrastructure:** [MUX](https://www.mux.com/), [Firebase](https://firebase.google.com/)
+- **State Management:** [Zustand](https://zustand-demo.pmnd.rs/)
+- **Forms:** [React Hook Form](https://react-hook-form.com/) with [Zod](https://zod.dev/) validation
 
-[Documentation](https://linktodocumentation)
+## ✨ Features
 
-## Acknowledgements
+- **Video Streaming:** High-quality video playback powered by MUX.
+- **Content Discovery:** Search with filters, category browsing, and tag-based navigation.
+- **User Management:** Secure authentication and user profiles via Clerk.
+- **Social Features:** Favorites, watch history, and playlists.
+- **Interactive Elements:** Comments and ratings.
+- **Performance:** Server-side rendering (SSR), optimized images, and dynamic sitemaps.
+- **SEO & Performance:** Optimized metadata API and server components for minimal bundle size.
 
-- [Awesome Readme Templates](https://awesomeopensource.com/project/elangosundar/awesome-README-templates)
-- [Awesome README](https://github.com/matiassingers/awesome-readme)
-- [How to write a Good readme](https://bulldogjob.com/news/449-how-to-write-a-good-readme-for-your-github-project)
+## 📋 Requirements
 
-## Demo
+- **Node.js:** 20.x or later
+- **Package Manager:** npm (comes with Node.js)
+- **Database:** MongoDB (Local instance or Atlas)
+- **Services:** Clerk account, Firebase project, MUX account
 
-https://naiporn.netlify.app/
+## 🛠️ Installation & Setup
 
-## Screenshots
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/jamesmogambi/kenyantapes.git
+   cd kenyantapes
+   ```
 
-![App Screenshot](https://l537i0glqr.ufs.sh/f/mdRqgFvAOftbtxkk8gnJYZi3oAgLnNT2V6xsz4IuaPkc8EU9)
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Tech Stack
+3. **Setup environment variables:**
+   Create a `.env.local` file in the root directory and add the required variables (see [Environment Variables](#-environment-variables) section).
+   ```bash
+   cp .env.example .env.local # If .env.example exists
+   ```
 
-**Framework:** Next.js 15 (App Router)
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-**Language:** Typescript
+## 🔑 Environment Variables
 
-**Styling:** Tailwind CSS, Shadcn UI
+Required variables for the application to function correctly:
 
-**Database:** Mongodb
+| Variable | Description |
+| :--- | :--- |
+| `MONGODB_URI` | MongoDB connection string |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+| `CLERK_SECRET_KEY` | Clerk secret key |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase API key |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase project ID |
+| `MUX_TOKEN_ID` | MUX API token ID |
+| `MUX_TOKEN_SECRET` | MUX API token secret |
+| `ADMIN_PASSWORD` | Administrative password for protected routes |
 
-**Auth:** Clerk
+*Note: See `.env.development` or `.env.production` for a full list of required variables.*
 
-**Storage:** MUX, S3
-
-**Deployment:** Netlify
-
-## Features
-
-### Core Features
-
-- Video streaming (SD / HD / 4K)
-- Categories & genres (e.g. amateur, studio, POV, etc.)
-- Tags & keywords for discovery
-- Search functionality (with filters)
-- Trending / Popular / New uploads
-- Related videos / recommendations
-- Video duration & preview thumbnails
-- View count, likes, dislikes
-
-### User & Account Features
-
-- User registration / login
-- Age verification (18+)
-- User profiles
-- Favorites / bookmarks
-- Watch history
-- Playlists
-- Follow performers or channels
-
-### Creator / Performer Features
-
-- Performer profiles
-- Verified accounts
-- Upload dashboard
-- Earnings & analytics (for creators)
-- Content monetization
-- Premium videos
-- Subscriptions
-- Tips / donations
-
-### Community & Interaction
-
-- Comments & replies
-- Ratings (stars or likes)
-- User reviews
-- Report / flag content
-- Community moderation
-
-### Monetization Features
-
-- Ads (pre-roll, banners, popups)
-- Premium memberships
-- Pay-per-view content
-- Affiliate programs
-- Referral systems
-
-### Performance & UX
-
-- Fast video loading / CDN
-- Adaptive streaming
-- Mobile-friendly UI
-- Autoplay
-- Theater mode
-- Dark mode
-- Infinite scroll
-
-### Technical & Backend Features
-
-- Video transcoding
-- Content delivery network (CDN)
-- DMCA compliance tools
-- Geo-blocking
-- Content moderation system
-- Caching & performance optimization
-- Scalable storage (Cloudinary, S3, etc.)
-
-### Privacy & Security
-
-- Anonymous browsing
-- Private mode
-- Secure payments
-- Two-factor authentication (some platforms)
-- Content removal requests
-- Data protection policies
-
-### SEO & Growth
-
-- Dynamic sitemaps
-- Video SEO (schema, metadata)
-- Landing pages for categories
-- Internal linking
-- Multi-language support
-
-## Environment Variables
-
-To run this project, you will need to add the following environment variables to your .env file
-
-`MONGODB_URI`
-
-`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-
-`CLERK_SECRET_KEY`
-
-`BASE_URL`
-
-## Folder Structure
-
-![Folder Structure](https://l537i0glqr.ufs.sh/f/mdRqgFvAOftbEKa3Vq0cTmkl4iVADjuYaMx82XSeh9Hysdb7)
-
-## Installation & Setup
-
-Step-by-step, copy-paste friendly.
-
-#### 1.Clone the repository
-
-```bash
-git clone https://github.com/jamesmogambi/nai-porn.git
-```
-
-#### 2.Install dependencies
-
-```bash
-npm install
-```
-
-#### 3. Setup environment variables
-
-```bash
-cp .env.example .env.local
-```
-
-#### 4.Run the development server
-
-```bash
-npm run dev
-```
-
-Open http://localhost:3000 in your browser.
-
-````yaml
-
----
-
-## 8. Scripts
-
-```md
 ## 📜 Available Scripts
 
-- `npm run dev` – Start development server
-- `npm run build` – Build for production
-- `npm run start` – Start production server
-- `npm run lint` – Run ESLint
-````
+- `npm run dev` – Start development server with Turbopack.
+- `npm run build` – Build the application for production.
+- `npm run start` – Start the production server.
+- `npm run lint` – Run ESLint for code quality checks.
 
-## SEO & Performance
+## 📁 Project Structure
 
-- Uses Next.js metadata API
-- Dynamic sitemap generation
-- Server Components for reduced bundle size
-- Image optimization with next/image
-
-## Challenges & Learnings
-
-🧠 Challenges & Learnings
-
-- Implemented dynamic sitemap for large datasets
-- Optimized MongoDB queries for scalability
-- Handled authentication with server actions
-
-## Roadmap
-
-- Improve recommendation algorithm
-
-- Add more integrations
-
-## Contributing
-
-Contributions are always welcome!
-
-Please adhere to this project's `code of conduct`.
-
-```md
-## 🤝 Contributing
-
-Pull requests are welcome. Please open an issue first to discuss major changes.
+```text
+├── actions/            # Client-side actions and data fetching logic
+├── app/               # Next.js App Router (pages, layouts, and API routes)
+├── components/        # Reusable UI components (Shadcn UI, layouts)
+├── fixtures/          # Mock data and test fixtures
+├── lib/               # Utility functions and service initializations (Mongoose, Firebase)
+├── models/            # Mongoose database models
+├── server-actions/    # Next.js Server Actions
+├── store/             # Zustand state management stores
+├── types/             # TypeScript type definitions
+└── public/            # Static assets (images, icons)
 ```
 
-## License
+## 🧪 Tests
 
-[MIT](https://choosealicense.com/licenses/mit/)
+- TODO: Document testing framework and run commands.
+- Currently, no automated tests are explicitly defined in `package.json`.
 
-## Authors
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these steps:
+1. Fork the project.
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
+4. Push to the branch (`git push origin feature/AmazingFeature`).
+5. Open a Pull Request.
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for more information (if available).
+
+## 👥 Authors
 
 - [@jamesmogambi](https://www.github.com/jamesmogambi)

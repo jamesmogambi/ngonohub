@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 import { connectToDB } from "@/lib/mongoose";
 import { convertToObjectID } from "@/lib/utils";
@@ -221,3 +225,5 @@ export async function getComments({
     throw new Error(error.message || "Failed to fetch comments.");
   }
 }
+
+*/

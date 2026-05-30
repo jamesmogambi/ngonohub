@@ -52,3 +52,6 @@ public/videos/sample.mp4
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# IDE files
+.idea/

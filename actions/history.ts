@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 
 import { connectToDB } from "@/lib/mongoose";
@@ -63,3 +67,5 @@ export async function getUserWatchHistory() {
 
   return videos;
 }
+
+*/

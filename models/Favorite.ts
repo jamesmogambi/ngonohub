@@ -1,3 +1,4 @@
+/*
 import mongoose from "mongoose";
 
 const FavoriteSchema = new mongoose.Schema(
@@ -17,3 +18,4 @@ FavoriteSchema.index({ user: 1, video: 1 }, { unique: true });
 
 export default mongoose.models.Favorite ||
   mongoose.model("Favorite", FavoriteSchema);
+*/

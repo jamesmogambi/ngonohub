@@ -1,5 +1,7 @@
-// GET Videos
-// create a function that filters by filterBy parameter and also does pagination
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 import { connectToDB, safeClone, serializeMongoDocs } from "@/lib/mongoose";
 import Video from "@/models/Video";
@@ -275,7 +277,6 @@ export async function getVideosByTags({
  * Server action to fetch a video by its videoId.
  * @param videoId - The unique videoId string.
  * @returns The video document or null if not found.
- */
 export async function getVideoById(videoId: string) {
   await connectToDB();
 
@@ -463,7 +464,6 @@ export async function getVideosByCategory({
 /**
  * Fetches related videos based on shared  categories.
  * Excludes the current video from results.
- */
 export async function getRelatedVideos(videoId: string, limit = 12) {
   const currentVideo: any = await Video.findOne({ videoId }).lean();
   if (!currentVideo) return [];
@@ -563,3 +563,5 @@ export async function getAllVideos() {
     return { videos: [] };
   }
 }
+
+*/

@@ -3,162 +3,68 @@ import VideoPlayer from "../../VideoPlayer";
 import Comments from "../../Comments";
 import RelatedVideos from "../../RelatedVideos";
 // import { getRelatedVideos, getVideoById } from "@/actions/video";
-import { getComments } from "@/actions/comment";
-import type { Metadata, ResolvingMetadata } from "next";
-import { formatMetaDataTitle } from "@/lib/utils";
-import { notFound } from "next/navigation";
-import { getRelatedVideos, getVideoById } from "@/server-actions/video.action";
-import { Video } from "@/types/video";
+import type {Metadata, ResolvingMetadata} from "next";
+import {formatMetaDataTitle} from "@/lib/utils";
+import {notFound} from "next/navigation";
+import {getRelatedVideos, getVideoById} from "@/server-actions/video.action";
+import {Video} from "@/types/video";
 
 type Props = {
-  params: Promise<{ slug: string; videoId: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+    params: Promise<{ slug: string; videoId: string }>;
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
-  try {
-    const { slug, videoId } = await params;
+export async function generateMetadata({params}: Props): Promise<Metadata> {
+    const {videoId} = await params;
     const video = await getVideoById(videoId);
 
     if (!video) {
-      return {
-        title: "Video Not Found | KenyaTapes.com",
-        description: "The requested video could not be found on KenyaTapes.com",
-      };
+        return {
+            title: "Video Not Found - Kenyan Tapes",
+        };
     }
 
-    const previousImages = (await parent).openGraph?.images || [];
-    const thumbnailUrl = `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?time=5`;
-
     return {
-      title: formatMetaDataTitle(video.title),
-      description: `Watch ${video.title} on KenyaTapes.com`,
-      openGraph: {
-        title: video.title,
-        description: `Watch ${video.title} on KenyaTapes.com`,
-        url: `https://kenyantapes.com/${slug}/${videoId}`,
-        siteName: "KenyaTapes",
-        images: [thumbnailUrl, ...previousImages],
-        locale: "en_KE",
-        type: "video.other",
-      },
-      twitter: {
-        card: "player",
-        site: "@kenyantapes",
-        creator: "@kenyantapes",
-        title: video.title,
-        description: `Watch ${video.title} on KenyaTapes.com`,
-        images: [thumbnailUrl],
-        players: {
-          playerUrl: `https://kenyantapes.com/embed/${videoId}`,
-          streamUrl: `https://stream.mux.com/${video.muxPlaybackId}.m3u8`,
-          width: 1280,
-          height: 720,
+        title: `${video.title} - Kenyan Tapes`,
+        description: `Watch ${video.title} on Kenyan Tapes. The best local Kenyan adult content and home-made tapes.`,
+        openGraph: {
+            title: video.title,
+            description: `Watch ${video.title} on Kenyan Tapes.`,
+            images: [video.thumbnail],
         },
-      },
-      robots: {
-        index: true,
-        follow: true,
-        "max-video-preview": 30,
-        "max-image-preview": "large",
-      },
-      alternates: {
-        canonical: `https://kenyantapes.com/${slug}/${videoId}`,
-      },
     };
-  } catch (error) {
-    console.error("Error generating metadata:", error);
-    return {
-      title: "Video | KenyaTapes.com",
-      description: "Watch free Kenyan adult videos on KenyaTapes.com",
-    };
-  }
 }
+
 
 // ✅ FIXED: params is now typed as Promise
 interface PageProps {
-  params: Promise<{ slug: string; videoId: string }>;
+    params: Promise<{ slug: string; videoId: string }>;
 }
 
-const VideoPage = async ({ params }: PageProps) => {
-  // ✅ Await params first
-  const { videoId, slug } = await params;
+const VideoPage = async ({params}: PageProps) => {
+    // ✅ Await params first
+    const {videoId, slug} = await params;
 
-  // Fetch video by id
-  const video: Video | null = await getVideoById(videoId);
+    // Fetch video by id
+    const video: Video | null = await getVideoById(videoId);
 
-  if (!video) {
-    return notFound();
-  }
+    if (!video) {
+        return notFound();
+    }
 
-  // Get related videos
-  const relatedVideos: Video[] = await getRelatedVideos(video?.videoId);
+    // Get related videos
+    const relatedVideos: Video[] = await getRelatedVideos(video?.videoId);
 
-  // Generate JSON-LD structured data (using the awaited values)
-  const videoJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name: video.title,
-    description: `Watch ${video.title} on KenyaTapes.com`,
-    thumbnailUrl: `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg`,
-    uploadDate: video.createdAt || new Date().toISOString(),
-    duration: video.duration ? `PT${video.duration}` : "PT0M",
-    contentUrl: `https://kenyantapes.com/api/video/${video.videoId}/stream`,
-    embedUrl: `https://kenyantapes.com/embed/${videoId}`,
-    interactionCount: video.views?.toString() || "0",
-    regionsAllowed: "KE",
-    isFamilyFriendly: "false",
-    genre: "Adult",
-    keywords: video.tags?.join(", ") || "",
-  };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://kenyantapes.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Videos",
-        item: "https://kenyantapes.com/videos",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: video.title,
-        item: `https://kenyantapes.com/${slug}/${videoId}`,
-      },
-    ],
-  };
-
-  return (
-    <div className="text-3xl">
-      {/* JSON-LD structured data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-
-      <VideoPlayer video={video} />
-      <RelatedVideos className="mb-4" videos={relatedVideos} />
-      <div className="my-8">
-        <Comments videoId={video.videoId} comments={video?.comments} />
-      </div>
-    </div>
-  );
+    return (
+        <div className="text-3xl">
+            <VideoPlayer video={video}/>
+            <RelatedVideos className="mb-4" videos={relatedVideos}/>
+            <div className="my-8">
+                <Comments videoId={video.videoId} comments={video?.comments}/>
+            </div>
+        </div>
+    );
 };
 
 export default VideoPage;

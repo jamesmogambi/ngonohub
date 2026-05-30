@@ -15,7 +15,7 @@ export const navItems = [
   {
     id: 1,
     name: "Latest",
-    path: "/videos?sortBy=latest-updates&page=1",
+    path: "/videos?sortBy=createdAt",
     icon: {
       name: "lightning",
       icon: LightningBoltIcon,
@@ -25,7 +25,7 @@ export const navItems = [
   {
     id: 2,
     name: "Top Rated",
-    path: "/videos?sortBy=top-rated&page=1",
+    path: "/videos?sortBy=rating",
     icon: {
       name: "thumbs-up",
       classes: "h-5 w-5",
@@ -36,7 +36,7 @@ export const navItems = [
   {
     id: 3,
     name: "Popular",
-    path: "/videos?sortBy=most-popular&page=1",
+    path: "/videos?sortBy=popularity",
     icon: {
       name: "thumbs-up",
       classes: "h-6 w-6",
@@ -44,16 +44,16 @@ export const navItems = [
     },
   },
 
-  // {
-  //   id: 4,
-  //   name: "Pornstars",
-  //   path: "/pornstars",
-  //   icon: {
-  //     name: "thumbs-up",
-  //     classes: "",
-  //     icon: Star,a
-  //   },
-  // },
+  {
+    id: 4,
+    name: "Pornstars",
+    path: "#",
+    icon: {
+      name: "thumbs-up",
+      classes: "",
+      icon: Star,
+    },
+  },
   {
     id: 4,
     name: "Watch history",

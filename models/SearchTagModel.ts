@@ -1,3 +1,4 @@
+/*
 // models/searchTag.ts
 import mongoose from "mongoose";
 
@@ -12,3 +13,4 @@ const SearchTagSchema = new mongoose.Schema(
 const SearchTag =
   mongoose.models.SearchTag || mongoose.model("SearchTag", SearchTagSchema);
 export default SearchTag;
+*/
