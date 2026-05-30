@@ -1,137 +1,137 @@
 "use client";
 import {
-  capitalizeFirstLetter,
-  cn,
-  convertToHyphenated,
-  formatMetaDataTitle,
-  formatSlugToTitle,
-  formatViewCount,
-  getLikePercentage,
+    capitalizeFirstLetter,
+    cn,
+    convertToHyphenated,
+    formatMetaDataTitle,
+    formatSlugToTitle,
+    formatViewCount,
+    getLikePercentage,
 } from "@/lib/utils";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, {useState} from "react";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Clock, Eye, ThumbsUp } from "lucide-react";
+import {Clock, Eye, ThumbsUp} from "lucide-react";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
-import { addWatchLater } from "@/actions/user";
-import { toast } from "sonner";
+import {useUser} from "@clerk/nextjs";
+// import { addWatchLater } from "@/actions/user";
+import {toast} from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
-import { Video } from "@/types/video";
+import {Video} from "@/types/video";
 
 interface VideoThumbnailProps {
-  video: Video;
-  className?: string;
+    video: Video;
+    className?: string;
 }
 
 const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
-  video,
-  className,
-}) => {
-  const {
-    duration,
-    title,
-    views,
-    likes,
-    dislikes,
-    muxPlaybackId,
-    videoId,
-    id,
-  } = video;
+                                                           video,
+                                                           className,
+                                                       }) => {
+    const {
+        duration,
+        title,
+        views,
+        likes,
+        dislikes,
+        muxPlaybackId,
+        videoId,
+        id,
+    } = video;
 
-  const { user, isLoaded, isSignedIn } = useUser(); // Retrieve Clerk user
-  const slugName = convertToHyphenated(title);
+    const {user, isLoaded, isSignedIn} = useUser(); // Retrieve Clerk user
+    const slugName = convertToHyphenated(title);
 
-  const [isHovered, setIsHovered] = useState(false); // 👈 hover state
+    const [isHovered, setIsHovered] = useState(false); // 👈 hover state
 
-  const addVideo = async (e: React.MouseEvent) => {
-    e.preventDefault(); // Prevent navigation
-    try {
-      if (user) {
-        const res = await addWatchLater({ userId: user.id, videoId: videoId });
-        toast.custom(() => (
-          <SuccessToast message={`${title} ${res.message}`} />
-        ));
-      } else {
-        toast.custom(() => (
-          <ErrorToast message="Please log in to save video!" />
-        ));
-      }
-    } catch (error: any) {
-      toast.custom(() => (
-        <ErrorToast message={error?.message || "Error adding video!"} />
-      ));
-    }
-  };
+    // const addVideo = async (e: React.MouseEvent) => {
+    //   e.preventDefault(); // Prevent navigation
+    //   try {
+    //     if (user) {
+    //       // const res = await addWatchLater({ userId: user.id, videoId: videoId });
+    //       toast.custom(() => (
+    //         <SuccessToast message={`${title} ${res.message}`} />
+    //       ));
+    //     } else {
+    //       toast.custom(() => (
+    //         <ErrorToast message="Please log in to save video!" />
+    //       ));
+    //     }
+    //   } catch (error: any) {
+    //     toast.custom(() => (
+    //       <ErrorToast message={error?.message || "Error adding video!"} />
+    //     ));
+    //   }
+    // };
 
-  return (
-    <Link
-      href={`/video/${videoId}/${formatMetaDataTitle(slugName)}/`}
-      scroll={true}
-      className={cn(
-        "cursor-pointer group w-full pb-5 relative overflow-hidden transition",
-        className,
-      )}
-    >
-      <div
-        className="w-full bg-[#1f1539] relative  h-35 lg:[h-[130px]"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        <Image
-          src={`https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?`}
-          // src={thumbnail}
-          fill
-          priority
-          quality={90}
-          alt={`${title} Thumbnail`}
-          className="absolute text-base  text-primary bg-purple-darker w-full h-full object-cover"
-        />
-
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger
-              onClick={addVideo}
-              className="absolute cursor-pointer hidden h-6 w-6 group-hover:inline-flex justify-center items-center bg-purple-dark top-3 right-5"
+    return (
+        <Link
+            href={`/video/${videoId}/${formatMetaDataTitle(slugName)}/`}
+            scroll={true}
+            className={cn(
+                "cursor-pointer group w-full pb-5 relative overflow-hidden transition",
+                className,
+            )}
+        >
+            <div
+                className="w-full bg-[#1f1539] relative  h-35 lg:[h-[130px]"
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
             >
-              <Clock className="text-primary h-4 w-4" />
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Watch Later</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+                <Image
+                    src={`https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?`}
+                    // src={thumbnail}
+                    fill
+                    priority
+                    quality={90}
+                    alt={`${title} Thumbnail`}
+                    className="absolute text-base  text-primary bg-purple-darker w-full h-full object-cover"
+                />
 
-        <div className="group-hover:hidden absolute px-2 bg-black/70 text-white text-[13px] right-0 bottom-2">
-          {duration}
-        </div>
-      </div>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger
+                            // onClick={addVideo}
+                            className="absolute cursor-pointer hidden h-6 w-6 group-hover:inline-flex justify-center items-center bg-purple-dark top-3 right-5"
+                        >
+                            <Clock className="text-primary h-4 w-4"/>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Watch Later</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
 
-      {/* Bottom section */}
-      <div>
-        <div className="mt-2 text-white text-nowrap text-[16px]">
-          {formatSlugToTitle(title)}
-        </div>
+                <div className="group-hover:hidden absolute px-2 bg-black/70 text-white text-[13px] right-0 bottom-2">
+                    {duration}
+                </div>
+            </div>
 
-        <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
-          <div className="flex gap-2 items-center">
-            <ThumbsUp className="h-4 w-4" />
-            <span>{getLikePercentage(likes, dislikes)}%</span>
-          </div>
-          <div className="flex gap-1 items-center">
-            <Eye className="h-4 w-4" />
-            <span className="uppercase">{formatViewCount(views)}</span>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
+            {/* Bottom section */}
+            <div>
+                <div className="mt-2 text-white text-nowrap text-[16px]">
+                    {formatSlugToTitle(title)}
+                </div>
+
+                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
+                    <div className="flex gap-2 items-center">
+                        <ThumbsUp className="h-4 w-4"/>
+                        <span>{getLikePercentage(likes, dislikes)}%</span>
+                    </div>
+                    <div className="flex gap-1 items-center">
+                        <Eye className="h-4 w-4"/>
+                        <span className="uppercase">{formatViewCount(views)}</span>
+                    </div>
+                </div>
+            </div>
+        </Link>
+    );
 };
 
 export default VideoThumbnail;

@@ -3,7 +3,6 @@ import VideoPlayer from "../../VideoPlayer";
 import Comments from "../../Comments";
 import RelatedVideos from "../../RelatedVideos";
 // import { getRelatedVideos, getVideoById } from "@/actions/video";
-import {getComments} from "@/actions/comment";
 import type {Metadata, ResolvingMetadata} from "next";
 import {formatMetaDataTitle} from "@/lib/utils";
 import {notFound} from "next/navigation";

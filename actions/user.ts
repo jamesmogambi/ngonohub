@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 import { connectToDB } from "@/lib/mongoose";
 import User from "@/models/User"; // Import User model
@@ -203,3 +207,5 @@ export async function getUser(uid: string) {
     console.error(error || "Error fetching user");
   }
 }
+
+*/

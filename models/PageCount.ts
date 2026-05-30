@@ -1,3 +1,4 @@
+/*
 import mongoose from "mongoose";
 
 const PageCountSchema = new mongoose.Schema(
@@ -34,3 +35,4 @@ initializePageCount().catch((err) =>
 );
 
 export default PageCount;
+*/

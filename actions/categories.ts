@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
 import { formatSlugToTitle } from "@/lib/utils";
@@ -64,3 +68,5 @@ export async function searchCategories(query: string) {
     return JSON.stringify({ error: "Failed to fetch search results" });
   }
 }
+
+*/

@@ -3,6 +3,7 @@ import {adminDb} from "./firebase-admin";
 import {FieldValue} from "firebase-admin/firestore";
 import {Video, VideoInput} from "@/types/video";
 import {serializeFirestoreData} from "@/lib/firebase-serializer";
+import {SearchService} from "./search-service";
 
 const videosCollection = adminDb.collection("videos");
 
@@ -623,6 +624,11 @@ export class VideoService {
         const snapshot = await query.get();
         const endTime = Date.now();
 
+        // Track search term (fire and forget)
+        if (page === 1) {
+            SearchService.trackSearchTerm(searchTerm).catch(err => console.error("Error tracking search term:", err));
+        }
+
         return {
             data: serializeVideoDocs(snapshot.docs),
             total,
@@ -738,6 +744,12 @@ export class VideoService {
 
         const snapshot = await dataQuery.get();
         const endTime = Date.now();
+
+        // Track search term (fire and forget)
+        if (page === 1) {
+            SearchService.trackSearchTerm(query).catch(err => console.error("Error tracking search term:", err));
+        }
+
         let results = serializeVideoDocs(snapshot.docs);
 
         // For relevance sorting on first page

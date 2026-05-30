@@ -1,3 +1,4 @@
+/*
 import mongoose from "mongoose";
 
 const TagSchema = new mongoose.Schema(
@@ -32,3 +33,4 @@ const Tag = mongoose.models.Tag || mongoose.model("Tag", TagSchema);
 //   console.error("Error initializing Tag:", err)
 // );
 export default Tag;
+*/

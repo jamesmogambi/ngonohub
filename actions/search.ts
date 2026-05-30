@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 
 import { connectToDB, serializeMongoDocs } from "@/lib/mongoose";
@@ -58,3 +62,5 @@ export async function getTopSearchTags(limit = 30) {
 
   return safeData;
 }
+
+*/

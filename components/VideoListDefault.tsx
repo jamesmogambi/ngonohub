@@ -1,7 +1,6 @@
 import VideoThumbnail from "@/app/(videos)/videos/VideoThumbnail";
 import {ArrowRight} from "lucide-react";
 import React from "react";
-import Paginator from "./Paginator";
 import {Tooltip, TooltipProvider, TooltipTrigger} from "./ui/tooltip";
 import Link from "next/link";
 import {TooltipContent} from "@radix-ui/react-tooltip";

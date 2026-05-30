@@ -1,3 +1,4 @@
+/*
 const mongoose = require("mongoose");
 
 const CommentSchema = new mongoose.Schema({
@@ -27,3 +28,4 @@ const CommentSchema = new mongoose.Schema({
 const Comment =
   mongoose.models.Comment || mongoose.model("Comment", CommentSchema);
 export default Comment;
+*/

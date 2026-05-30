@@ -1,3 +1,7 @@
+/*
+ * Migrated to Firestore. Original MongoDB logic commented out.
+ */
+/*
 "use server";
 import { connectToDB } from "@/lib/mongoose";
 import { formatSlugToTitle } from "@/lib/utils";
@@ -21,3 +25,5 @@ export async function fetchTags(limit = 30) {
     return JSON.stringify({ error: "Failed to fetch categories" });
   }
 }
+
+*/

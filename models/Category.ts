@@ -1,3 +1,4 @@
+/*
 import mongoose from "mongoose";
 
 const CategorySchema = new mongoose.Schema(
@@ -38,3 +39,4 @@ const Category =
 //   console.error("Error initializing Category:", err)
 // );
 export default Category;
+*/
