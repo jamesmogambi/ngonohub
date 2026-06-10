@@ -2,6 +2,7 @@ import React from "react";
 import VideoPlayer from "../../VideoPlayer";
 import Comments from "../../Comments";
 import RelatedVideos from "../../RelatedVideos";
+import VideoSchema from "@/components/VideoSchema";
 // import { getRelatedVideos, getVideoById } from "@/actions/video";
 import type {Metadata, ResolvingMetadata} from "next";
 import {formatMetaDataTitle} from "@/lib/utils";
@@ -25,9 +26,16 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     }
 
     return {
-        title: `${video.title} - Kenyan Tapes`,
+        title: video.title,
         description: `Watch ${video.title} on Kenyan Tapes. The best local Kenyan adult content and home-made tapes.`,
         openGraph: {
+            title: video.title,
+            description: `Watch ${video.title} on Kenyan Tapes.`,
+            images: [video.thumbnail],
+            type: "video.other",
+        },
+        twitter: {
+            card: "summary_large_image",
             title: video.title,
             description: `Watch ${video.title} on Kenyan Tapes.`,
             images: [video.thumbnail],
@@ -58,6 +66,7 @@ const VideoPage = async ({params}: PageProps) => {
 
     return (
         <div className="text-3xl">
+            <VideoSchema video={video}/>
             <VideoPlayer video={video}/>
             <RelatedVideos className="mb-4" videos={relatedVideos}/>
             <div className="my-8">

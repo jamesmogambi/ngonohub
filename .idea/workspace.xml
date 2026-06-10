@@ -6,65 +6,25 @@
   <component name="ChangeListManager">
     <list default="true" id="1ca132f0-cf19-4a49-a2af-da909e8eeea1" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/categories.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/categories.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/comment.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/comment.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/favorite.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/favorite.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/history.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/history.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/playlist.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/playlist.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/search.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/search.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/tag.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/tag.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/user.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/user.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/actions/video.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/video.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(auth)/password-code-verification/PasswordResetCodeForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/password-code-verification/PasswordResetCodeForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(auth)/restore-password/PasswordResetCodeForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/restore-password/PasswordResetCodeForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(auth)/signup/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/signup/LoginForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(auth)/verify-email/VerifyEmailForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/verify-email/VerifyEmailForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CommentInputForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CommentInputForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/VideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/VideoPlayer.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/CommentItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/CommentItem.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/videos/VideoThumbnail.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/videos/VideoThumbnail.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/history/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/history/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/information/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/[slug]/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/layout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/members/PersonalInfoForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PersonalInfoForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/members/PlayListForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PlayListForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/members/PlayListThumbnail.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PlayListThumbnail.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/members/TabMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/TabMenu.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/not-found.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/not-found.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/playlists/Thumbnail.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/Thumbnail.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/playlists/[playlistId]/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/[playlistId]/[slug]/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/playlists/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/sitemap.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/sitemap.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/tag/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/tag/[slug]/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/CategoryList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/CategoryList.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Footer.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/TagItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/TagItem.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/TagList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/TagList.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/Tags.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Tags.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/VideoListDefault.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/VideoListDefault.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/mongoose.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/parsemMongoDoc.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/utils.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/video-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/video-service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Category.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/Category.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Comment.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/Comment.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Favorite.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/Favorite.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/PageCount.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/PageCount.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Playlist.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/Playlist.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/SearchTagModel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/SearchTagModel.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Tag.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/Tag.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/User.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/User.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Video.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/Video.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/WatchHistory.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/WatchHistory.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/WatchLater.ts" beforeDir="false" afterPath="$PROJECT_DIR$/models/WatchLater.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/public/robots.txt" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="HTTP Private Environment File" />
+      </list>
+    </option>
   </component>
   <component name="FormatOnSaveOptions">
     <option name="myRunOnSave" value="true" />
@@ -92,32 +52,34 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;junie-ai&quot;,
-    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
-    &quot;js.debugger.nextJs.config.created.client&quot;: &quot;true&quot;,
-    &quot;js.debugger.nextJs.config.created.server&quot;: &quot;true&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;npm.Next.js: server-side.executor&quot;: &quot;Run&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.IDE.editor.colors.com.intellij.docker.dockerFile.highlighting.highlight.DockerColorSettingsPage&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/home/james/projects/kenyantapes/node_modules/typescript/lib&quot;,
-    &quot;typescript.add.unambiguous.imports.on.the.fly&quot;: &quot;true&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "enhance-seo",
+    "javascript.preferred.runtime.type.id": "node",
+    "js.debugger.nextJs.config.created.client": "true",
+    "js.debugger.nextJs.config.created.server": "true",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "/home/james/projects/kenyadivas",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "npm.Next.js: server-side.executor": "Run",
+    "settings.editor.selected.configurable": "reference.settingsdialog.IDE.editor.colors.com.intellij.docker.dockerFile.highlighting.highlight.DockerColorSettingsPage",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "/home/james/projects/kenyantapes/node_modules/typescript/lib",
+    "typescript.add.unambiguous.imports.on.the.fly": "true",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected="npm.Next.js: server-side">
     <configuration name="Next.js: debug client-side" type="JavascriptDebugType" uri="http://localhost:3000/">
       <method v="2" />
@@ -136,7 +98,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-WS-261.24374.125" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-WS-261.25134.101" />
       </set>
     </attachedChunks>
   </component>
@@ -154,6 +116,8 @@
       <workItem from="1780082032443" duration="12474000" />
       <workItem from="1780128389710" duration="980000" />
       <workItem from="1780167824218" duration="5401000" />
+      <workItem from="1780315949045" duration="1188000" />
+      <workItem from="1781105529365" duration="2172000" />
     </task>
     <servers />
   </component>

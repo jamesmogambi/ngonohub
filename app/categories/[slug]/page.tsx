@@ -1,59 +1,63 @@
-import { getVideosByCategory } from "@/server-actions/video.action";
+import {getVideosByCategory} from "@/server-actions/video.action";
 import VideoList from "@/app/(videos)/videos/VideoList";
 import Paginator from "@/components/Paginator";
-import { formatSlugToTitle } from "@/lib/utils";
+import {formatSlugToTitle} from "@/lib/utils";
 import React from "react";
 import EmptyList from "@/components/EmptyList";
-import { Metadata } from "next";
+import {Metadata} from "next";
 
 type Props = {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const title = formatSlugToTitle(slug);
-  return {
-    title: `${title} Porn Videos - Kenyan Tapes`,
-    description: `Watch the best ${title} porn videos from Kenya. High-quality local adult content on KenyaTapes.com`,
-  };
+export async function generateMetadata({params}: Props): Promise<Metadata> {
+    const {slug} = await params;
+    const title = formatSlugToTitle(slug);
+    return {
+        title: `${title} Porn Videos`,
+        description: `Watch the best ${title} porn videos from Kenya. High-quality local adult content on KenyaTapes.com. New videos added daily.`,
+        openGraph: {
+            title: `${title} Porn Videos`,
+            description: `Watch the best ${title} porn videos from Kenya.`,
+        }
+    };
 }
 
 const page = async ({
-  params,
-  searchParams,
-}: Props) => {
-  const { slug } = await params;
-  const query = await searchParams;
+                        params,
+                        searchParams,
+                    }: Props) => {
+    const {slug} = await params;
+    const query = await searchParams;
 
-  // get videos by vcategory and respective parameters
-  const category = formatSlugToTitle(slug);
-  console.log("category", category);
+    // get videos by vcategory and respective parameters
+    const category = formatSlugToTitle(slug);
+    console.log("category", category);
 
-  const sortBy = (query.sortBy as any) || "createdAt";
-  const pageNumber = Number(query.page) || 1;
-  const pageSize = Number(query.pageSize) || 50;
+    const sortBy = (query.sortBy as any) || "createdAt";
+    const pageNumber = Number(query.page) || 1;
+    const pageSize = Number(query.pageSize) || 50;
 
-  const res = await getVideosByCategory({
-    category,
-    sortBy,
-    page: pageNumber,
-    pageSize,
-  });
+    const res = await getVideosByCategory({
+        category,
+        sortBy,
+        page: pageNumber,
+        pageSize,
+    });
 
-  console.log("videos-by-category", res);
+    console.log("videos-by-category", res);
 
-  if (!res || !res.data || res.data.length === 0) {
-    return <EmptyList title={'No videos found for this category'}/> ;
-  }
+    if (!res || !res.data || res.data.length === 0) {
+        return <EmptyList title={'No videos found for this category'}/>;
+    }
 
-  return (
-    <div className="min-h-screen">
-      <VideoList videos={res.data} />
-      <Paginator totalPages={res.totalPages} />
-    </div>
-  );
+    return (
+        <div className="min-h-screen">
+            <VideoList videos={res.data}/>
+            <Paginator totalPages={res.totalPages}/>
+        </div>
+    );
 };
 
 export default page;

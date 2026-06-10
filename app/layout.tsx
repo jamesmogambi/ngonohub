@@ -25,6 +25,53 @@ const geistMono = Geist_Mono({
 });
 
 
+export const metadata: Metadata = {
+    title: {
+        default: "Kenyan Tapes - New Kenyan Porn Videos and Best Local Content",
+        template: "%s | Kenyan Tapes",
+    },
+    description: "Watch the latest Kenyan porn video, local content and best videos from Kenya. High-quality local adult content.",
+    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://kenyantapes.com"),
+    alternates: {
+        canonical: "./",
+    },
+    openGraph: {
+        title: "Kenyan Tapes",
+        description: "Watch the latest Kenyan porn video, local content and best videos from Kenya.",
+        url: "./",
+        siteName: "Kenyan Tapes",
+        images: [
+            {
+                url: "/opengraph-image.jpg",
+                width: 1200,
+                height: 630,
+            },
+        ],
+        locale: "en_US",
+        type: "website",
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "Kenyan Tapes",
+        description: "Watch the latest Kenyan porn video, local content and best videos from Kenya.",
+        images: ["/opengraph-image.jpg"],
+    },
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            "max-video-preview": -1,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+        },
+    },
+    verification: {
+        google: "google-site-verification-placeholder",
+    },
+};
+
 export default function RootLayout({
                                        children,
                                    }: Readonly<{
