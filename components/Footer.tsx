@@ -5,6 +5,7 @@ import {navItems} from "@/fixtures/footer";
 import {RTA} from "./icons";
 import PathAwareSection from "@/app/information/PathAwareSection";
 import {getPopularSearchTerms} from "@/server-actions/search.action";
+import {DollarSign} from "lucide-react";
 
 const Footer = async () => {
     // get most searched Tags
@@ -29,6 +30,12 @@ const Footer = async () => {
                         {item.name}
                     </Link>
                 ))}
+                <Link href={'/advertising'} className={'font-normal text-[15px] flex items-center gap-2'}>
+                    <DollarSign className={'size-4'}/>
+                    <span>Advertising</span>
+                </Link>
+
+
             </div>
 
             <div className="flex flex-col items-center md:flex-row gap-8 justify-center">

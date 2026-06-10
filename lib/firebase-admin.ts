@@ -6,6 +6,7 @@ import {
     Firestore,
 } from "firebase-admin/firestore";
 import {CategoryFirestoreData} from "@/types/category";
+import {UserFirestoreData} from "@/types/user";
 import {getStorage, Storage} from "firebase-admin/storage";
 
 let app: App;
@@ -13,6 +14,7 @@ let adminDb: Firestore;
 let storage: Storage;
 let bucket: any;
 let categoriesCollection: CollectionReference<CategoryFirestoreData>;
+let usersCollection: CollectionReference<UserFirestoreData>;
 
 // Validate required environment variables
 const requiredEnvVars = [
@@ -77,4 +79,9 @@ categoriesCollection = adminDb.collection(
     "categories",
 ) as CollectionReference<CategoryFirestoreData>;
 
-export {app, adminDb, categoriesCollection, storage, bucket};
+// Initialize Users Collection Reference
+usersCollection = adminDb.collection(
+    "users",
+) as CollectionReference<UserFirestoreData>;
+
+export {app, adminDb, categoriesCollection, usersCollection, storage, bucket};

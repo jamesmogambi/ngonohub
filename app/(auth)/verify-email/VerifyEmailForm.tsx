@@ -149,7 +149,7 @@ import {
 } from "@/components/ui/input-otp";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
-// import { createUser } from "@/actions/user";
+import {createUser} from "@/server-actions/user.action";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import {useSignUp, useClerk} from "@clerk/nextjs";
 
@@ -194,14 +194,14 @@ const VerifyEmailForm = () => {
                     throw new Error("Username is required");
                 }
 
-                // const newUser = await createUser({ uid: createdUserId, username });
-                // if (!newUser) {
-                //   throw new Error("User creation failed");
-                // }
+                const userResponse = await createUser({uid: createdUserId, username});
+                if (!userResponse.success) {
+                    throw new Error(userResponse.error || "User creation failed");
+                }
 
                 await setActive({session: createdSessionId});
                 toast.custom(() => <SuccessToast message="Sign Up successful"/>);
-                router.push("/");
+                window.location.href = "/";
             }
         } catch (err: any) {
             console.error("❌ Error:", err);

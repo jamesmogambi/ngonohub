@@ -72,8 +72,7 @@ const LoginForm = ({children, className}: Prop) => {
 
                 setOpen(false);
 
-                router.push("/videos?sortBy=latest-updates");
-                router.refresh();
+                window.location.href = "/videos?sortBy=createdAt";
             } else {
                 throw new Error("SignIn instance is undefined.");
             }
