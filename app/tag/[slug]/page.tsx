@@ -1,8 +1,8 @@
 import VideoList from "@/app/(videos)/videos/VideoList";
 import Paginator from "@/components/Paginator";
-import {cn, formatSlugToTitle} from "@/lib/utils";
+import { cn, formatSlugToTitle } from "@/lib/utils";
 import React from "react";
-import {Metadata} from "next";
+import { Metadata } from "next";
 
 // fetch all videos belonging to a given tag
 
@@ -15,8 +15,8 @@ type Props = {
     }>;
 };
 
-export async function generateMetadata({params}: Props): Promise<Metadata> {
-    const {slug} = await params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params;
     const title = formatSlugToTitle(slug);
     return {
         title: `${title} Tags`,
@@ -24,31 +24,28 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
         openGraph: {
             title: `${title} Tags`,
             description: `Watch the best ${title} tagged porn videos from Kenya.`,
-        }
+        },
     };
 }
 
-const page = async ({params, searchParams}: Props) => {
+const page = async ({ params, searchParams }: Props) => {
     const query = await searchParams;
     const sortBy = query?.sortBy || "latest-updates";
     const page = Number(query?.page) || 1;
     const duration = query?.duration;
 
-    const {slug} = await params;
+    const { slug } = await params;
     // Format the slug to have hyphens and lowercase
     const tag = slug.replace(/\s+/g, "-").toLowerCase();
 
-    const res = {videos: [], totalPages: 0}; // await searchVideosByTag({ sortBy, page, tag, duration });
+    const res = { videos: [], totalPages: 0 }; // await searchVideosByTag({ sortBy, page, tag, duration });
 
     return (
         <>
-            <VideoList videos={res.videos}/>
+            <VideoList videos={res.videos} />
 
             <Paginator
-                className={cn(
-                    res.totalPages < 2 && "hidden",
-                    res.videos.length === 0 && "hidden"
-                )}
+                className={cn(res.totalPages < 2 && "hidden", res.videos.length === 0 && "hidden")}
                 totalPages={res.totalPages}
             />
         </>

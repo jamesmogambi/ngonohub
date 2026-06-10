@@ -4,7 +4,7 @@ import React from "react";
 // import "next-cloudinary/dist/cld-video-player.css";
 
 import MuxPlayer from "@mux/mux-player-react";
-import {Video} from "@/types/video";
+import { Video } from "@/types/video";
 
 interface Prop {
     video: Video;
@@ -13,8 +13,8 @@ interface Prop {
 }
 
 // Memoize the component after its declaration
-const CustomVideoPlayer = ({video, className}: Prop) => {
-    const {title, muxPlaybackId, videoId} = video;
+const CustomVideoPlayer = ({ video, className }: Prop) => {
+    const { title, muxPlaybackId, videoId } = video;
 
     // const handlePlaybackEvent = async () => {
     //   try {

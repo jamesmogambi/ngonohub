@@ -5,27 +5,188 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="1ca132f0-cf19-4a49-a2af-da909e8eeea1" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/app/advertising/page.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server-actions/user.action.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/information/support/SupportContactForm.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/information/support/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.junie/memory/language.json" beforeDir="false" afterPath="$PROJECT_DIR$/.junie/memory/language.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.prettierrc" beforeDir="false" afterPath="$PROJECT_DIR$/.prettierrc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/categories.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/categories.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/comment.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/comment.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/favorite.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/favorite.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/history.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/history.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/playlist.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/playlist.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/search.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/search.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/tag.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/tag.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/user.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/user.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/actions/video.ts" beforeDir="false" afterPath="$PROJECT_DIR$/actions/video.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/MyButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/MyButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/MyTextInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/MyTextInput.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/(auth)/SignUpForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/SignUpForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/password-code-verification/PasswordResetCodeForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/password-code-verification/PasswordResetCodeForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/password-code-verification/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/password-code-verification/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/reset-password/PasswordResetCodeForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/reset-password/PasswordResetCodeForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/reset-password/ResetPasswordForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/reset-password/ResetPasswordForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/reset-password/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/reset-password/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/restore-password/PasswordResetCodeForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/restore-password/PasswordResetCodeForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/restore-password/RestorePasswordForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/restore-password/RestorePasswordForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/restore-password/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/restore-password/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/(auth)/signup/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/signup/LoginForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/signup/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/signup/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/(auth)/verify-email/VerifyEmailForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/verify-email/VerifyEmailForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/verify-email/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/verify-email/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CommentInputForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CommentInputForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/Comments.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/Comments.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/RelatedVideos.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/RelatedVideos.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/VideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/VideoPlayer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/VideoSkeleton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/VideoSkeleton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/CommentItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/CommentItem.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/videos/HeaderSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/videos/HeaderSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/videos/VideoList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/videos/VideoList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/videos/VideoThumbnail.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/videos/VideoThumbnail.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/videos/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/videos/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/videos/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/videos/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/advertising/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/advertising/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/CategoryItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/CategoryItem.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/CategoryListSkeleton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/CategoryListSkeleton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/ImageSkeleton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/ImageSkeleton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/List.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/List.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/MySearchInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/MySearchInput.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/[slug]/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/[slug]/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/[slug]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/categories/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/categories/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/globals.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/history/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/history/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/history/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/history/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/icon.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/icon.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/2257/Article.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/2257/Article.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/2257/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/2257/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/PathAwareSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/PathAwareSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/dcma/DCMA.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/dcma/DCMA.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/dcma/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/dcma/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/privacy/PrivacyPolicy.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/privacy/PrivacyPolicy.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/privacy/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/privacy/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/terms/Terms.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/terms/Terms.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/terms/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/terms/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/ChangePasswordForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/ChangePasswordForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/DatePicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/DatePicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/Edit.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/Edit.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/MyTextArea.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/MyTextArea.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/PersonalInfoForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PersonalInfoForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/PlayList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PlayList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/PlayListForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PlayListForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/PlayListThumbnail.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PlayListThumbnail.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/ProfileHeader.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/ProfileHeader.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/SelectInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/SelectInput.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/TabMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/TabMenu.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/TextInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/TextInput.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/[uid]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/[uid]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/not-found.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/not-found.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/PublicPlaylist.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/PublicPlaylist.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/Thumbnail.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/Thumbnail.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/[playlistId]/TabMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/[playlistId]/TabMenu.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/[playlistId]/[slug]/PlaylistHeader.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/[playlistId]/[slug]/PlaylistHeader.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/[playlistId]/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/[playlistId]/[slug]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/playlists/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/playlists/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/robots.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/robots.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/search/loading.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/search/loading.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/search/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/search/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/sitemap-video.xml/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/sitemap-video.xml/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/sitemap.ts" beforeDir="false" afterPath="$PROJECT_DIR$/app/sitemap.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/tag/[slug]/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/tag/[slug]/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/tag/[slug]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/tag/[slug]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apphosting.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/apphosting.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components.json" beforeDir="false" afterPath="$PROJECT_DIR$/components.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/CategoryList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/CategoryList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ContactForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ContactForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/EmptyList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/EmptyList.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/components/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Footer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Header.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Logo.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Logo.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/MobileNav.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/MobileNav.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Paginator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Paginator.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ScrollToTop.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ScrollToTop.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/SearchInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/SearchInput.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/SidaBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/SidaBar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/SideBarItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/SideBarItem.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/TagItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/TagItem.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/TagList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/TagList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Tags.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Tags.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Toasts/ErrorToast.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Toasts/ErrorToast.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Toasts/SuccessToast.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Toasts/SuccessToast.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/VideoListDefault.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/VideoListDefault.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/VideoListSkeleton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/VideoListSkeleton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/VideoSchema.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/VideoSchema.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/icons.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/icons.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/button.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/button.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/dialog.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/dialog.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/dropdown-menu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/dropdown-menu.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/input-otp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/input-otp.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/input.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/input.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/pagination.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/pagination.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/scroll-area.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/scroll-area.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/select.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/select.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/sheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/sheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/skeleton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/skeleton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/sonner.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/sonner.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/tabs.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/tabs.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/tooltip.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/tooltip.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/firebase.json" beforeDir="false" afterPath="$PROJECT_DIR$/firebase.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fixtures/footer.ts" beforeDir="false" afterPath="$PROJECT_DIR$/fixtures/footer.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/fixtures/sidebar.ts" beforeDir="false" afterPath="$PROJECT_DIR$/fixtures/sidebar.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fixtures/tags.ts" beforeDir="false" afterPath="$PROJECT_DIR$/fixtures/tags.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fixtures/user.ts" beforeDir="false" afterPath="$PROJECT_DIR$/fixtures/user.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fixtures/video.ts" beforeDir="false" afterPath="$PROJECT_DIR$/fixtures/video.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/globals.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/globals.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/http-client.private.env.json" beforeDir="false" afterPath="$PROJECT_DIR$/http-client.private.env.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/brightData.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/brightData.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/firebase-admin.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/firebase-admin.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/firebase-serializer.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/firebase-serializer.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/firebase.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/firebase.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/search-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/search-service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/utils.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/utils.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/video-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/lib/video-service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/middleware.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/next.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/next.config.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/postcss.config.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/postcss.config.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server-actions/category.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/category.action.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server-actions/search.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/search.action.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server-actions/video.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/video.action.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/store/useDialogStore.ts" beforeDir="false" afterPath="$PROJECT_DIR$/store/useDialogStore.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/store/useResetCodeStore.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/store/useResetCodeStore.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/tsconfig.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/types/category.ts" beforeDir="false" afterPath="$PROJECT_DIR$/types/category.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/types/user.ts" beforeDir="false" afterPath="$PROJECT_DIR$/types/user.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/types/video.ts" beforeDir="false" afterPath="$PROJECT_DIR$/types/video.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/typings.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/typings.d.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="210" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
+  </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="HTTP Private Environment File" />
+        <option value="TypeScript JSX File" />
       </list>
     </option>
   </component>
@@ -47,6 +208,10 @@
     &quot;accountId&quot;: &quot;ad63a896-fe9f-42ae-8143-a0b625a89f71&quot;
   }
 }</component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6
 }</component>
@@ -55,34 +220,35 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;enhance-seo&quot;,
-    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
-    &quot;js.debugger.nextJs.config.created.client&quot;: &quot;true&quot;,
-    &quot;js.debugger.nextJs.config.created.server&quot;: &quot;true&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/james/projects/kenyadivas&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;npm.Next.js: server-side.executor&quot;: &quot;Run&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.IDE.editor.colors.com.intellij.docker.dockerFile.highlighting.highlight.DockerColorSettingsPage&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/home/james/projects/kenyantapes/node_modules/typescript/lib&quot;,
-    &quot;typescript.add.unambiguous.imports.on.the.fly&quot;: &quot;true&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "enhance-seo",
+    "javascript.preferred.runtime.type.id": "node",
+    "js.debugger.nextJs.config.created.client": "true",
+    "js.debugger.nextJs.config.created.server": "true",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "/home/james/projects/kenyadivas",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "npm.Next.js: server-side.executor": "Run",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "/home/james/projects/kenyantapes/node_modules/typescript/lib",
+    "typescript.add.unambiguous.imports.on.the.fly": "true",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected="npm.Next.js: server-side">
     <configuration name="Next.js: debug client-side" type="JavascriptDebugType" uri="http://localhost:3000/">
       <method v="2" />
@@ -121,7 +287,7 @@
       <workItem from="1780167824218" duration="5401000" />
       <workItem from="1780315949045" duration="1188000" />
       <workItem from="1781105529365" duration="2172000" />
-      <workItem from="1781109281534" duration="6582000" />
+      <workItem from="1781109281534" duration="10874000" />
     </task>
     <servers />
   </component>
@@ -144,7 +310,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="javascript">
           <url>file://$PROJECT_DIR$/fixtures/sidebar.ts</url>
-          <line>8</line>
+          <line>2</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="javascript">

@@ -1,35 +1,29 @@
 "use client";
-import {Input} from "@/components/ui/input";
-import {cn} from "@/lib/utils";
-import {useAuth} from "@clerk/nextjs";
-import {Send} from "lucide-react";
-import React, {useState} from "react";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {useForm} from "react-hook-form";
-import {toast} from "sonner";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@clerk/nextjs";
+import { Send } from "lucide-react";
+import React, { useState } from "react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import ErrorToast from "@/components/Toasts/ErrorToast";
 import SuccessToast from "@/components/Toasts/SuccessToast";
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
 
 const schema = z.object({
-    comment: z.string({required_error: "Please enter comment."}).min(6),
+    comment: z.string({ required_error: "Please enter comment." }).min(6),
 });
 
 type FormData = z.infer<typeof schema>;
 
-const CommentInputForm = ({
-                              className,
-                              videoId,
-                          }: {
-    className?: string;
-    videoId: any;
-}) => {
-    const {userId, isLoaded, isSignedIn} = useAuth();
+const CommentInputForm = ({ className, videoId }: { className?: string; videoId: any }) => {
+    const { userId, isLoaded, isSignedIn } = useAuth();
     const {
         register,
         handleSubmit,
-        formState: {errors, isSubmitting},
+        formState: { errors, isSubmitting },
     } = useForm<FormData>({
         resolver: zodResolver(schema),
     });
@@ -69,14 +63,14 @@ const CommentInputForm = ({
             // onSubmit={handleSubmit(onSubmit)}
             className={cn(
                 "bg-white p-4 py-6 gap-2 w-full flex flex-row justify-between items-center ",
-                className
+                className,
             )}
         >
-      <textarea
-          {...register("comment")}
-          placeholder="Write something..."
-          className="text-black/80 focus:border-none focus:outline-none px-0 w-full text-lg ring-0 border-none shadow-none focus-visible:ring-0 "
-      />
+            <textarea
+                {...register("comment")}
+                placeholder="Write something..."
+                className="text-black/80 focus:border-none focus:outline-none px-0 w-full text-lg ring-0 border-none shadow-none focus-visible:ring-0 "
+            />
 
             {isSubmitting ? (
                 <div className="inline-flex items-center justify-center ">
@@ -84,7 +78,7 @@ const CommentInputForm = ({
                 </div>
             ) : (
                 <button className="cursor-pointer" type="submit">
-                    <Send className="text-primary h-6 w-6"/>
+                    <Send className="text-primary h-6 w-6" />
                 </button>
             )}
         </form>

@@ -1,15 +1,5 @@
-import {FaceIcon, LightningBoltIcon} from "@radix-ui/react-icons";
-import {
-    AlignJustify,
-    Eye,
-    Star,
-    Tag,
-    ThumbsUp,
-    Users,
-    History,
-    List,
-    Clock,
-} from "lucide-react";
+import { FaceIcon, LightningBoltIcon } from "@radix-ui/react-icons";
+import { AlignJustify, Eye, Star, Tag, ThumbsUp, Users, History, List, Clock } from "lucide-react";
 
 export const navItems = [
     {

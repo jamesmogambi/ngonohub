@@ -1,14 +1,14 @@
 // import { getTopSearchTags } from "@/actions/search";
 import TagList from "@/components/TagList";
 import Tags from "@/components/Tags";
-import {Metadata} from "next";
+import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
 
 export const metadata: Metadata = {
     title: "Information",
 };
-const layout = async ({children}: { children: React.ReactNode }) => {
+const layout = async ({ children }: { children: React.ReactNode }) => {
     //   const tags: any = await getTopSearchTags();
 
     return (

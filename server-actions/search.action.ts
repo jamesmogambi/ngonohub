@@ -1,7 +1,7 @@
 // server-actions/search.action.ts
 "use server";
 
-import {SearchService, SearchTerm} from "@/lib/search-service";
+import { SearchService, SearchTerm } from "@/lib/search-service";
 
 /**
  * Server action to fetch popular search terms.

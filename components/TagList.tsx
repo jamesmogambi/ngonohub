@@ -1,14 +1,14 @@
 import React from "react";
-import {ScrollArea, ScrollBar} from "./ui/scroll-area";
+import { ScrollArea, ScrollBar } from "./ui/scroll-area";
 import Link from "next/link";
-import {cn, convertToHyphenated} from "@/lib/utils";
-import {getPopularSearchTerms} from "@/server-actions/search.action";
+import { cn, convertToHyphenated } from "@/lib/utils";
+import { getPopularSearchTerms } from "@/server-actions/search.action";
 
 interface Prop {
     className?: string;
 }
 
-const TagList = async ({className}: Prop) => {
+const TagList = async ({ className }: Prop) => {
     const tags = await getPopularSearchTerms(20);
     return (
         <div className="pr-6  mx-auto w-full">
@@ -20,11 +20,10 @@ const TagList = async ({className}: Prop) => {
                         target="_blank" // Open in a new tab
                         rel="noopener noreferrer" // Security best practice
                     >
-            <span className="relative flex size-3">
-              <span
-                  className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-200 opacity-75"></span>
-              <span className="relative inline-flex size-3 rounded-full bg-green-300"></span>
-            </span>
+                        <span className="relative flex size-3">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-200 opacity-75"></span>
+                            <span className="relative inline-flex size-3 rounded-full bg-green-300"></span>
+                        </span>
 
                         <span className="uppercase text-nowrap text-[13px]">live sex</span>
                     </Link>
@@ -47,7 +46,7 @@ const TagList = async ({className}: Prop) => {
                     ))}
                 </div>
 
-                <ScrollBar orientation="horizontal" className="h-2 "/>
+                <ScrollBar orientation="horizontal" className="h-2 " />
             </ScrollArea>
         </div>
     );

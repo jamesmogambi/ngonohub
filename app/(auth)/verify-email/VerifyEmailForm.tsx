@@ -138,24 +138,20 @@
 // export default VerifyEmailForm;
 
 "use client";
-import React, {useState} from "react";
-import {z} from "zod";
+import React, { useState } from "react";
+import { z } from "zod";
 import MyButton from "../MyButton";
-import {REGEXP_ONLY_DIGITS_AND_CHARS} from "input-otp";
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from "@/components/ui/input-otp";
-import {useRouter} from "next/navigation";
-import {toast} from "sonner";
-import {createUser} from "@/server-actions/user.action";
+import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { createUser } from "@/server-actions/user.action";
 import SuccessToast from "@/components/Toasts/SuccessToast";
-import {useSignUp, useClerk} from "@clerk/nextjs";
+import { useSignUp, useClerk } from "@clerk/nextjs";
 
 const schema = z.object({
     code: z
-        .string({required_error: "Please enter code."})
+        .string({ required_error: "Please enter code." })
         .min(6, "Email code must be at least 6 characters"),
 });
 
@@ -164,15 +160,15 @@ const VerifyEmailForm = () => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const {signUp, isLoaded} = useSignUp();
-    const {setActive} = useClerk();
+    const { signUp, isLoaded } = useSignUp();
+    const { setActive } = useClerk();
     const router = useRouter();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
 
-        const result = schema.safeParse({code});
+        const result = schema.safeParse({ code });
         if (!result.success) {
             setError(result.error.errors[0]?.message || "Invalid code");
             return;
@@ -185,22 +181,22 @@ const VerifyEmailForm = () => {
                 return;
             }
 
-            const res = await signUp.attemptEmailAddressVerification({code});
+            const res = await signUp.attemptEmailAddressVerification({ code });
 
             if (res.createdUserId) {
-                const {createdUserId, username, createdSessionId} = res;
+                const { createdUserId, username, createdSessionId } = res;
 
                 if (!username) {
                     throw new Error("Username is required");
                 }
 
-                const userResponse = await createUser({uid: createdUserId, username});
+                const userResponse = await createUser({ uid: createdUserId, username });
                 if (!userResponse.success) {
                     throw new Error(userResponse.error || "User creation failed");
                 }
 
-                await setActive({session: createdSessionId});
-                toast.custom(() => <SuccessToast message="Sign Up successful"/>);
+                await setActive({ session: createdSessionId });
+                toast.custom(() => <SuccessToast message="Sign Up successful" />);
                 window.location.href = "/";
             }
         } catch (err: any) {
@@ -240,10 +236,7 @@ const VerifyEmailForm = () => {
 
             {error && <p className="text-sm text-primary">{error}</p>}
 
-            <MyButton
-                label={!loading ? "Verify Email" : "Verifying ..."}
-                type="submit"
-            />
+            <MyButton label={!loading ? "Verify Email" : "Verifying ..."} type="submit" />
         </form>
     );
 };

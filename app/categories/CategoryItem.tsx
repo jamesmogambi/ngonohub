@@ -1,13 +1,8 @@
 "use client";
-import {
-    capitalizeFirstLetter,
-    cn,
-    convertToHyphenated,
-    formatSlugToTitle,
-} from "@/lib/utils";
+import { capitalizeFirstLetter, cn, convertToHyphenated, formatSlugToTitle } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
-import React, {useState} from "react";
+import React, { useState } from "react";
 
 // import ImageSkeleton from "./ImageSkeleton";
 
@@ -15,13 +10,13 @@ interface Prop {
     category: {
         thumbnail: string;
         name: string;
-    },
-    className?: string,
-    key?: string
+    };
+    className?: string;
+    key?: string;
 }
 
-const CategoryItem = ({category, className, key}: Prop) => {
-    const {name, thumbnail} = category;
+const CategoryItem = ({ category, className, key }: Prop) => {
+    const { name, thumbnail } = category;
     console.log("category thumbnail", thumbnail);
 
     const [loading, setLoading] = useState(true);
@@ -33,12 +28,7 @@ const CategoryItem = ({category, className, key}: Prop) => {
     }
 
     return (
-        <Link
-            href={`categories/${convertToHyphenated(
-                name
-            )}`}
-            className={cn("w-full", className)}
-        >
+        <Link href={`categories/${convertToHyphenated(name)}`} className={cn("w-full", className)}>
             <div className="relative w-full h-42.5  lg:h-37.5 ">
                 {thumbnail ? (
                     <Image

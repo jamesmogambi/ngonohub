@@ -9,43 +9,26 @@ import {
     getLikePercentage,
 } from "@/lib/utils";
 import Image from "next/image";
-import React, {useState} from "react";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {Clock, Eye, ThumbsUp} from "lucide-react";
+import React, { useState } from "react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Clock, Eye, ThumbsUp } from "lucide-react";
 import Link from "next/link";
-import {useUser} from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
 // import { addWatchLater } from "@/actions/user";
-import {toast} from "sonner";
+import { toast } from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
-import {Video} from "@/types/video";
+import { Video } from "@/types/video";
 
 interface VideoThumbnailProps {
     video: Video;
     className?: string;
 }
 
-const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
-                                                           video,
-                                                           className,
-                                                       }) => {
-    const {
-        duration,
-        title,
-        views,
-        likes,
-        dislikes,
-        muxPlaybackId,
-        videoId,
-        id,
-    } = video;
+const VideoThumbnail: React.FC<VideoThumbnailProps> = ({ video, className }) => {
+    const { duration, title, views, likes, dislikes, muxPlaybackId, videoId, id } = video;
 
-    const {user, isLoaded, isSignedIn} = useUser(); // Retrieve Clerk user
+    const { user, isLoaded, isSignedIn } = useUser(); // Retrieve Clerk user
     const slugName = convertToHyphenated(title);
 
     const [isHovered, setIsHovered] = useState(false); // 👈 hover state
@@ -100,7 +83,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                             // onClick={addVideo}
                             className="absolute cursor-pointer hidden h-6 w-6 group-hover:inline-flex justify-center items-center bg-purple-dark top-3 right-5"
                         >
-                            <Clock className="text-primary h-4 w-4"/>
+                            <Clock className="text-primary h-4 w-4" />
                         </TooltipTrigger>
                         <TooltipContent>
                             <p>Watch Later</p>
@@ -121,11 +104,11 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
                 <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
                     <div className="flex gap-2 items-center">
-                        <ThumbsUp className="h-4 w-4"/>
+                        <ThumbsUp className="h-4 w-4" />
                         <span>{getLikePercentage(likes, dislikes)}%</span>
                     </div>
                     <div className="flex gap-1 items-center">
-                        <Eye className="h-4 w-4"/>
+                        <Eye className="h-4 w-4" />
                         <span className="uppercase">{formatViewCount(views)}</span>
                     </div>
                 </div>

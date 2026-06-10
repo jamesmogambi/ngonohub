@@ -1,9 +1,9 @@
 // lib/video-service.ts
-import {adminDb} from "./firebase-admin";
-import {FieldValue} from "firebase-admin/firestore";
-import {Video, VideoInput} from "@/types/video";
-import {serializeFirestoreData} from "@/lib/firebase-serializer";
-import {SearchService} from "./search-service";
+import { adminDb } from "./firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
+import { Video, VideoInput } from "@/types/video";
+import { serializeFirestoreData } from "@/lib/firebase-serializer";
+import { SearchService } from "./search-service";
 
 const videosCollection = adminDb.collection("videos");
 
@@ -42,10 +42,7 @@ export class VideoService {
 
     // Find video by videoId
     static async findByVideoId(videoId: string): Promise<Video | null> {
-        const snapshot = await videosCollection
-            .where("videoId", "==", videoId)
-            .limit(1)
-            .get();
+        const snapshot = await videosCollection.where("videoId", "==", videoId).limit(1).get();
 
         if (snapshot.empty) return null;
 
@@ -66,10 +63,7 @@ export class VideoService {
 
     // Get all videos
     static async getAllVideos(limit = 50): Promise<Video[]> {
-        const snapshot = await videosCollection
-            .orderBy("createdAt", "desc")
-            .limit(limit)
-            .get();
+        const snapshot = await videosCollection.orderBy("createdAt", "desc").limit(limit).get();
 
         return serializeVideoDocs(snapshot.docs);
     }
@@ -195,10 +189,7 @@ export class VideoService {
     }
 
     // Get videos by pornstar
-    static async getVideosByPornstar(
-        pornstar: string,
-        limit = 20,
-    ): Promise<Video[]> {
+    static async getVideosByPornstar(pornstar: string, limit = 20): Promise<Video[]> {
         const snapshot = await videosCollection
             .where("pornstars", "array-contains", pornstar)
             .where("muxStatus", "==", "ready")
@@ -240,34 +231,25 @@ export class VideoService {
         };
 
         // Add all provided fields
-        if (muxData.muxAssetId !== undefined)
-            updateData.muxAssetId = muxData.muxAssetId;
-        if (muxData.muxPlaybackId !== undefined)
-            updateData.muxPlaybackId = muxData.muxPlaybackId;
-        if (muxData.muxStatus !== undefined)
-            updateData.muxStatus = muxData.muxStatus;
-        if (muxData.muxResolution !== undefined)
-            updateData.muxResolution = muxData.muxResolution;
+        if (muxData.muxAssetId !== undefined) updateData.muxAssetId = muxData.muxAssetId;
+        if (muxData.muxPlaybackId !== undefined) updateData.muxPlaybackId = muxData.muxPlaybackId;
+        if (muxData.muxStatus !== undefined) updateData.muxStatus = muxData.muxStatus;
+        if (muxData.muxResolution !== undefined) updateData.muxResolution = muxData.muxResolution;
         if (muxData.muxAspectRatio !== undefined)
             updateData.muxAspectRatio = muxData.muxAspectRatio;
-        if (muxData.muxDuration !== undefined)
-            updateData.muxDuration = muxData.muxDuration;
-        if (muxData.thumbnail !== undefined)
-            updateData.thumbnail = muxData.thumbnail;
+        if (muxData.muxDuration !== undefined) updateData.muxDuration = muxData.muxDuration;
+        if (muxData.thumbnail !== undefined) updateData.thumbnail = muxData.thumbnail;
         if (muxData.muxMaxFrameRate !== undefined)
             updateData.muxMaxFrameRate = muxData.muxMaxFrameRate;
-        if (muxData.muxVideoCodec !== undefined)
-            updateData.muxVideoCodec = muxData.muxVideoCodec;
-        if (muxData.muxAudioCodec !== undefined)
-            updateData.muxAudioCodec = muxData.muxAudioCodec;
+        if (muxData.muxVideoCodec !== undefined) updateData.muxVideoCodec = muxData.muxVideoCodec;
+        if (muxData.muxAudioCodec !== undefined) updateData.muxAudioCodec = muxData.muxAudioCodec;
         if (muxData.muxAudioChannels !== undefined)
             updateData.muxAudioChannels = muxData.muxAudioChannels;
         if (muxData.muxVideoBitrate !== undefined)
             updateData.muxVideoBitrate = muxData.muxVideoBitrate;
         if (muxData.muxAudioBitrate !== undefined)
             updateData.muxAudioBitrate = muxData.muxAudioBitrate;
-        if (muxData.muxFileSize !== undefined)
-            updateData.muxFileSize = muxData.muxFileSize;
+        if (muxData.muxFileSize !== undefined) updateData.muxFileSize = muxData.muxFileSize;
         if (muxData.muxError !== undefined) updateData.muxError = muxData.muxError;
 
         await videosCollection.doc(video.id).update(updateData);
@@ -285,11 +267,7 @@ export class VideoService {
     }
 
     // Update video likes
-    static async updateLike(
-        videoId: string,
-        userId: string,
-        like: boolean,
-    ): Promise<void> {
+    static async updateLike(videoId: string, userId: string, like: boolean): Promise<void> {
         const video = await this.findByVideoId(videoId);
         if (!video || !video.id) return;
 
@@ -328,10 +306,7 @@ export class VideoService {
 
     // Get video count
     static async getVideoCount(): Promise<number> {
-        const snapshot = await videosCollection
-            .where("muxStatus", "==", "ready")
-            .count()
-            .get();
+        const snapshot = await videosCollection.where("muxStatus", "==", "ready").count().get();
         return snapshot.data().count;
     }
 
@@ -350,10 +325,7 @@ export class VideoService {
     }
 
     // Get related videos based on current video
-    static async getRelatedVideos(
-        currentVideoId: string,
-        limit = 10,
-    ): Promise<Video[]> {
+    static async getRelatedVideos(currentVideoId: string, limit = 10): Promise<Video[]> {
         // First, get the current video to extract categories and pornstars
         const currentVideo = await this.findByVideoId(currentVideoId);
 
@@ -384,7 +356,7 @@ export class VideoService {
                     if (existing) {
                         existing.score += 2; // Higher score for category match
                     } else {
-                        relatedVideosMap.set(video.videoId, {video, score: 2});
+                        relatedVideosMap.set(video.videoId, { video, score: 2 });
                     }
                 }
             }
@@ -406,7 +378,7 @@ export class VideoService {
                     if (existing) {
                         existing.score += 3; // Higher score for pornstar match
                     } else {
-                        relatedVideosMap.set(video.videoId, {video, score: 3});
+                        relatedVideosMap.set(video.videoId, { video, score: 3 });
                     }
                 }
             }
@@ -418,11 +390,8 @@ export class VideoService {
             const recentVideos = await this.getReadyVideos(remainingCount + 5);
 
             for (const video of recentVideos) {
-                if (
-                    video.videoId !== currentVideoId &&
-                    !relatedVideosMap.has(video.videoId)
-                ) {
-                    relatedVideosMap.set(video.videoId, {video, score: 1});
+                if (video.videoId !== currentVideoId && !relatedVideosMap.has(video.videoId)) {
+                    relatedVideosMap.set(video.videoId, { video, score: 1 });
                 }
             }
         }
@@ -478,17 +447,16 @@ export class VideoService {
     }
 
     // Get recommended videos based on user's watch history
-    static async getRecommendedVideos(
-        userId: string,
-        limit = 10,
-    ): Promise<Video[]> {
+    static async getRecommendedVideos(userId: string, limit = 10): Promise<Video[]> {
         // This would require user watch history in Firestore
         // For now, fallback to featured videos
         return this.getFeaturedVideos(limit);
     }
 
     // Get videos with pagination and sorting
-    static async getVideos({params}: {
+    static async getVideos({
+        params,
+    }: {
         params: {
             page?: number;
             pageSize?: number;
@@ -501,15 +469,10 @@ export class VideoService {
                 | "commentCount"
                 | "rating"
                 | "popularity";
-            sortOrder?: "asc" | "desc"
-        }
+            sortOrder?: "asc" | "desc";
+        };
     }): Promise<PaginatedPageResult<Video>> {
-        const {
-            page = 1,
-            pageSize = 20,
-            sortBy = "createdAt",
-            sortOrder = "desc",
-        } = params;
+        const { page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
         // Get total count
         const countSnapshot = await videosCollection
@@ -626,7 +589,9 @@ export class VideoService {
 
         // Track search term (fire and forget)
         if (page === 1) {
-            SearchService.trackSearchTerm(searchTerm).catch(err => console.error("Error tracking search term:", err));
+            SearchService.trackSearchTerm(searchTerm).catch((err) =>
+                console.error("Error tracking search term:", err),
+            );
         }
 
         return {
@@ -659,14 +624,7 @@ export class VideoService {
         pageSize?: number;
     }): Promise<PaginatedPageResult<Video>> {
         const startTime = Date.now();
-        const {
-            query,
-            category,
-            pornstar,
-            sortBy = "relevance",
-            page = 1,
-            pageSize = 20,
-        } = params;
+        const { query, category, pornstar, sortBy = "relevance", page = 1, pageSize = 20 } = params;
 
         if (!query || query.trim() === "") {
             return {
@@ -699,13 +657,9 @@ export class VideoService {
 
         // Add text search
         const endTerm = query + "\uf8ff";
-        countQuery = countQuery
-            .where("title", ">=", query)
-            .where("title", "<=", endTerm);
+        countQuery = countQuery.where("title", ">=", query).where("title", "<=", endTerm);
 
-        dataQuery = dataQuery
-            .where("title", ">=", query)
-            .where("title", "<=", endTerm);
+        dataQuery = dataQuery.where("title", ">=", query).where("title", "<=", endTerm);
 
         // Get total count
         const countSnapshot = await countQuery.count().get();
@@ -747,7 +701,9 @@ export class VideoService {
 
         // Track search term (fire and forget)
         if (page === 1) {
-            SearchService.trackSearchTerm(query).catch(err => console.error("Error tracking search term:", err));
+            SearchService.trackSearchTerm(query).catch((err) =>
+                console.error("Error tracking search term:", err),
+            );
         }
 
         let results = serializeVideoDocs(snapshot.docs);

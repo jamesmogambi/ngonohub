@@ -1,5 +1,5 @@
-import {VideoService} from "@/lib/video-service";
-import {NextResponse} from "next/server";
+import { VideoService } from "@/lib/video-service";
+import { NextResponse } from "next/server";
 
 export const revalidate = 86400; // 24 hours
 
@@ -13,18 +13,18 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 ${videos
-            .map((video) => {
-                // Standardize dates
-                const publishDate = new Date(video.updatedAt || video.createdAt).toISOString();
+    .map((video) => {
+        // Standardize dates
+        const publishDate = new Date(video.updatedAt || video.createdAt).toISOString();
 
-                // Create slug (same as in app/sitemap.ts)
-                const slug = encodeURIComponent(video.title);
-                const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
+        // Create slug (same as in app/sitemap.ts)
+        const slug = encodeURIComponent(video.title);
+        const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
 
-                // Mux playback URL (or player URL)
-                const playerUrl = `https://stream.mux.com/${video.muxPlaybackId}.m3u8`;
+        // Mux playback URL (or player URL)
+        const playerUrl = `https://stream.mux.com/${video.muxPlaybackId}.m3u8`;
 
-                return `  <url>
+        return `  <url>
     <loc>${videoUrl}</loc>
     <video:video>
       <video:thumbnail_loc>${video.thumbnail}</video:thumbnail_loc>
@@ -36,8 +36,8 @@ ${videos
       <video:family_friendly>no</video:family_friendly>
     </video:video>
   </url>`;
-            })
-            .join("\n")}
+    })
+    .join("\n")}
 </urlset>`;
 
         return new NextResponse(sitemap, {
@@ -48,7 +48,7 @@ ${videos
         });
     } catch (error) {
         console.error("Error generating video sitemap:", error);
-        return new NextResponse("Error generating video sitemap", {status: 500});
+        return new NextResponse("Error generating video sitemap", { status: 500 });
     }
 }
 
@@ -61,7 +61,7 @@ function escapeXml(unsafe: string) {
                 return "&gt;";
             case "&":
                 return "&amp;";
-            case "\"":
+            case '"':
                 return "&quot;";
             case "'":
                 return "&apos;";

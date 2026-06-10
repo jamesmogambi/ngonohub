@@ -1,21 +1,21 @@
 "use client";
 
-import {capitalizeFirstLetter, cn} from "@/lib/utils";
-import React, {useEffect, useState, useTransition} from "react";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {useForm} from "react-hook-form";
+import { capitalizeFirstLetter, cn } from "@/lib/utils";
+import React, { useEffect, useState, useTransition } from "react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import TextInput from "./TextInput";
 import SelectInput from "./SelectInput";
 import MyTextArea from "./MyTextArea";
 import DatePicker from "./DatePicker";
-import {Button} from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 // import { getUserInfo, saveUserInfo } from "@/actions/user";
-import {toast} from "sonner";
+import { toast } from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
-import {useRouter} from "next/navigation";
-import {useClerk} from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
+import { useClerk } from "@clerk/nextjs";
 
 interface Prop {
     className?: string;
@@ -36,13 +36,13 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-const PersonalInfoForm = ({className}: Prop) => {
+const PersonalInfoForm = ({ className }: Prop) => {
     const [loading, setLoading] = useState(true);
     const [isPending, startTransition] = useTransition();
     const {
         register,
         handleSubmit,
-        formState: {errors, isSubmitting},
+        formState: { errors, isSubmitting },
         reset,
         setValue,
         watch,
@@ -51,7 +51,7 @@ const PersonalInfoForm = ({className}: Prop) => {
     });
 
     const router = useRouter();
-    const {user} = useClerk();
+    const { user } = useClerk();
 
     // Watch values for select inputs
     const genderValue = watch("gender");
@@ -111,21 +111,19 @@ const PersonalInfoForm = ({className}: Prop) => {
             try {
                 // Update username in Clerk
                 if (user) {
-                    await user?.update({username: data.username});
+                    await user?.update({ username: data.username });
                 }
 
                 // Save user info in the database
                 // await saveUserInfo(data);
                 router.refresh();
-                toast.custom(() => (
-                    <SuccessToast message="Profile updated successfully!"/>
-                ));
+                toast.custom(() => <SuccessToast message="Profile updated successfully!" />);
 
                 // Scroll user to the top after successful update
-                window.scrollTo({top: 0, behavior: "smooth"});
+                window.scrollTo({ top: 0, behavior: "smooth" });
             } catch (error) {
                 console.error("Error saving profile", error);
-                toast.custom(() => <ErrorToast message="Failed to save profile!"/>);
+                toast.custom(() => <ErrorToast message="Failed to save profile!" />);
             }
         });
     };

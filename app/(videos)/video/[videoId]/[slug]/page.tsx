@@ -4,19 +4,19 @@ import Comments from "../../Comments";
 import RelatedVideos from "../../RelatedVideos";
 import VideoSchema from "@/components/VideoSchema";
 // import { getRelatedVideos, getVideoById } from "@/actions/video";
-import type {Metadata, ResolvingMetadata} from "next";
-import {formatMetaDataTitle} from "@/lib/utils";
-import {notFound} from "next/navigation";
-import {getRelatedVideos, getVideoById} from "@/server-actions/video.action";
-import {Video} from "@/types/video";
+import type { Metadata, ResolvingMetadata } from "next";
+import { formatMetaDataTitle } from "@/lib/utils";
+import { notFound } from "next/navigation";
+import { getRelatedVideos, getVideoById } from "@/server-actions/video.action";
+import { Video } from "@/types/video";
 
 type Props = {
     params: Promise<{ slug: string; videoId: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export async function generateMetadata({params}: Props): Promise<Metadata> {
-    const {videoId} = await params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { videoId } = await params;
     const video = await getVideoById(videoId);
 
     if (!video) {
@@ -43,15 +43,14 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     };
 }
 
-
 // ✅ FIXED: params is now typed as Promise
 interface PageProps {
     params: Promise<{ slug: string; videoId: string }>;
 }
 
-const VideoPage = async ({params}: PageProps) => {
+const VideoPage = async ({ params }: PageProps) => {
     // ✅ Await params first
-    const {videoId, slug} = await params;
+    const { videoId, slug } = await params;
 
     // Fetch video by id
     const video: Video | null = await getVideoById(videoId);
@@ -63,14 +62,13 @@ const VideoPage = async ({params}: PageProps) => {
     // Get related videos
     const relatedVideos: Video[] = await getRelatedVideos(video?.videoId);
 
-
     return (
         <div className="text-3xl">
-            <VideoSchema video={video}/>
-            <VideoPlayer video={video}/>
-            <RelatedVideos className="mb-4" videos={relatedVideos}/>
+            <VideoSchema video={video} />
+            <VideoPlayer video={video} />
+            <RelatedVideos className="mb-4" videos={relatedVideos} />
             <div className="my-8">
-                <Comments videoId={video.videoId} comments={video?.comments}/>
+                <Comments videoId={video.videoId} comments={video?.comments} />
             </div>
         </div>
     );

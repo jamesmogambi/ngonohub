@@ -3,10 +3,10 @@ import PlaylistHeader from "./PlaylistHeader";
 import TabMenu from "../TabMenu";
 // import { getPlaylistsById, getPlaylistsByUserId } from "@/actions/playlist";
 // import { getUser, getUserInfo } from "@/actions/user";
-import {formatSlugToTitle} from "@/lib/utils";
-import {auth} from "@clerk/nextjs/server";
+import { formatSlugToTitle } from "@/lib/utils";
+import { auth } from "@clerk/nextjs/server";
 // import { getVideosByIds } from "@/actions/video";
-import {Metadata, ResolvingMetadata} from "next";
+import { Metadata, ResolvingMetadata } from "next";
 
 interface Prop {
     params: {
@@ -21,11 +21,11 @@ type Props = {
 };
 
 export async function generateMetadata(
-    {params, searchParams}: Props,
-    parent: ResolvingMetadata
+    { params, searchParams }: Props,
+    parent: ResolvingMetadata,
 ): Promise<Metadata> {
     // read route params
-    const {slug, playlistid} = await params;
+    const { slug, playlistid } = await params;
 
     // fetch data
 
@@ -44,9 +44,9 @@ export async function generateMetadata(
 }
 
 const page = async ({
-                        params,
-                        searchParams,
-                    }: {
+    params,
+    searchParams,
+}: {
     params: Promise<{ slug: string; playlistId: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) => {
@@ -54,10 +54,10 @@ const page = async ({
 
     //   const user = await getUserInfo();
 
-    const {slug, playlistId} = await params;
+    const { slug, playlistId } = await params;
     const query = await searchParams;
 
-    const {userId} = await auth();
+    const { userId } = await auth();
     if (!userId) return null;
 
     const res: any = {}; // await getPlaylistsById(playlistId);
@@ -65,10 +65,10 @@ const page = async ({
 
     return (
         <div className="">
-            <PlaylistHeader playlist={res?.playlist} videos={playListVideos}/>
+            <PlaylistHeader playlist={res?.playlist} videos={playListVideos} />
 
             <div>
-                <TabMenu playlist={res?.playlist} videos={playListVideos}/>
+                <TabMenu playlist={res?.playlist} videos={playListVideos} />
             </div>
         </div>
     );

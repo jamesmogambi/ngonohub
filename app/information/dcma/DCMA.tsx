@@ -2,73 +2,70 @@ import Link from "next/link";
 import React from "react";
 
 const DCMA = () => {
-  return (
-    <div className="pb-10">
-      <article className="text-white/80 ">
-        <h4 className="text-xl text-white font-semibold">DCMA</h4>
+    return (
+        <div className="pb-10">
+            <article className="text-white/80 ">
+                <h4 className="text-xl text-white font-semibold">DCMA</h4>
 
-        <p className="mt-5 ">
-          Pursuant to Title 17, Section 512(c)(2) of the United States Code, if
-          you believe that any of your copyrighted material is being infringed
-          on the Website, we have designated an agent to receive notifications
-          of claimed copyright infringement.
-          <p className="mt-4">
-            Notifications should be e-mailed to with{" "}
-            <span className="text-primary cursor-pointer">
-              support@naiporn.com
-            </span>{" "}
-            or use{" "}
-            <span className="text-primary">
-              <Link href="">Contact Form</Link>
-            </span>{" "}
-            to notifications.
-            <p className="mt-4">
-              All notifications not relevant to us or ineffective under the law
-              will receive no response or action thereupon. Pursuant to Title
-              17, Section 512(c)(3) of the United States Code, an effective
-              notification of claimed infringement must be a written
-              communication to our agent that includes substantially the
-              following:
-            </p>
-            <ul className="mt-4 list-disc px-4">
-              <li>
-                Identification of the copyrighted work that is believed to be
-                infringed. Please describe the work and, where possible, include
-                a copy or the location (e.g., a URL) of an authorized version of
-                the work
-              </li>
-              <li>
-                Identification of the material that is believed to be infringing
-                and its location. Please describe the material and provide a URL
-                or any other pertinent information that will allow us to locate
-                the material on the Website
-              </li>
-              <li>
-                Information that will allow us to contact you, including your
-                address, telephone number and, if available, your e-mail address
-              </li>
-              <li>
-                A statement that you have a good faith belief that the use of
-                the material complained of is not authorized by you, your agent
-                or the law
-              </li>
-              <li>
-                A statement that the information in the notification is accurate
-                and that under penalty of perjury that you are the owner or are
-                authorized to act on behalf of the owner of the work that is
-                allegedly infringed
-              </li>
+                <p className="mt-5 ">
+                    Pursuant to Title 17, Section 512(c)(2) of the United States Code, if you
+                    believe that any of your copyrighted material is being infringed on the Website,
+                    we have designated an agent to receive notifications of claimed copyright
+                    infringement.
+                    <p className="mt-4">
+                        Notifications should be e-mailed to with{" "}
+                        <span className="text-primary cursor-pointer">support@naiporn.com</span> or
+                        use{" "}
+                        <span className="text-primary">
+                            <Link href="">Contact Form</Link>
+                        </span>{" "}
+                        to notifications.
+                        <p className="mt-4">
+                            All notifications not relevant to us or ineffective under the law will
+                            receive no response or action thereupon. Pursuant to Title 17, Section
+                            512(c)(3) of the United States Code, an effective notification of
+                            claimed infringement must be a written communication to our agent that
+                            includes substantially the following:
+                        </p>
+                        <ul className="mt-4 list-disc px-4">
+                            <li>
+                                Identification of the copyrighted work that is believed to be
+                                infringed. Please describe the work and, where possible, include a
+                                copy or the location (e.g., a URL) of an authorized version of the
+                                work
+                            </li>
+                            <li>
+                                Identification of the material that is believed to be infringing and
+                                its location. Please describe the material and provide a URL or any
+                                other pertinent information that will allow us to locate the
+                                material on the Website
+                            </li>
+                            <li>
+                                Information that will allow us to contact you, including your
+                                address, telephone number and, if available, your e-mail address
+                            </li>
+                            <li>
+                                A statement that you have a good faith belief that the use of the
+                                material complained of is not authorized by you, your agent or the
+                                law
+                            </li>
+                            <li>
+                                A statement that the information in the notification is accurate and
+                                that under penalty of perjury that you are the owner or are
+                                authorized to act on behalf of the owner of the work that is
+                                allegedly infringed
+                            </li>
 
-              <li>
-                A physical or electronic signature from the copyright holder or
-                an authorized representative
-              </li>
-            </ul>
-          </p>
-        </p>
-      </article>
-    </div>
-  );
+                            <li>
+                                A physical or electronic signature from the copyright holder or an
+                                authorized representative
+                            </li>
+                        </ul>
+                    </p>
+                </p>
+            </article>
+        </div>
+    );
 };
 
 export default DCMA;

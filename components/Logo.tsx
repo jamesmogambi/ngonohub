@@ -2,36 +2,33 @@ import Link from "next/link";
 import React from "react";
 
 export const MobileLogo = () => {
-  return (
-    <Link href={"/"}>
-      <div className="flex uppercase tracking-wider">
-        <div className="text-primary font-extrabold    px-2 text-lg p-2 border-4 border-primary bg-transparent">
-          ke
-        </div>
-      </div>
-    </Link>
-  );
+    return (
+        <Link href={"/"}>
+            <div className="flex uppercase tracking-wider">
+                <div className="text-primary font-extrabold    px-2 text-lg p-2 border-4 border-primary bg-transparent">
+                    ke
+                </div>
+            </div>
+        </Link>
+    );
 };
 
 const Logo = () => {
-  return (
-    <div>
-      <div className="flex md:hidden">
-        <MobileLogo />
-      </div>
-      <Link
-        href="/"
-        className="md:flex tracking-tight uppercase text-lg hidden"
-      >
-        <div className="text-primary font-extrabold border-r-0 pr-0.5    p-2 border-4 border-primary bg-transparent">
-          ke
+    return (
+        <div>
+            <div className="flex md:hidden">
+                <MobileLogo />
+            </div>
+            <Link href="/" className="md:flex tracking-tight uppercase text-lg hidden">
+                <div className="text-primary font-extrabold border-r-0 pr-0.5    p-2 border-4 border-primary bg-transparent">
+                    ke
+                </div>
+                <div className="text-white font-extrabold  pl-0.5 border-l-0  p-2 border-4 border-white bg-transparent">
+                    tapes
+                </div>
+            </Link>
         </div>
-        <div className="text-white font-extrabold  pl-0.5 border-l-0  p-2 border-4 border-white bg-transparent">
-          tapes
-        </div>
-      </Link>
-    </div>
-  );
+    );
 };
 
 export default Logo;

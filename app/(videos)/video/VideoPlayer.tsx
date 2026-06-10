@@ -8,27 +8,15 @@ import {
     formatSlugToTitle,
     timeAgo,
 } from "@/lib/utils";
-import {
-    CirclePlus,
-    Dot,
-    Flag,
-    MessageCircle,
-    ThumbsDown,
-    ThumbsUp,
-} from "lucide-react";
+import { CirclePlus, Dot, Flag, MessageCircle, ThumbsDown, ThumbsUp } from "lucide-react";
 import Link from "next/link";
-import React, {useState, useEffect} from "react";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {toast} from "sonner";
+import React, { useState, useEffect } from "react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { toast } from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
-import {useAuth} from "@clerk/nextjs";
-import {useParams, useRouter} from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { useParams, useRouter } from "next/navigation";
 import CustomVideoPlayer from "./CustomVideoPlayer";
 
 import {
@@ -39,8 +27,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import {Button} from "@/components/ui/button";
-import {Video} from "@/types/video";
+import { Button } from "@/components/ui/button";
+import { Video } from "@/types/video";
 
 interface Prop {
     className?: string;
@@ -49,7 +37,7 @@ interface Prop {
     video: Video;
 }
 
-const VideoPlayer = ({className, children, video}: Prop) => {
+const VideoPlayer = ({ className, children, video }: Prop) => {
     const {
         id,
         views,
@@ -60,7 +48,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
         title,
         createdAt,
     } = video;
-    const {userId} = useAuth();
+    const { userId } = useAuth();
     const [loading, setLoading] = useState(false);
     const [open, setOpen] = React.useState(false);
 
@@ -73,7 +61,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
         async function fetchPlaylists() {
             if (!userId) return;
             // const res = await getPlaylistsByUserId(userId);
-            const res = {playlists: []}
+            const res = { playlists: [] };
 
             setPlaylists(res.playlists ?? []);
         }
@@ -220,23 +208,21 @@ const VideoPlayer = ({className, children, video}: Prop) => {
     return (
         <div className={cn("w-full mb-6 flex justify-start", className)}>
             <div className="basis-full flex flex-col border-white bg-purple-darker  lg:basis-[80%]">
-                <CustomVideoPlayer video={video}/>
+                <CustomVideoPlayer video={video} />
 
                 <div className="flex  mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
                     <div className="">
                         <h2 className="text-lg ">{formatMetaDataTitle(title)}</h2>
                         <div className="flex text-light">
-              <span className="flex text-sm items-center">
-                <span className="text-[12px]">
-                  {formatLargeNumber(views)} Views
-                </span>
-                <Dot className="h-7 w-7"/>
-              </span>
                             <span className="flex text-sm items-center">
-                <span className="text-[12px]">
-                  {timeAgo(createdAt.toString())}
-                </span>
-              </span>
+                                <span className="text-[12px]">
+                                    {formatLargeNumber(views)} Views
+                                </span>
+                                <Dot className="h-7 w-7" />
+                            </span>
+                            <span className="flex text-sm items-center">
+                                <span className="text-[12px]">{timeAgo(createdAt.toString())}</span>
+                            </span>
                         </div>
                     </div>
 
@@ -248,7 +234,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                         // onClick={handleLike}
                                         className="p-3 bg-purple-dark cursor-pointer flex items-center gap-3 hover:bg-lime-500 hover:text-white text-light"
                                     >
-                                        <ThumbsUp className="h-5 w-5 shrink-0"/>
+                                        <ThumbsUp className="h-5 w-5 shrink-0" />
                                         <p className="text-[14px]">
                                             {Number(likes) <= 0 ? "0" : formatLargeNumber(likes)}
                                         </p>
@@ -265,7 +251,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                         // onClick={handleDislike}
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                                     >
-                                        <ThumbsDown className="h-5 w-5 shrink-0"/>
+                                        <ThumbsDown className="h-5 w-5 shrink-0" />
                                         <p className="text-[14px]">
                                             {Number(dislikes) <= 0
                                                 ? "0"
@@ -285,7 +271,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                                     >
                                         <Link href="#comments">
-                                            <MessageCircle className="h-5 w-5 shrink-0"/>
+                                            <MessageCircle className="h-5 w-5 shrink-0" />
                                         </Link>
                                     </TooltipTrigger>
                                     <TooltipContent>
@@ -303,10 +289,9 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                         <>
                                             <Dialog open={open} onOpenChange={setOpen}>
                                                 <DialogTrigger>
-                                                    <CirclePlus className="h-5 w-5 shrink-0"/>
+                                                    <CirclePlus className="h-5 w-5 shrink-0" />
                                                 </DialogTrigger>
-                                                <DialogContent
-                                                    className="border-none w-100 -mt-24 bg-purple-darker  rounded-none">
+                                                <DialogContent className="border-none w-100 -mt-24 bg-purple-darker  rounded-none">
                                                     <DialogHeader>
                                                         <DialogTitle className="mb-6 font-light">
                                                             Add to
@@ -326,8 +311,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                                                 Watch later
                                                             </Button>
                                                             <div>
-                                                                <DialogTitle
-                                                                    className="mb-6 text-white mt-3  font-light">
+                                                                <DialogTitle className="mb-6 text-white mt-3  font-light">
                                                                     PlayLists
                                                                 </DialogTitle>
 
@@ -365,7 +349,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                         // onClick={handleDislike}
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                                     >
-                                        <Flag className="h-5 w-5 shrink-0"/>
+                                        <Flag className="h-5 w-5 shrink-0" />
                                     </TooltipTrigger>
                                     <TooltipContent>
                                         <p>Report</p>

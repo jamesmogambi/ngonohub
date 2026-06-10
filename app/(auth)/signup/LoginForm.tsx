@@ -1,5 +1,5 @@
 "use client";
-import {Button} from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
@@ -10,17 +10,17 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import {cn} from "@/lib/utils";
-import {useForm} from "react-hook-form";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
-import React, {useState} from "react";
+import { cn } from "@/lib/utils";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useState } from "react";
 import MyButton from "../MyButton";
 import MyTextInput from "../MyTextInput";
 import Link from "next/link";
-import {useDialogStore} from "@/store/useDialogStore";
-import {useRouter} from "next/navigation";
-import {SignIn, useSignIn} from "@clerk/nextjs";
+import { useDialogStore } from "@/store/useDialogStore";
+import { useRouter } from "next/navigation";
+import { SignIn, useSignIn } from "@clerk/nextjs";
 
 interface Prop {
     className?: string;
@@ -28,30 +28,28 @@ interface Prop {
 }
 
 const schema = z.object({
-    email: z
-        .string({required_error: "Please Enter Email ID."})
-        .email("Invalid email address"),
+    email: z.string({ required_error: "Please Enter Email ID." }).email("Invalid email address"),
 
     password: z
-        .string({required_error: "Please enter your password.."})
+        .string({ required_error: "Please enter your password.." })
         .min(6, "Password must be at least 6 characters"),
 });
 
 type FormData = z.infer<typeof schema>;
-const LoginForm = ({children, className}: Prop) => {
+const LoginForm = ({ children, className }: Prop) => {
     const {
         register,
         handleSubmit,
-        formState: {errors, isSubmitting},
+        formState: { errors, isSubmitting },
     } = useForm<FormData>({
         resolver: zodResolver(schema),
     });
 
-    const {signIn} = useSignIn();
+    const { signIn } = useSignIn();
     const [loading, setLoader] = useState(false);
     const [error, setError] = useState<any>(null);
 
-    const {isOpen, closeDialog} = useDialogStore();
+    const { isOpen, closeDialog } = useDialogStore();
 
     const [open, setOpen] = React.useState(false);
 
@@ -59,14 +57,14 @@ const LoginForm = ({children, className}: Prop) => {
 
     const onSubmit = async (data: FormData) => {
         console.log("login form data", data);
-        const {email, password} = data;
+        const { email, password } = data;
 
         setError(null);
         setLoader(true);
 
         try {
             if (signIn) {
-                await signIn.create({identifier: email, password});
+                await signIn.create({ identifier: email, password });
 
                 // TODO: Close the dialogue after successful login programtically
 
@@ -102,10 +100,7 @@ const LoginForm = ({children, className}: Prop) => {
         <div className={cn("", className)}>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
-                    <Button
-                        className="hover:bg-transparent hover:text-white"
-                        variant="ghost"
-                    >
+                    <Button className="hover:bg-transparent hover:text-white" variant="ghost">
                         {children}
                     </Button>
                 </DialogTrigger>
@@ -135,10 +130,7 @@ const LoginForm = ({children, className}: Prop) => {
 
                         {error && <p className="text-sm text-red-600">{error}</p>}
 
-                        <MyButton
-                            label={loading ? "Submiting ..." : "Sign in"}
-                            type="submit"
-                        />
+                        <MyButton label={loading ? "Submiting ..." : "Sign in"} type="submit" />
                     </form>
 
                     <div className="flex flex-col w-full">
