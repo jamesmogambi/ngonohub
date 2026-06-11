@@ -274,6 +274,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                 <Tooltip>
                                     <TooltipTrigger
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
+                                        asChild
                                     >
                                         <Link href="#comments">
                                             <MessageCircle className="h-5 w-5 shrink-0"/>

@@ -136,7 +136,7 @@ const TabMenu = () => {
     return (
         <Tabs value={activeTab} onValueChange={handleTabChange} className="bg-purple-dark w-full">
             <TabsList
-                className="lg:w-1/2 border-0 underline-offset-2 w-full gap-5 md:gap-0 overflow-x-auto bg-purple-dark rounded-full border-stone-700">
+                className="lg:w-1/2 border-b  underline-offset-2 w-full gap-5 md:gap-0 overflow-x-auto bg-purple-dark rounded-full border-stone-600">
                 {dropDownItems.map((item) => (
                     <TabsTrigger
                         key={item.value}
@@ -179,7 +179,7 @@ const TabMenu = () => {
                         <PlayList playlists={playlist} userId={userId}/>
                     )}
                 </TabsContent>
-                <TabsContent value="edit">
+                <TabsContent className="pt-8" value="edit">
                     <Edit/>
                 </TabsContent>
                 <TabsContent value="change-password" className="lg:hidden">

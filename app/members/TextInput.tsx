@@ -1,8 +1,8 @@
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import {Input} from "@/components/ui/input";
+import {cn} from "@/lib/utils";
 import React from "react";
 
-import { FieldError } from "react-hook-form";
+import {FieldError} from "react-hook-form";
 
 interface FormInputProps {
     name: string;
@@ -16,16 +16,16 @@ interface FormInputProps {
 }
 
 const TextInput = ({
-    name,
-    type = "text",
-    register,
-    error,
-    isMust = false,
-    className = "",
-    label,
-    inputClass,
-    ...rest
-}: FormInputProps) => {
+                       name,
+                       type = "text",
+                       register,
+                       error,
+                       isMust = false,
+                       className = "",
+                       label,
+                       inputClass,
+                       ...rest
+                   }: FormInputProps) => {
     return (
         <div className={cn("flex flex-col w-full", className)}>
             <label className="text-white mb-3">{label}</label>
@@ -35,13 +35,14 @@ const TextInput = ({
                 className={cn(
                     "w-full py-6  rounded-none bg-purple-darker shadow-none focus-visible:ring-0 border-0",
                     inputClass,
+                    error && "ring-1 ring-primary"
                 )}
                 // className={cn(
                 //   "w-full placeholder-white text-light rounded-none bg-purple-dark text-center  focus-visible:ring-0 border-0    underline-offset-4  shadow-none  p-2 py-6",
                 //   error && "ring-1 ring-primary"
                 // )}
             />
-            {error && <p className="text-primary text-[9]px">{error}</p>}
+            {error && <p className="text-primary text-[9px] mt-1">{error}</p>}
         </div>
     );
 };

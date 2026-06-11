@@ -1,7 +1,7 @@
 // components/PathAwareSection.tsx
 "use client";
 
-import { usePathname } from "next/navigation";
+import {usePathname} from "next/navigation";
 
 export default function PathAwareSection() {
     const pathname = usePathname();
@@ -12,7 +12,7 @@ export default function PathAwareSection() {
         <section>
             <p className="text-[15px]  text-start text-light ">
                 Exclusive new porn videos and best sex movies available absolutely for free. Every
-                minute new porn video for download and streaming. NaiPorn.Com! On NaiPorn.com latest
+                minute new porn video for download and streaming. kenyantapes.com! On kenyantapes.com latest
                 porn videos are constantly appearing. Come to us every day and watch porn videos
                 with an age limit of 18+. Here you can find not only naked tits and caps of girls.
                 Here women boldly take the members of strangers in front of the camera in their

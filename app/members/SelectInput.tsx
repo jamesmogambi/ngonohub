@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import {Button} from "@/components/ui/button";
 import {
     Select,
     SelectContent,
@@ -8,9 +8,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import { ChevronDown, X } from "lucide-react";
-import React, { useState } from "react";
+import {cn} from "@/lib/utils";
+import {ChevronDown, X} from "lucide-react";
+import React, {useState} from "react";
 
 interface Props {
     name: string;
@@ -29,20 +29,20 @@ interface Props {
 }
 
 const SelectInput = ({
-    name,
-    type = "text",
-    register,
-    error,
-    isMust = false,
-    className = "",
-    options,
-    label,
-    placeholder = "- Select -",
-    onChange,
-    value,
-    defaultValue,
-    inputClass,
-}: Props) => {
+                         name,
+                         type = "text",
+                         register,
+                         error,
+                         isMust = false,
+                         className = "",
+                         options,
+                         label,
+                         placeholder = "- Select -",
+                         onChange,
+                         value,
+                         defaultValue,
+                         inputClass,
+                     }: Props) => {
     // const handleSelectChange = (value: string) => {
     //     if (onChange) {
     //       onChange(value, name); // Call the onChange handler with the selected value
@@ -62,9 +62,10 @@ const SelectInput = ({
                     className={cn(
                         "mt-3 py-6 w-full outline-none rounded-none border-0  bg-purple-darker",
                         inputClass,
+                        error && "ring-1 ring-primary"
                     )}
                 >
-                    <SelectValue placeholder={placeholder} />
+                    <SelectValue placeholder={placeholder}/>
                 </SelectTrigger>
                 <SelectContent className="rounded-none outline-none border-0 text-white bg-purple-darker ">
                     <SelectGroup>
@@ -72,6 +73,7 @@ const SelectInput = ({
 
                         {options.map((i) => (
                             <SelectItem
+                                key={i}
                                 className="rounded-none focus:text-white focus:bg-purple-dark"
                                 value={i}
                             >
@@ -81,6 +83,7 @@ const SelectInput = ({
                     </SelectGroup>
                 </SelectContent>
             </Select>
+            {error && <p className="text-primary text-[9px] mt-1">{error}</p>}
         </div>
     );
 };

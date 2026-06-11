@@ -24,14 +24,14 @@ export interface User {
 }
 
 export interface UserInput {
-    uid: string;
+    uid?: string;
     username: string;
-    dateOfBirth?: Date | null;
-    gender?: "MAN" | "FEMALE" | "SHEMALE" | null;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
     country?: string | null;
     city?: string | null;
-    relationship?: "SINGLE" | "MARRIED" | "OPEN" | null;
-    sexualOrientation?: "HETERO" | "GAY" | "LESBIAN" | "BISEXUAL" | null;
+    relationship?: string | null;
+    sexualOrientation?: string | null;
     website?: string | null;
     education?: string | null;
     about?: string | null;
@@ -40,12 +40,12 @@ export interface UserInput {
 export interface UserFirestoreData {
     uid: string;
     username: string;
-    dateOfBirth?: Date | null;
-    gender?: "MAN" | "FEMALE" | "SHEMALE" | null;
+    dateOfBirth?: Date | string | null;
+    gender?: string | null;
     country?: string | null;
     city?: string | null;
-    relationship?: "SINGLE" | "MARRIED" | "OPEN" | null;
-    sexualOrientation?: "HETERO" | "GAY" | "LESBIAN" | "BISEXUAL" | null;
+    relationship?: string | null;
+    sexualOrientation?: string | null;
     website?: string | null;
     education?: string | null;
     about?: string | null;

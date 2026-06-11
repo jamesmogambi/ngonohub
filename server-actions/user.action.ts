@@ -1,5 +1,6 @@
 "use server";
 
+import {auth} from "@clerk/nextjs/server";
 import {usersCollection} from "@/lib/firebase-admin";
 import {FieldValue} from "firebase-admin/firestore";
 import {revalidatePath} from "next/cache";
@@ -32,6 +33,82 @@ function serializeUser(doc: any): User {
 }
 
 /**
+ * Fetches user details from Firestore.
+ * @returns User | null
+ */
+export async function getUserInfo(): Promise<User | null> {
+    try {
+        const {userId} = await auth();
+        if (!userId) return null;
+
+        const userQuery = await usersCollection.where("uid", "==", userId).limit(1).get();
+
+        if (userQuery.empty) {
+            return null;
+        }
+
+        return serializeUser(userQuery.docs[0]);
+    } catch (error) {
+        console.error("Error fetching user info from Firestore:", error);
+        return null;
+    }
+}
+
+/**
+ * Saves or updates user details in Firestore.
+ * @param data The user data to save
+ * @returns User | null
+ */
+export async function saveUserInfo(data: Partial<UserInput>): Promise<User | null> {
+    try {
+        const {userId} = await auth();
+        if (!userId) throw new Error("Unauthorized");
+
+        const userQuery = await usersCollection.where("uid", "==", userId).limit(1).get();
+
+        const {dateOfBirth, ...otherData} = data;
+        const updateData: any = {
+            ...otherData,
+            updatedAt: FieldValue.serverTimestamp(),
+        };
+
+        // If dateOfBirth is a string (from form), convert to Date
+        if (typeof dateOfBirth === "string" && dateOfBirth) {
+            const date = new Date(dateOfBirth);
+            if (!isNaN(date.getTime())) {
+                updateData.dateOfBirth = date;
+            }
+        }
+
+        if (userQuery.empty) {
+            // Create new user if not exists
+            const newUser: any = {
+                ...updateData,
+                uid: userId,
+                createdAt: FieldValue.serverTimestamp(),
+                watchLater: [],
+                watchHistory: [],
+                favorites: [],
+            };
+            const docRef = await usersCollection.add(newUser);
+            const newDoc = await docRef.get();
+            revalidatePath("/members");
+            return serializeUser(newDoc);
+        } else {
+            // Update existing user
+            const userDoc = userQuery.docs[0];
+            await usersCollection.doc(userDoc.id).update(updateData);
+            const updatedDoc = await usersCollection.doc(userDoc.id).get();
+            revalidatePath("/members");
+            return serializeUser(updatedDoc);
+        }
+    } catch (error) {
+        console.error("Error saving user info in Firestore:", error);
+        throw error;
+    }
+}
+
+/**
  * Creates a new user in Firestore when they sign up successfully.
  * @param userInput The user data from sign up
  * @returns UserResponse
@@ -57,10 +134,12 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
         }
 
         // Prepare Firestore data
+        const dob = typeof userInput.dateOfBirth === "string" ? new Date(userInput.dateOfBirth) : userInput.dateOfBirth;
+
         const userData: UserFirestoreData = {
             uid,
             username,
-            dateOfBirth: userInput.dateOfBirth || null,
+            dateOfBirth: dob || null,
             gender: userInput.gender || null,
             country: userInput.country || null,
             city: userInput.city || null,
@@ -119,7 +198,6 @@ export async function addWatchLater({userId, videoId}: { userId: string; videoId
         }
 
         const userDoc = userQuery.docs[0];
-        const userRef = userDoc.ref;
         const userData = userDoc.data();
 
         // Check if video is already in watch later
@@ -132,7 +210,7 @@ export async function addWatchLater({userId, videoId}: { userId: string; videoId
         }
 
         // Add videoId to watchLater array
-        await userRef.update({
+        await usersCollection.doc(userDoc.id).update({
             watchLater: FieldValue.arrayUnion(videoId),
             updatedAt: FieldValue.serverTimestamp(),
         });
@@ -219,7 +297,6 @@ export async function addToWatchHistory({userId, videoId}: { userId: string; vid
         }
 
         const userDoc = userQuery.docs[0];
-        const userRef = userDoc.ref;
         const userData = userDoc.data();
 
         let watchHistory = userData.watchHistory || [];
@@ -235,7 +312,7 @@ export async function addToWatchHistory({userId, videoId}: { userId: string; vid
             watchHistory = watchHistory.slice(0, 50);
         }
 
-        await userRef.update({
+        await usersCollection.doc(userDoc.id).update({
             watchHistory: watchHistory,
             updatedAt: FieldValue.serverTimestamp(),
         });
@@ -318,7 +395,6 @@ export async function addToFavorites({userId, videoId}: { userId: string; videoI
         }
 
         const userDoc = userQuery.docs[0];
-        const userRef = userDoc.ref;
         const userData = userDoc.data();
 
         // Check if video is already in favorites
@@ -331,7 +407,7 @@ export async function addToFavorites({userId, videoId}: { userId: string; videoI
         }
 
         // Add videoId to favorites array
-        await userRef.update({
+        await usersCollection.doc(userDoc.id).update({
             favorites: FieldValue.arrayUnion(videoId),
             updatedAt: FieldValue.serverTimestamp(),
         });

@@ -6,10 +6,18 @@
   <component name="ChangeListManager">
     <list default="true" id="1ca132f0-cf19-4a49-a2af-da909e8eeea1" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/SidaBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/SidaBar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(auth)/signup/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(auth)/signup/LoginForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/VideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/VideoPlayer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/information/PathAwareSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/information/PathAwareSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/DatePicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/DatePicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/MyTextArea.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/MyTextArea.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/PersonalInfoForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/PersonalInfoForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/SelectInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/SelectInput.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/TabMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/TabMenu.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/members/TextInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/members/TextInput.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/Header.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/server-actions/user.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/user.action.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server-actions/video.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/video.action.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/types/user.ts" beforeDir="false" afterPath="$PROJECT_DIR$/types/user.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,61 +60,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.555538154801072E-33" />
-      <entry key="MS500" value="3.0414103598737674E-7" />
-      <entry key="S2" value="0.030525128664461162" />
-      <entry key="S5" value="0.45522905633452054" />
-      <entry key="S10" value="1.2865831498288205" />
-      <entry key="S30" value="2.712800375485303" />
-      <entry key="S60" value="3.332810335605438" />
-      <entry key="M2" value="3.8362264100191608" />
-      <entry key="M5" value="4.387269070702" />
-      <entry key="M10" value="4.8486366187361005" />
-      <entry key="M15" value="5.553139141607707" />
-      <entry key="M30" value="9.622534695628199" />
-      <entry key="H1" value="19.442620688936184" />
-      <entry key="H2" value="31.752959501788418" />
-      <entry key="H4" value="41.81443973285537" />
-      <entry key="D1" value="53.28216321981141" />
-      <entry key="W1" value="55.602035882659436" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000731463911294" />
+      <entry key="S5" value="1.0380714893439178" />
+      <entry key="S10" value="1.3281955690248903" />
+      <entry key="S30" value="2.4241287887403273" />
+      <entry key="S60" value="3.0663661007410785" />
+      <entry key="M2" value="3.5787028410825887" />
+      <entry key="M5" value="4.971388580170292" />
+      <entry key="M10" value="6.832396225522992" />
+      <entry key="M15" value="8.217156915634867" />
+      <entry key="M30" value="12.6927656214643" />
+      <entry key="H1" value="22.538369221126096" />
+      <entry key="H2" value="35.38079587669216" />
+      <entry key="H4" value="46.245769004755076" />
+      <entry key="D1" value="58.94710079292043" />
+      <entry key="W1" value="61.552027407009405" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000000000013" />
-      <entry key="S2" value="1.0001878019938135" />
-      <entry key="S5" value="1.0323206494932389" />
-      <entry key="S10" value="1.1797794468042406" />
-      <entry key="S30" value="1.5643909136278795" />
-      <entry key="S60" value="1.7512595514387121" />
-      <entry key="M2" value="1.8667524018595594" />
-      <entry key="M5" value="1.9460933144003734" />
-      <entry key="M10" value="2.022387761774737" />
-      <entry key="M15" value="2.1544941329078515" />
-      <entry key="M30" value="2.6912185485242377" />
-      <entry key="H1" value="3.5800107512831456" />
-      <entry key="H2" value="4.478958025741925" />
-      <entry key="H4" value="5.137707115123246" />
-      <entry key="D1" value="5.839452075600687" />
-      <entry key="W1" value="5.976611548067354" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="5.042019953584185E-115" />
+      <entry key="S5" value="1.9716227338078117E-46" />
+      <entry key="S10" value="1.6304422742239914E-23" />
+      <entry key="S30" value="3.7541661130148684E-8" />
+      <entry key="S60" value="2.7129051948079956E-4" />
+      <entry key="M2" value="0.02323425593017718" />
+      <entry key="M5" value="0.33665144329690844" />
+      <entry key="M10" value="0.8411488171672293" />
+      <entry key="M15" value="1.2004689247988254" />
+      <entry key="M30" value="2.0088697112270695" />
+      <entry key="H1" value="3.0930413967311816" />
+      <entry key="H2" value="4.163204011366806" />
+      <entry key="H4" value="4.953300697326363" />
+      <entry key="D1" value="5.8039855644907" />
+      <entry key="W1" value="5.971412347095321" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="5.952503914363916E-7" />
-      <entry key="MS500" value="0.05687743207367036" />
-      <entry key="S2" value="0.5004092461328301" />
-      <entry key="S5" value="1.096909828711193" />
-      <entry key="S10" value="2.1064091541020336" />
-      <entry key="S30" value="4.052293992994226" />
-      <entry key="S60" value="4.9486195635990065" />
-      <entry key="M2" value="5.628194682811843" />
-      <entry key="M5" value="6.301446336649183" />
-      <entry key="M10" value="6.854116235956756" />
-      <entry key="M15" value="7.695180155652189" />
-      <entry key="M30" value="12.304934951788418" />
-      <entry key="H1" value="23.016013019488746" />
-      <entry key="H2" value="36.22748636594011" />
-      <entry key="H4" value="46.949520391527244" />
-      <entry key="D1" value="59.12110468160589" />
-      <entry key="W1" value="61.57857245264491" />
+      <entry key="MS100" value="4.138996271260878E-10" />
+      <entry key="MS500" value="0.013285533751003062" />
+      <entry key="S2" value="0.33954870616787874" />
+      <entry key="S5" value="0.6796979416178232" />
+      <entry key="S10" value="1.096284914473776" />
+      <entry key="S30" value="2.2930039251169743" />
+      <entry key="S60" value="2.984981420891804" />
+      <entry key="M2" value="3.5542382506775945" />
+      <entry key="M5" value="5.280212501652902" />
+      <entry key="M10" value="7.653743335798698" />
+      <entry key="M15" value="9.401623680017014" />
+      <entry key="M30" value="14.69017396883284" />
+      <entry key="H1" value="25.62314953055847" />
+      <entry key="H2" value="39.53858136147895" />
+      <entry key="H4" value="51.195880246112615" />
+      <entry key="D1" value="64.75046824394698" />
+      <entry key="W1" value="67.52334901487532" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -233,6 +241,11 @@
           <line>3</line>
           <properties lambdaOrdinal="-1" />
           <option name="timeStamp" value="11" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/app/members/ProfileHeader.tsx</url>
+          <properties lambdaOrdinal="-1" />
+          <option name="timeStamp" value="12" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
