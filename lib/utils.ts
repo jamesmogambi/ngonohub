@@ -1,5 +1,5 @@
-import {clsx, type ClassValue} from "clsx";
-import {twMerge} from "tailwind-merge";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -35,7 +35,6 @@ export function capitalizeFirstLetter(text: string): string {
 // console.log(capitalizeFirstLetter("JAVASCRIPT")); // "Javascript"
 // console.log(capitalizeFirstLetter("tEsT cAsE")); // "Test case"
 // console.log(capitalizeFirstLetter("")); /
-
 
 export function timeAgo(dateString: string): string {
     const now = new Date();
@@ -128,7 +127,7 @@ export function formatViewCount(views: number): string {
 
 export const scrollToTop = () => {
     if (typeof window !== "undefined") {
-        window.scrollTo({top: 0, behavior: "smooth"});
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 };
 

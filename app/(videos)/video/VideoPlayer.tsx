@@ -8,22 +8,10 @@ import {
     formatSlugToTitle,
     timeAgo,
 } from "@/lib/utils";
-import {
-    CirclePlus,
-    Dot,
-    Flag,
-    MessageCircle,
-    ThumbsDown,
-    ThumbsUp,
-} from "lucide-react";
+import {CirclePlus, Dot, Flag, MessageCircle, ThumbsDown, ThumbsUp} from "lucide-react";
 import Link from "next/link";
 import React, {useState, useEffect} from "react";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
+import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
 import {toast} from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
@@ -31,6 +19,8 @@ import {useAuth} from "@clerk/nextjs";
 import {useParams, useRouter} from "next/navigation";
 import CustomVideoPlayer from "./CustomVideoPlayer";
 
+import {addToFavorites, addWatchLater, handleLikeOrDislike} from "@/server-actions/user.action";
+import {Playlist, addVideoToPlaylist, getPlaylistsByUserId} from "@/server-actions/playlist.action";
 import {
     Dialog,
     DialogContent,
@@ -67,148 +57,152 @@ const VideoPlayer = ({className, children, video}: Prop) => {
     const router = useRouter();
 
     // get the user playlists
-    const [playlists, setPlaylists] = useState([]);
+    const [playlists, setPlaylists] = useState<Playlist[]>([]);
 
     useEffect(() => {
         async function fetchPlaylists() {
             if (!userId) return;
-            // const res = await getPlaylistsByUserId(userId);
-            const res = {playlists: []}
-
-            setPlaylists(res.playlists ?? []);
+            const res = await getPlaylistsByUserId(userId);
+            if (res.success) {
+                setPlaylists(res.playlists ?? []);
+            }
         }
 
         if (userId) fetchPlaylists();
     }, [userId]);
 
-    // const handleLike = async () => {
-    //   if (!userId) {
-    //     toast.custom(() => (
-    //       <ErrorToast message="Please log in to like the video!" />
-    //     ));
-    //     return;
-    //   }
-    //
-    //   setLoading(true);
-    //   try {
-    //     const response = await handleLikeOrDislike({
-    //       videoId: video.id || '',
-    //       uid: userId,
-    //       action: "like",
-    //     });
-    //     toast.custom(() => <SuccessToast message="Video liked successfully!" />);
-    //     router.refresh();
-    //   } catch (error: any) {
-    //     console.error("Error liking video:", error);
-    //     toast.custom(() => <ErrorToast message={error.message || "Error"} />);
-    //   } finally {
-    //     setLoading(false);
-    //     setOpen(false);
-    //   }
-    // };
+    const handleLike = async () => {
+        if (!userId) {
+            toast.custom(() => (
+                <ErrorToast message="Please log in to like the video!"/>
+            ));
+            return;
+        }
 
-    // const handleDislike = async () => {
-    //   if (!userId) {
-    //     toast.custom(() => (
-    //       <ErrorToast message="Please log in to dislike the video!" />
-    //     ));
-    //     return;
-    //   }
-    //
-    //   setLoading(true);
-    //   try {
-    //     const response = await handleLikeOrDislike({
-    //       videoId: video.videoId || '',
-    //       uid: userId,
-    //       action: "dislike",
-    //     });
-    //     toast.custom(() => (
-    //       <SuccessToast message="Video disliked successfully!" />
-    //     ));
-    //     router.refresh();
-    //   } catch (error: any) {
-    //     console.error("Error disliking video:", error);
-    //     toast.custom(() => <ErrorToast message={error.message || "Error"} />);
-    //   } finally {
-    //     setLoading(false);
-    //     setOpen(false);
-    //   }
-    // };
+        setLoading(true);
+        try {
+            await handleLikeOrDislike({
+                videoId: video.videoId || "",
+                userId,
+                action: "like",
+            });
+            toast.custom(() => <SuccessToast message="Video liked successfully!"/>);
+            router.refresh();
+        } catch (error: any) {
+            console.error("Error liking video:", error);
+            toast.custom(() => <ErrorToast message={error.message || "Error"}/>);
+        } finally {
+            setLoading(false);
+            setOpen(false);
+        }
+    };
 
-    // const handleWatchLater = async () => {
-    //   if (!userId) {
-    //     toast.custom(() => (
-    //       <ErrorToast message="Please log in to save the video!" />
-    //     ));
-    //     return;
-    //   }
-    //
-    //   setLoading(true);
-    //   try {
-    //     const response: any = await addWatchLater({
-    //       videoId: id || '',
-    //       userId,
-    //     });
-    //     toast.custom(() => (
-    //       <SuccessToast message={`Video ${title} saved to watch later!`} />
-    //     ));
-    //     router.refresh();
-    //   } catch (error: any) {
-    //     console.error("Error saving video:", error);
-    //     toast.custom(() => <ErrorToast message={error.message || "Error"} />);
-    //   } finally {
-    //     setLoading(false);
-    //     setOpen(false);
-    //   }
-    // };
+    const handleDislike = async () => {
+        if (!userId) {
+            toast.custom(() => (
+                <ErrorToast message="Please log in to dislike the video!"/>
+            ));
+            return;
+        }
 
-    // const handleFavouriteVideo = async () => {
-    //   if (!userId) {
-    //     toast.custom(() => (
-    //       <ErrorToast message="Please log in to favorite the video!" />
-    //     ));
-    //     return;
-    //   }
-    //
-    //   setLoading(true);
-    //   try {
-    //     const videoId = id;
-    //     const response = await addToFavorites(userId, videoId);
-    //     toast.custom(() => <SuccessToast message={`Video ${title} favorited`} />);
-    //     router.refresh();
-    //   } catch (error: any) {
-    //     console.error("Error favoriting video:", error);
-    //     toast.custom(() => <ErrorToast message={error.message || "Error"} />);
-    //   } finally {
-    //     setLoading(false);
-    //     setOpen(false);
-    //   }
-    // };
+        setLoading(true);
+        try {
+            await handleLikeOrDislike({
+                videoId: video.videoId || "",
+                userId,
+                action: "dislike",
+            });
+            toast.custom(() => (
+                <SuccessToast message="Video disliked successfully!"/>
+            ));
+            router.refresh();
+        } catch (error: any) {
+            console.error("Error disliking video:", error);
+            toast.custom(() => <ErrorToast message={error.message || "Error"}/>);
+        } finally {
+            setLoading(false);
+            setOpen(false);
+        }
+    };
 
-    // const handleAddVideoToPlaylist = async (playlistId: any) => {
-    //   if (!userId) {
-    //     toast.custom(() => (
-    //       <ErrorToast message="Please log in to like the video!" />
-    //     ));
-    //     return;
-    //   }
-    //
-    //   setLoading(true);
-    //   try {
-    //     const response = await addVideoToPlaylist({
-    //       playlistId,
-    //       videoId: id || '',
-    //     });
-    //     toast.custom(() => <SuccessToast message={`${response.message}`} />);
-    //     router.refresh();
-    //   } catch (error: any) {
-    //     console.error("Error adding video:", error);
-    //     toast.custom(() => <ErrorToast message={error.message || "Error"} />);
-    //   } finally {
-    //     setLoading(false);
-    //     setOpen(false);
-    //   }
-    // };
+    const handleWatchLater = async () => {
+        if (!userId) {
+            toast.custom(() => (
+                <ErrorToast message="Please log in to save the video!"/>
+            ));
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const response: any = await addWatchLater({
+                videoId: id || "",
+                userId,
+            });
+            toast.custom(() => (
+                <SuccessToast message={`Video ${title} ${response.message}`}/>
+            ));
+            router.refresh();
+        } catch (error: any) {
+            console.error("Error saving video:", error);
+            toast.custom(() => <ErrorToast message={error.message || "Error"}/>);
+        } finally {
+            setLoading(false);
+            setOpen(false);
+        }
+    };
+
+    const handleFavouriteVideo = async () => {
+        if (!userId) {
+            toast.custom(() => (
+                <ErrorToast message="Please log in to favorite the video!"/>
+            ));
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const videoId = id || "";
+            const response: any = await addToFavorites({userId, videoId});
+            toast.custom(() => <SuccessToast message={`Video ${title} ${response.message}`}/>);
+            router.refresh();
+        } catch (error: any) {
+            console.error("Error favoriting video:", error);
+            toast.custom(() => <ErrorToast message={error.message || "Error"}/>);
+        } finally {
+            setLoading(false);
+            setOpen(false);
+        }
+    };
+
+    const handleAddVideoToPlaylist = async (playlistId: any) => {
+        if (!userId) {
+            toast.custom(() => (
+                <ErrorToast message="Please log in to like the video!"/>
+            ));
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const response: any = await addVideoToPlaylist({
+                playlistId,
+                videoId: id || "",
+            });
+            if (response.success) {
+                toast.custom(() => <SuccessToast message={`${response.message}`}/>);
+            } else {
+                toast.custom(() => <ErrorToast message={response.message || response.error}/>);
+            }
+            router.refresh();
+        } catch (error: any) {
+            console.error("Error adding video:", error);
+            toast.custom(() => <ErrorToast message={error.message || "Error"}/>);
+        } finally {
+            setLoading(false);
+            setOpen(false);
+        }
+    };
     // if (loading) {
     //   return <div className="text-center text-white">Loading video...</div>;
     // }
@@ -226,17 +220,15 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                     <div className="">
                         <h2 className="text-lg ">{formatMetaDataTitle(title)}</h2>
                         <div className="flex text-light">
-              <span className="flex text-sm items-center">
-                <span className="text-[12px]">
-                  {formatLargeNumber(views)} Views
-                </span>
-                <Dot className="h-7 w-7"/>
-              </span>
                             <span className="flex text-sm items-center">
-                <span className="text-[12px]">
-                  {timeAgo(createdAt.toString())}
-                </span>
-              </span>
+                                <span className="text-[12px]">
+                                    {formatLargeNumber(views)} Views
+                                </span>
+                                <Dot className="h-7 w-7"/>
+                            </span>
+                            <span className="flex text-sm items-center">
+                                <span className="text-[12px]">{timeAgo(createdAt.toString())}</span>
+                            </span>
                         </div>
                     </div>
 
@@ -245,7 +237,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger
-                                        // onClick={handleLike}
+                                        onClick={handleLike}
                                         className="p-3 bg-purple-dark cursor-pointer flex items-center gap-3 hover:bg-lime-500 hover:text-white text-light"
                                     >
                                         <ThumbsUp className="h-5 w-5 shrink-0"/>
@@ -253,7 +245,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                             {Number(likes) <= 0 ? "0" : formatLargeNumber(likes)}
                                         </p>
                                     </TooltipTrigger>
-                                    <TooltipContent>
+                                    <TooltipContent className={'bg-primary text-white'}>
                                         <p>Like</p>
                                     </TooltipContent>
                                 </Tooltip>
@@ -262,7 +254,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger
-                                        // onClick={handleDislike}
+                                        onClick={handleDislike}
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                                     >
                                         <ThumbsDown className="h-5 w-5 shrink-0"/>
@@ -272,7 +264,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                                 : formatLargeNumber(dislikes)}
                                         </p>
                                     </TooltipTrigger>
-                                    <TooltipContent>
+                                    <TooltipContent className={'bg-primary text-white'}>
                                         <p>Dislike</p>
                                     </TooltipContent>
                                 </Tooltip>
@@ -281,14 +273,14 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger
-                                        // onClick={handleDislike}
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
+                                        asChild
                                     >
                                         <Link href="#comments">
                                             <MessageCircle className="h-5 w-5 shrink-0"/>
                                         </Link>
                                     </TooltipTrigger>
-                                    <TooltipContent>
+                                    <TooltipContent className={'bg-primary text-white'}>
                                         <p>Comments</p>
                                     </TooltipContent>
                                 </Tooltip>
@@ -297,7 +289,6 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger
-                                        // onClick={handleDislike}
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                                     >
                                         <>
@@ -313,14 +304,14 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                                         </DialogTitle>
                                                         <DialogDescription className="space-y-3">
                                                             <Button
-                                                                // onClick={handleFavouriteVideo}
+                                                                onClick={handleFavouriteVideo}
                                                                 className="w-full cursor-pointer py-6 text-light bg-purple-dark font-light bg rounded-none"
                                                             >
                                                                 Favourites
                                                             </Button>
 
                                                             <Button
-                                                                // onClick={handleWatchLater}
+                                                                onClick={handleWatchLater}
                                                                 className="w-full cursor-pointer py-6 text-light bg-purple-dark font-light bg rounded-none"
                                                             >
                                                                 Watch later
@@ -334,12 +325,12 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                                                 <div className="space-y-3">
                                                                     {playlists?.map((item: any) => (
                                                                         <Button
-                                                                            // onClick={() =>
-                                                                            //   handleAddVideoToPlaylist(
-                                                                            //     item.playlistId,
-                                                                            //   )
-                                                                            // }
-                                                                            key={item.playlistId}
+                                                                            onClick={() =>
+                                                                                handleAddVideoToPlaylist(
+                                                                                    item.id,
+                                                                                )
+                                                                            }
+                                                                            key={item.id}
                                                                             className="w-full text-left py-6 cursor-pointer text-light bg-purple-dark font-light bg rounded-none"
                                                                         >
                                                                             {item.title}
@@ -353,7 +344,7 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                                             </Dialog>
                                         </>
                                     </TooltipTrigger>
-                                    <TooltipContent>
+                                    <TooltipContent className={'bg-primary text-white'}>
                                         <p>Add To</p>
                                     </TooltipContent>
                                 </Tooltip>
@@ -362,12 +353,11 @@ const VideoPlayer = ({className, children, video}: Prop) => {
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger
-                                        // onClick={handleDislike}
                                         className="p-3 cursor-pointer bg-purple-dark flex items-center gap-3 hover:bg-primary hover:text-white text-light"
                                     >
                                         <Flag className="h-5 w-5 shrink-0"/>
                                     </TooltipTrigger>
-                                    <TooltipContent>
+                                    <TooltipContent className={'bg-primary text-white'}>
                                         <p>Report</p>
                                     </TooltipContent>
                                 </Tooltip>

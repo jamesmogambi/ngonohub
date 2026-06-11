@@ -1,15 +1,15 @@
 import React from "react";
-import {ScrollArea, ScrollBar} from "./ui/scroll-area";
+import { ScrollArea, ScrollBar } from "./ui/scroll-area";
 import Link from "next/link";
-import {cn, convertToHyphenated} from "@/lib/utils";
-import {Category} from "@/types/category";
-import {getAllCategories} from "@/server-actions/category.action";
+import { cn, convertToHyphenated } from "@/lib/utils";
+import { Category } from "@/types/category";
+import { getAllCategories } from "@/server-actions/category.action";
 
 interface Prop {
     className?: string;
 }
 
-const CategoryList = async ({className}: Prop) => {
+const CategoryList = async ({ className }: Prop) => {
     const res: any = await getAllCategories();
     const categories: Category[] = res.data;
 
@@ -25,11 +25,10 @@ const CategoryList = async ({className}: Prop) => {
                         target="_blank" // Open in a new tab
                         rel="noopener noreferrer" // Security best practice
                     >
-            <span className="relative flex size-3">
-              <span
-                  className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-200 opacity-75"></span>
-              <span className="relative inline-flex size-3 rounded-full bg-green-300"></span>
-            </span>
+                        <span className="relative flex size-3">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-200 opacity-75"></span>
+                            <span className="relative inline-flex size-3 rounded-full bg-green-300"></span>
+                        </span>
 
                         <span className="uppercase text-nowrap text-[13px]">live sex</span>
                     </Link>
@@ -43,9 +42,7 @@ const CategoryList = async ({className}: Prop) => {
 
                     {categories?.map((item: Category, d: any) => (
                         <Link
-                            href={`/categories/${convertToHyphenated(
-                                item.name,
-                            )}`}
+                            href={`/categories/${convertToHyphenated(item.name)}`}
                             key={item.id}
                             className="inline-flex hover:bg-primary text-nowrap font-normal text-light px-4 p-2 foo:bg-primary hover:text-white  items-center gap-2 bg-purple-darker "
                         >
@@ -54,7 +51,7 @@ const CategoryList = async ({className}: Prop) => {
                     ))}
                 </div>
 
-                <ScrollBar orientation="horizontal" className="h-2 "/>
+                <ScrollBar orientation="horizontal" className="h-2 " />
             </ScrollArea>
         </div>
     );

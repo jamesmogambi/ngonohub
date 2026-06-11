@@ -1,10 +1,9 @@
-// "use client";
+"use client";
 import React from "react";
-
-// import "next-cloudinary/dist/cld-video-player.css";
-
 import MuxPlayer from "@mux/mux-player-react";
 import {Video} from "@/types/video";
+import {useAuth} from "@clerk/nextjs";
+import {addToWatchHistory} from "@/server-actions/user.action";
 
 interface Prop {
     video: Video;
@@ -14,16 +13,18 @@ interface Prop {
 
 // Memoize the component after its declaration
 const CustomVideoPlayer = ({video, className}: Prop) => {
-    const {title, muxPlaybackId, videoId} = video;
+    const {title, muxPlaybackId, id} = video;
+    const {userId} = useAuth();
 
-    // const handlePlaybackEvent = async () => {
-    //   try {
-    //     await saveWatchHistory({ videoId: video.videoId });
-    //     console.log("Watch history saved");
-    //   } catch (error) {
-    //     console.error("Failed to save watch history:", error);
-    //   }
-    // };
+    const handlePlaybackEvent = async () => {
+        if (!userId || !id) return;
+        try {
+            await addToWatchHistory({userId, videoId: id});
+            console.log("Watch history saved");
+        } catch (error) {
+            console.error("Failed to save watch history:", error);
+        }
+    };
 
     return (
         <div className="relative  h-full aspect-video overflow-hidden">
@@ -36,11 +37,11 @@ const CustomVideoPlayer = ({video, className}: Prop) => {
                 placeholder={`https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?`}
                 metadata={{
                     videoTitle: title,
-                    ViewerUserId: videoId,
+                    ViewerUserId: id,
                 }}
                 preload="auto"
                 className="absolute inset-0 w-full h-full object-cover bg-purple-darker"
-                // onPlay={handlePlaybackEvent}
+                onPlay={handlePlaybackEvent}
             />
         </div>
     );

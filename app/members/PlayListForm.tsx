@@ -12,7 +12,7 @@ import {Button} from "@/components/ui/button";
 import {cn} from "@/lib/utils";
 import MyTextArea from "./MyTextArea";
 import SelectInput from "./SelectInput";
-// import { createPlaylist } from "@/actions/playlist";
+import {createPlaylist} from "@/server-actions/playlist.action";
 import {
     Dialog,
     DialogContent,
@@ -75,25 +75,22 @@ const PlayListForm = ({className}: { className?: string }) => {
                 const {description, title, visibility} = data;
 
                 if (user) {
-                    /*
-                    await createPlaylist({
-                      title,
-                      description,
-                      userId: user.id,
-                      visibility,
-                      videoIds: [], // pass actual video IDs if needed
+                    const response = await createPlaylist({
+                        title,
+                        description,
+                        userId: user.id,
                     });
-                    */
 
-                    toast.custom(() => (
-                        <SuccessToast message={`Playlist ${title} created successfully`}/>
-                    ));
-                    reset();
-                    wait().then(() => {
+                    if (response.success) {
+                        toast.custom(() => (
+                            <SuccessToast message={`Playlist ${title} created successfully`}/>
+                        ));
+                        reset();
                         setOpen(false);
                         router.refresh();
-                    });
-                    //   setOpen(false);
+                    } else {
+                        toast.custom(() => <ErrorToast message={response.error || "Failed to create playlist!"}/>);
+                    }
                 }
             } catch (error: any) {
                 console.error("Error creating playlist:", error);
