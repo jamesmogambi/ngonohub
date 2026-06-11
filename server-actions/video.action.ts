@@ -100,7 +100,7 @@ export async function getVideoById(videoId: string): Promise<Video | null> {
 export async function getVideosByIds(videoIds: string[]): Promise<Video[]> {
     try {
         const videos = await Promise.all(
-            videoIds.map((id) => VideoService.findByVideoId(id))
+            videoIds.map((id) => VideoService.getVideoById(id))
         );
         return videos.filter((v): v is Video => v !== null);
     } catch (error) {

@@ -6,9 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="1ca132f0-cf19-4a49-a2af-da909e8eeea1" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CommentInputForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CommentInputForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/Comments.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/Comments.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/CommentItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/[videoId]/[slug]/CommentItem.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/(videos)/video/CustomVideoPlayer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/SidaBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/SidaBar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server-actions/user.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/user.action.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server-actions/video.action.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server-actions/video.action.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -187,7 +188,7 @@
       <workItem from="1781109281534" duration="14293000" />
       <workItem from="1781177516452" duration="44000" />
       <workItem from="1781180515017" duration="824000" />
-      <workItem from="1781181561214" duration="14784000" />
+      <workItem from="1781181561214" duration="16547000" />
     </task>
     <servers />
   </component>

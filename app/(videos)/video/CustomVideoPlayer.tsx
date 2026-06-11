@@ -13,13 +13,13 @@ interface Prop {
 
 // Memoize the component after its declaration
 const CustomVideoPlayer = ({video, className}: Prop) => {
-    const {title, muxPlaybackId, videoId} = video;
+    const {title, muxPlaybackId, id} = video;
     const {userId} = useAuth();
 
     const handlePlaybackEvent = async () => {
-        if (!userId) return;
+        if (!userId || !id) return;
         try {
-            await addToWatchHistory({userId, videoId});
+            await addToWatchHistory({userId, videoId: id});
             console.log("Watch history saved");
         } catch (error) {
             console.error("Failed to save watch history:", error);
@@ -37,7 +37,7 @@ const CustomVideoPlayer = ({video, className}: Prop) => {
                 placeholder={`https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?`}
                 metadata={{
                     videoTitle: title,
-                    ViewerUserId: videoId,
+                    ViewerUserId: id,
                 }}
                 preload="auto"
                 className="absolute inset-0 w-full h-full object-cover bg-purple-darker"

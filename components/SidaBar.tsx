@@ -1,23 +1,24 @@
 "use client";
-import { cn } from "@/lib/utils";
-import React, { useEffect, useState } from "react";
-import { ScrollArea, ScrollBar } from "./ui/scroll-area";
-import { navItems } from "@/fixtures/sidebar";
+import {cn} from "@/lib/utils";
+import React, {useEffect, useState} from "react";
+import {ScrollArea, ScrollBar} from "./ui/scroll-area";
+import {navItems} from "@/fixtures/sidebar";
 import SideBarItem from "./SideBarItem";
-import { AlignJustify, LogOut } from "lucide-react";
+import {AlignJustify, LogOut} from "lucide-react";
 import Link from "next/link";
-import { useAuth, useClerk } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
+import {useAuth, useClerk} from "@clerk/nextjs";
+import {useRouter} from "next/navigation";
 
 interface Prop {
     className?: string;
 }
-const SidaBar = ({ className }: Prop) => {
+
+const SidaBar = ({className}: Prop) => {
     const [screenHeight, setScreenHeight] = useState(0);
 
     const [toggle, setToggle] = useState(false);
-    const { signOut } = useClerk();
-    const { isSignedIn, sessionId, userId } = useAuth();
+    const {signOut} = useClerk();
+    const {isSignedIn, sessionId, userId} = useAuth();
     const router = useRouter();
 
     // Update screen height when the component mounts or when the window resizes
@@ -51,13 +52,23 @@ const SidaBar = ({ className }: Prop) => {
         if (item.name === "Watch Later") {
             return {
                 ...item,
-                path: `/members/${userId}?tab=watch-later`,
+                path: isSignedIn ? `/members/${userId}?tab=watch-later` : "#",
+            };
+        }
+        if (item.name === "Watch history") {
+            return {
+                ...item,
+                path: isSignedIn ? `/members/${userId}?tab=watch-history` : "#",
             };
         }
         return item;
     });
 
-    const filteredNav = nav.filter((item) => !(item.path === "/history?page=1" && !isSignedIn));
+    const filteredNav = nav.filter((item) => {
+        if (item.name === "Watch history" && !isSignedIn) return false;
+        if (item.name === "Watch Later" && !isSignedIn) return false;
+        return true;
+    });
 
     return (
         <nav
@@ -80,7 +91,7 @@ const SidaBar = ({ className }: Prop) => {
                     )}
                 >
                     <div onClick={() => setToggle((toggle) => !toggle)} className="cursor-pointer ">
-                        <AlignJustify className="h-8 w-8" />
+                        <AlignJustify className="h-8 w-8"/>
                     </div>
                 </div>
                 <div>
@@ -93,7 +104,7 @@ const SidaBar = ({ className }: Prop) => {
                         {filteredNav.map((item) => {
                             return (
                                 <li key={item.id}>
-                                    <SideBarItem navItem={item} toggle={toggle} />
+                                    <SideBarItem navItem={item} toggle={toggle}/>
                                 </li>
                             );
                         })}
@@ -108,7 +119,7 @@ const SidaBar = ({ className }: Prop) => {
                                         : "flex-row",
                                 )}
                             >
-                                <LogOut className="text-primary h-5 w-5" />
+                                <LogOut className="text-primary h-5 w-5"/>
                                 <p className={cn("font-light  ", toggle && "text-[13px]")}>
                                     Logout
                                 </p>

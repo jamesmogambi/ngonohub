@@ -175,14 +175,15 @@ export async function getWatchLaterVideos({uid}: { uid: string }): Promise<UserR
             return {success: true, data: []};
         }
 
-        // Fetch each video. Firestore doesn't support whereIn for more than 30 IDs easily
-        // and we might want to maintain order or just handle it simply for now.
-        // Actually, let's use getVideoById from VideoService for each ID.
-        const videoPromises = videoIds.map((id: string) => VideoService.findByVideoId(id));
+        // Fetch each video.
+        const videoPromises = videoIds.map((id: string) => VideoService.getVideoById(id));
         const videos = await Promise.all(videoPromises);
 
         // Filter out any nulls if videos were deleted
         const validVideos = videos.filter((v): v is Video => v !== null);
+
+        // Reverse to show most recently added first
+        validVideos.reverse();
 
         return {
             success: true,
@@ -278,7 +279,7 @@ export async function getWatchHistoryVideos({uid}: { uid: string }): Promise<Use
         }
 
         // Fetch videos in order of videoIds array
-        const videoPromises = videoIds.map((id: string) => VideoService.findByVideoId(id));
+        const videoPromises = videoIds.map((id: string) => VideoService.getVideoById(id));
         const videos = await Promise.all(videoPromises);
 
         // Filter out any nulls if videos were deleted
@@ -374,11 +375,14 @@ export async function getFavoriteVideos({uid}: { uid: string }): Promise<UserRes
         }
 
         // Fetch each video.
-        const videoPromises = videoIds.map((id: string) => VideoService.findByVideoId(id));
+        const videoPromises = videoIds.map((id: string) => VideoService.getVideoById(id));
         const videos = await Promise.all(videoPromises);
 
         // Filter out any nulls if videos were deleted
         const validVideos = videos.filter((v): v is Video => v !== null);
+
+        // Reverse to show most recently added first
+        validVideos.reverse();
 
         return {
             success: true,
