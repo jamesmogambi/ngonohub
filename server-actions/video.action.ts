@@ -1,8 +1,8 @@
 // server-actions/video.action.ts
 "use server";
 
-import { PaginatedPageResult, VideoService } from "@/lib/video-service";
-import { Video } from "@/types/video";
+import {PaginatedPageResult, VideoService} from "@/lib/video-service";
+import {Video} from "@/types/video";
 
 // Get all videos
 export async function getAllVideos(limit = 50): Promise<Video[]> {
@@ -72,7 +72,7 @@ export async function getVideos(params: {
     sortOrder?: "asc" | "desc";
 }): Promise<PaginatedPageResult<Video>> {
     try {
-        return await VideoService.getVideos({ params: params });
+        return await VideoService.getVideos({params: params});
     } catch (error) {
         console.error("Error fetching videos:", error);
         return {
@@ -94,6 +94,18 @@ export async function getVideoById(videoId: string): Promise<Video | null> {
     } catch (error) {
         console.error("Error fetching video:", error);
         return null;
+    }
+}
+
+export async function getVideosByIds(videoIds: string[]): Promise<Video[]> {
+    try {
+        const videos = await Promise.all(
+            videoIds.map((id) => VideoService.findByVideoId(id))
+        );
+        return videos.filter((v): v is Video => v !== null);
+    } catch (error) {
+        console.error("Error fetching videos by IDs:", error);
+        return [];
     }
 }
 

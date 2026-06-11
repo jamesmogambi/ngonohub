@@ -1,9 +1,9 @@
 // lib/video-service.ts
-import { adminDb } from "./firebase-admin";
-import { FieldValue } from "firebase-admin/firestore";
-import { Video, VideoInput } from "@/types/video";
-import { serializeFirestoreData } from "@/lib/firebase-serializer";
-import { SearchService } from "./search-service";
+import {adminDb} from "./firebase-admin";
+import {FieldValue} from "firebase-admin/firestore";
+import {Video, VideoInput} from "@/types/video";
+import {serializeFirestoreData} from "@/lib/firebase-serializer";
+import {SearchService} from "./search-service";
 
 const videosCollection = adminDb.collection("videos");
 
@@ -266,25 +266,79 @@ export class VideoService {
         });
     }
 
-    // Update video likes
-    static async updateLike(videoId: string, userId: string, like: boolean): Promise<void> {
+    // Update video likes and dislikes
+    static async handleLikeOrDislike(videoId: string, userId: string, action: "like" | "dislike"): Promise<{
+        success: boolean;
+        message: string;
+        likes: number;
+        dislikes: number;
+    }> {
         const video = await this.findByVideoId(videoId);
-        if (!video || !video.id) return;
-
-        if (like) {
-            await videosCollection.doc(video.id).update({
-                likes: FieldValue.increment(1),
-                userLikes: FieldValue.arrayUnion(userId),
-                userDislikes: FieldValue.arrayRemove(userId),
-                updatedAt: FieldValue.serverTimestamp(),
-            });
-        } else {
-            await videosCollection.doc(video.id).update({
-                likes: FieldValue.increment(-1),
-                userLikes: FieldValue.arrayRemove(userId),
-                updatedAt: FieldValue.serverTimestamp(),
-            });
+        if (!video || !video.id) {
+            return {success: false, message: "Video not found", likes: 0, dislikes: 0};
         }
+
+        const userLikes = video.userLikes || [];
+        const userDislikes = video.userDislikes || [];
+
+        const hasLiked = userLikes.includes(userId);
+        const hasDisliked = userDislikes.includes(userId);
+
+        let likesDelta = 0;
+        let dislikesDelta = 0;
+        let updateData: any = {
+            updatedAt: FieldValue.serverTimestamp(),
+        };
+
+        if (action === "like") {
+            if (hasLiked) {
+                // Unlike
+                likesDelta = -1;
+                updateData.userLikes = FieldValue.arrayRemove(userId);
+            } else {
+                // Like
+                likesDelta = 1;
+                updateData.userLikes = FieldValue.arrayUnion(userId);
+                if (hasDisliked) {
+                    // Remove dislike if it exists
+                    dislikesDelta = -1;
+                    updateData.userDislikes = FieldValue.arrayRemove(userId);
+                }
+            }
+        } else if (action === "dislike") {
+            if (hasDisliked) {
+                // Undislike
+                dislikesDelta = -1;
+                updateData.userDislikes = FieldValue.arrayRemove(userId);
+            } else {
+                // Dislike
+                dislikesDelta = 1;
+                updateData.userDislikes = FieldValue.arrayUnion(userId);
+                if (hasLiked) {
+                    // Remove like if it exists
+                    likesDelta = -1;
+                    updateData.userLikes = FieldValue.arrayRemove(userId);
+                }
+            }
+        }
+
+        if (likesDelta !== 0) {
+            updateData.likes = FieldValue.increment(likesDelta);
+        }
+        if (dislikesDelta !== 0) {
+            updateData.dislikes = FieldValue.increment(dislikesDelta);
+        }
+
+        await videosCollection.doc(video.id).update(updateData);
+
+        // Fetch updated counts (approximately, since increment is pending in firestore but we can estimate)
+        // Better to return the new state
+        return {
+            success: true,
+            message: `Video ${action}d successfully`,
+            likes: (video.likes || 0) + likesDelta,
+            dislikes: (video.dislikes || 0) + dislikesDelta,
+        };
     }
 
     // Get video by Firestore document ID
@@ -356,7 +410,7 @@ export class VideoService {
                     if (existing) {
                         existing.score += 2; // Higher score for category match
                     } else {
-                        relatedVideosMap.set(video.videoId, { video, score: 2 });
+                        relatedVideosMap.set(video.videoId, {video, score: 2});
                     }
                 }
             }
@@ -378,7 +432,7 @@ export class VideoService {
                     if (existing) {
                         existing.score += 3; // Higher score for pornstar match
                     } else {
-                        relatedVideosMap.set(video.videoId, { video, score: 3 });
+                        relatedVideosMap.set(video.videoId, {video, score: 3});
                     }
                 }
             }
@@ -391,7 +445,7 @@ export class VideoService {
 
             for (const video of recentVideos) {
                 if (video.videoId !== currentVideoId && !relatedVideosMap.has(video.videoId)) {
-                    relatedVideosMap.set(video.videoId, { video, score: 1 });
+                    relatedVideosMap.set(video.videoId, {video, score: 1});
                 }
             }
         }
@@ -455,8 +509,8 @@ export class VideoService {
 
     // Get videos with pagination and sorting
     static async getVideos({
-        params,
-    }: {
+                               params,
+                           }: {
         params: {
             page?: number;
             pageSize?: number;
@@ -472,7 +526,7 @@ export class VideoService {
             sortOrder?: "asc" | "desc";
         };
     }): Promise<PaginatedPageResult<Video>> {
-        const { page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
+        const {page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc"} = params;
 
         // Get total count
         const countSnapshot = await videosCollection
@@ -624,7 +678,7 @@ export class VideoService {
         pageSize?: number;
     }): Promise<PaginatedPageResult<Video>> {
         const startTime = Date.now();
-        const { query, category, pornstar, sortBy = "relevance", page = 1, pageSize = 20 } = params;
+        const {query, category, pornstar, sortBy = "relevance", page = 1, pageSize = 20} = params;
 
         if (!query || query.trim() === "") {
             return {

@@ -1,18 +1,18 @@
 "use client";
-import React, { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useClerk } from "@clerk/nextjs";
-import { toast } from "sonner";
+import React, {useState, useTransition} from "react";
+import {useForm} from "react-hook-form";
+import {z} from "zod";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {useClerk} from "@clerk/nextjs";
+import {toast} from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
 import TextInput from "./TextInput";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import {Button} from "@/components/ui/button";
+import {cn} from "@/lib/utils";
 import MyTextArea from "./MyTextArea";
 import SelectInput from "./SelectInput";
-// import { createPlaylist } from "@/actions/playlist";
+import {createPlaylist} from "@/server-actions/playlist.action";
 import {
     Dialog,
     DialogContent,
@@ -21,22 +21,22 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { useRouter } from "next/navigation";
+import {useRouter} from "next/navigation";
 
 const schema = z.object({
-    title: z.string().min(1, { message: "Title is required" }),
-    description: z.string().min(1, { message: "Description is required" }),
+    title: z.string().min(1, {message: "Title is required"}),
+    description: z.string().min(1, {message: "Description is required"}),
     visibility: z.string(),
 });
 
 type FormData = z.infer<typeof schema>;
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 1000));
-const PlayListForm = ({ className }: { className?: string }) => {
+const PlayListForm = ({className}: { className?: string }) => {
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting },
+        formState: {errors, isSubmitting},
         reset,
         setValue,
         watch,
@@ -52,7 +52,7 @@ const PlayListForm = ({ className }: { className?: string }) => {
     const router = useRouter();
 
     const [isPending, startTransition] = useTransition();
-    const { user } = useClerk();
+    const {user} = useClerk();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(false);
 
@@ -72,34 +72,31 @@ const PlayListForm = ({ className }: { className?: string }) => {
         startTransition(async () => {
             try {
                 console.log("playlist form values", data);
-                const { description, title, visibility } = data;
+                const {description, title, visibility} = data;
 
                 if (user) {
-                    /*
-                    await createPlaylist({
-                      title,
-                      description,
-                      userId: user.id,
-                      visibility,
-                      videoIds: [], // pass actual video IDs if needed
+                    const response = await createPlaylist({
+                        title,
+                        description,
+                        userId: user.id,
                     });
-                    */
 
-                    toast.custom(() => (
-                        <SuccessToast message={`Playlist ${title} created successfully`} />
-                    ));
-                    reset();
-                    wait().then(() => {
+                    if (response.success) {
+                        toast.custom(() => (
+                            <SuccessToast message={`Playlist ${title} created successfully`}/>
+                        ));
+                        reset();
                         setOpen(false);
                         router.refresh();
-                    });
-                    //   setOpen(false);
+                    } else {
+                        toast.custom(() => <ErrorToast message={response.error || "Failed to create playlist!"}/>);
+                    }
                 }
             } catch (error: any) {
                 console.error("Error creating playlist:", error);
                 setError(error?.message || "Error creating playlist");
 
-                toast.custom(() => <ErrorToast message="Failed to create playlist!" />);
+                toast.custom(() => <ErrorToast message="Failed to create playlist!"/>);
             } finally {
                 setLoading(false);
             }

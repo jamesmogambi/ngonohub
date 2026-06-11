@@ -1,5 +1,7 @@
 // types/user.ts
-import { FieldValue } from "firebase-admin/firestore";
+import {FieldValue} from "firebase-admin/firestore";
+
+import {Video} from "@/types/video";
 
 export interface User {
     id: string;
@@ -14,6 +16,9 @@ export interface User {
     website?: string | null;
     education?: string | null;
     about?: string | null;
+    watchLater?: string[];
+    watchHistory?: string[];
+    favorites?: string[];
     createdAt: string;
     updatedAt: string;
 }
@@ -44,13 +49,16 @@ export interface UserFirestoreData {
     website?: string | null;
     education?: string | null;
     about?: string | null;
+    watchLater?: string[];
+    watchHistory?: string[];
+    favorites?: string[];
     createdAt: FieldValue;
     updatedAt: FieldValue;
 }
 
 export interface UserResponse {
     success: boolean;
-    data?: User | User[];
+    data?: User | User[] | Video | Video[];
     error?: string;
     message?: string;
 }
