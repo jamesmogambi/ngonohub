@@ -48,11 +48,24 @@ const SupportContactForm = () => {
         setSuccess(false);
         try {
             console.log("Feedback form data:", data);
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            setSuccess(true);
-            reset();
-            setFileName(null);
+
+            const formData = new FormData();
+            formData.append("subject", data.subject);
+            formData.append("email", data.email);
+            formData.append("message", data.message);
+            if (data.file) {
+                formData.append("file", data.file);
+            }
+
+            const result = await submitSupportForm(formData);
+
+            if (result.success) {
+                setSuccess(true);
+                reset();
+                setFileName(null);
+            } else {
+                setError(result.error || "Something went wrong. Please try again later.");
+            }
         } catch (err) {
             setError("Something went wrong. Please try again later.");
         } finally {
