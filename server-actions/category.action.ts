@@ -3,7 +3,8 @@
 
 import { categoriesCollection } from "@/lib/firebase-admin";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import {
   Category,
   CategoryResponse,
@@ -37,47 +38,63 @@ function serializeCategoryFromData(id: string, data: any): Category {
   };
 }
 
+// ==========================================
+// READ OPERATIONS - Cached for 7 days
+// ==========================================
+
 // Get all categories from Firestore
-export async function getAllCategories(): Promise<CategoryResponse> {
-  try {
-    const snapshot = await categoriesCollection.get();
-    const categories: Category[] = [];
+export const getAllCategories = unstable_cache(
+  async (): Promise<CategoryResponse> => {
+    try {
+      const snapshot = await categoriesCollection.get();
+      const categories: Category[] = [];
 
-    snapshot.forEach((doc) => {
-      categories.push(serializeCategory(doc));
-    });
+      snapshot.forEach((doc) => {
+        categories.push(serializeCategory(doc));
+      });
 
-    return { success: true, data: categories };
-  } catch (error) {
-    console.error("Error fetching categories from Firestore:", error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Unknown error",
-    };
-  }
-}
+      return { success: true, data: categories };
+    } catch (error) {
+      console.error("Error fetching categories from Firestore:", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
+  },
+  ["all-categories"],
+  { revalidate: 604800 }, // 7 days
+);
 
 // Get single category by ID from Firestore
-export async function getCategoryById(id: string): Promise<CategoryResponse> {
-  try {
-    const docRef = categoriesCollection.doc(id);
-    const doc = await docRef.get();
+export const getCategoryById = unstable_cache(
+  async (id: string): Promise<CategoryResponse> => {
+    try {
+      const docRef = categoriesCollection.doc(id);
+      const doc = await docRef.get();
 
-    if (!doc.exists) {
-      return { success: false, error: "Category not found" };
+      if (!doc.exists) {
+        return { success: false, error: "Category not found" };
+      }
+
+      const category = serializeCategory(doc);
+
+      return { success: true, data: category };
+    } catch (error) {
+      console.error("Error fetching category from Firestore:", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+      };
     }
+  },
+  ["category-by-id"],
+  { revalidate: 604800 }, // 7 days
+);
 
-    const category = serializeCategory(doc);
-
-    return { success: true, data: category };
-  } catch (error) {
-    console.error("Error fetching category from Firestore:", error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Unknown error",
-    };
-  }
-}
+// ==========================================
+// WRITE OPERATIONS - Never cached
+// ==========================================
 
 // Create multiple categories in Firestore
 export async function createCategories(
@@ -184,6 +201,9 @@ export async function createCategories(
 
     await batch.commit();
 
+    // Invalidate category caches after creation
+    revalidateTag("all-categories");
+    revalidateTag("category-by-id");
     revalidatePath("/categories");
     revalidatePath("/api/categories");
 
@@ -254,6 +274,9 @@ export async function updateCategory(
     // Serialize the updated category
     const category = serializeCategoryFromData(updatedDoc.id, updatedData);
 
+    // Invalidate category caches after update
+    revalidateTag("all-categories");
+    revalidateTag("category-by-id");
     revalidatePath("/categories");
     revalidatePath(`/categories/${id}`);
 
@@ -279,6 +302,9 @@ export async function deleteCategory(id: string): Promise<CategoryResponse> {
 
     await docRef.delete();
 
+    // Invalidate category caches after deletion
+    revalidateTag("all-categories");
+    revalidateTag("category-by-id");
     revalidatePath("/categories");
 
     return {
@@ -312,6 +338,9 @@ export async function deleteCategories(
 
     await batch.commit();
 
+    // Invalidate category caches after bulk deletion
+    revalidateTag("all-categories");
+    revalidateTag("category-by-id");
     revalidatePath("/categories");
 
     return {
