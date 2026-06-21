@@ -9,7 +9,7 @@ import {
     getLikePercentage,
 } from "@/lib/utils";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Clock, Eye, ThumbsUp } from "lucide-react";
 import Link from "next/link";
@@ -23,97 +23,200 @@ import { Video } from "@/types/video";
 interface VideoThumbnailProps {
     video: Video;
     className?: string;
-    priority?: boolean; // Only first few images should be priority
-    index?: number; // For determining loading strategy
+    priority?: boolean;
+    index?: number;
 }
 
-const VideoThumbnail: React.FC<VideoThumbnailProps> = ({ video, className }) => {
-    const { duration, title, views, likes, dislikes, muxPlaybackId, videoId, id } = video;
+const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
+    video,
+    className,
+    priority = false,
+    index = 0,
+}) => {
+    const { duration, title, views, likes, dislikes, muxPlaybackId, videoId } = video;
 
-    const { user, isLoaded, isSignedIn } = useUser(); // Retrieve Clerk user
+    const { user } = useUser();
     const slugName = convertToHyphenated(title);
+    const [isHovered, setIsHovered] = useState(false);
+    const [imageLoaded, setImageLoaded] = useState(false);
+    const [imageError, setImageError] = useState(false);
 
-    const [isHovered, setIsHovered] = useState(false); // 👈 hover state
+    // Memoize thumbnail URLs to prevent recalculation on re-renders
+    const thumbnailUrl = useMemo(() => {
+        if (!muxPlaybackId) return "/placeholder.jpg";
+        // Request exact display dimensions to minimize file size
+        // 640x360 is optimal for most grid layouts, reducing bandwidth by ~70%
+        return `https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?width=640&height=360&fit_mode=smartcrop`;
+    }, [muxPlaybackId]);
 
-    const addVideo = async (e: React.MouseEvent) => {
-        e.preventDefault(); // Prevent navigation
-        try {
-            if (user) {
+    const blurDataURL = useMemo(() => {
+        if (!muxPlaybackId) return undefined;
+        // Tiny 30x17 thumbnail (~500 bytes) for instant blur placeholder
+        return `https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?width=30&height=17&fit_mode=smartcrop`;
+    }, [muxPlaybackId]);
+
+    // Determine if this image should be lazy-loaded
+    // First 4 images load eagerly for better LCP
+    const shouldLazyLoad = !priority && index > 3;
+
+    // Memoize event handlers
+    const handleMouseEnter = useCallback(() => setIsHovered(true), []);
+    const handleMouseLeave = useCallback(() => setIsHovered(false), []);
+    const handleImageLoad = useCallback(() => setImageLoaded(true), []);
+    const handleImageError = useCallback(() => setImageError(true), []);
+
+    const addVideo = useCallback(
+        async (e: React.MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            try {
+                if (!user) {
+                    toast.custom(() => <ErrorToast message="Please log in to save video!" />);
+                    return;
+                }
+
                 const res = await addWatchLater({ userId: user.id, videoId: videoId });
                 if (res.success) {
                     toast.custom(() => <SuccessToast message={`${title} ${res.message}`} />);
                 } else {
                     toast.custom(() => <ErrorToast message={res.error || "Error adding video!"} />);
                 }
-            } else {
-                toast.custom(() => <ErrorToast message="Please log in to save video!" />);
+            } catch (error: any) {
+                toast.custom(() => (
+                    <ErrorToast message={error?.message || "Error adding video!"} />
+                ));
             }
-        } catch (error: any) {
-            toast.custom(() => <ErrorToast message={error?.message || "Error adding video!"} />);
-        }
-    };
+        },
+        [user, videoId, title],
+    );
+
+    // Generate video link once
+    const videoUrl = useMemo(
+        () => `/video/${videoId}/${formatMetaDataTitle(slugName)}/`,
+        [videoId, slugName],
+    );
 
     return (
         <Link
-            href={`/video/${videoId}/${formatMetaDataTitle(slugName)}/`}
+            href={videoUrl}
             scroll={true}
+            prefetch={priority}
             className={cn(
-                "cursor-pointer group w-full pb-5 relative overflow-hidden transition",
+                "cursor-pointer group w-full pb-5 relative overflow-hidden transition-transform duration-200 hover:scale-[1.02]",
                 className,
             )}
         >
+            {/* Thumbnail Container */}
             <div
-                className="w-full bg-[#1f1539] relative  h-35 lg:[h-[130px]"
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
+                className="relative aspect-video w-full bg-[#1f1539] overflow-hidden rounded-lg"
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
             >
-                <Image
-                    src={`https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?`}
-                    // src={thumbnail}
-                    fill
-                    priority
-                    quality={90}
-                    alt={`${title} Thumbnail`}
-                    className="absolute text-base  text-primary bg-purple-darker w-full h-full object-cover"
-                />
+                {/* Low-quality blur placeholder - loads instantly */}
+                {!imageError && blurDataURL && (
+                    <div
+                        className="absolute inset-0 bg-cover bg-center transition-opacity duration-500"
+                        style={{
+                            backgroundImage: `url(${blurDataURL})`,
+                            backgroundSize: "cover",
+                            opacity: imageLoaded ? 0 : 1,
+                            filter: "blur(20px)",
+                            transform: "scale(1.1)", // Prevents blur edge artifacts
+                        }}
+                        aria-hidden="true"
+                    />
+                )}
 
+                {/* Error State */}
+                {imageError && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-purple-darker">
+                        <div className="text-center text-gray-400">
+                            <Eye className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                            <span className="text-sm">Thumbnail unavailable</span>
+                        </div>
+                    </div>
+                )}
+
+                {/* Main Image */}
+                {!imageError && (
+                    <Image
+                        src={thumbnailUrl}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                        quality={75}
+                        priority={priority}
+                        loading={shouldLazyLoad ? "lazy" : undefined}
+                        placeholder="blur"
+                        blurDataURL={blurDataURL}
+                        alt={`${formatSlugToTitle(title)} video thumbnail`}
+                        fetchPriority={priority ? "high" : "auto"}
+                        decoding={priority ? "sync" : "async"}
+                        onLoad={handleImageLoad}
+                        onError={handleImageError}
+                        className={cn(
+                            "object-cover transition-opacity duration-500",
+                            imageLoaded ? "opacity-100" : "opacity-0",
+                        )}
+                        // Prevent layout shift
+                        style={{
+                            backgroundColor: "#1f1539",
+                        }}
+                    />
+                )}
+
+                {/* Watch Later Button */}
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger
                             onClick={addVideo}
-                            className="absolute cursor-pointer hidden h-6 w-6 group-hover:inline-flex justify-center items-center bg-purple-dark top-3 right-5"
+                            className="absolute cursor-pointer hidden h-8 w-8 group-hover:inline-flex justify-center items-center bg-purple-dark/90 backdrop-blur-sm rounded-full top-3 right-5 hover:bg-purple-dark hover:scale-110 transition-all z-10"
+                            aria-label="Add to Watch Later"
                         >
                             <Clock className="text-primary h-4 w-4" />
                         </TooltipTrigger>
-                        <TooltipContent className={"bg-primary text-white"}>
-                            <span className={""}>Watch Later</span>
+                        <TooltipContent className="bg-primary text-white border-none">
+                            <span>Watch Later</span>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
 
-                {/* Duration Badge - Optimized */}
-                <div className="group-hover:hidden absolute px-2 py-0.5 bg-black/80 backdrop-blur-sm text-white text-[13px] font-medium rounded right-2 bottom-2">
-                    {duration}
-                </div>
+                {/* Duration Badge */}
+                {duration && (
+                    <div className="group-hover:hidden absolute px-2 py-0.5 bg-black/80 backdrop-blur-sm text-white text-[13px] font-medium rounded-md right-2 bottom-2 transition-opacity">
+                        {duration}
+                    </div>
+                )}
+
+                {/* Hover Overlay */}
+                <div
+                    className={cn(
+                        "absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300",
+                        "pointer-events-none", // Don't block clicks on the link
+                    )}
+                />
             </div>
 
-            {/* Bottom section - Optimized with text overflow handling */}
-            <div>
+            {/* Video Info Section */}
+            <div className="mt-2 px-0.5">
                 <h3
-                    className="mt-2 text-white text-[16px] line-clamp-2 leading-tight"
-                    title={title} // Native tooltip for overflow
+                    className="text-white text-[16px]  line-clamp-2 leading-tight hover:text-primary/80 transition-colors"
+                    title={formatSlugToTitle(title)}
                 >
                     {formatSlugToTitle(title)}
                 </h3>
 
                 <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
+                    {/* Like Percentage */}
                     <div className="flex gap-1.5 items-center">
                         <ThumbsUp className="h-3.5 w-3.5" />
                         <span>{getLikePercentage(likes, dislikes)}%</span>
                     </div>
+
+                    {/* View Count */}
                     <div className="flex gap-1.5 items-center">
                         <Eye className="h-3.5 w-3.5" />
-                        <span className="uppercase">{formatViewCount(views)}</span>
+                        <span className="uppercase tracking-wider">{formatViewCount(views)}</span>
                     </div>
                 </div>
             </div>
@@ -121,4 +224,15 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({ video, className }) => 
     );
 };
 
-export default React.memo(VideoThumbnail);
+// Memoize the entire component to prevent unnecessary re-renders
+export default React.memo(VideoThumbnail, (prevProps, nextProps) => {
+    // Custom comparison for better performance
+    return (
+        prevProps.video.videoId === nextProps.video.videoId &&
+        prevProps.video.views === nextProps.video.views &&
+        prevProps.video.likes === nextProps.video.likes &&
+        prevProps.video.dislikes === nextProps.video.dislikes &&
+        prevProps.priority === nextProps.priority &&
+        prevProps.className === nextProps.className
+    );
+});

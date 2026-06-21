@@ -3,6 +3,6 @@ import { revalidateAllVideoCaches } from "@/server-actions/video.action";
 import { NextResponse } from "next/server";
 
 export async function POST() {
-  await revalidateAllVideoCaches();
-  return NextResponse.json({ message: "All caches cleared" });
+    await revalidateAllVideoCaches();
+    return NextResponse.json({ message: "All caches cleared" });
 }

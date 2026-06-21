@@ -37,7 +37,7 @@ const SideBarItem = ({ className, navItem, toggle }: Prop) => {
             )}
         >
             <navItem.icon.icon className={cn("text-primary h-5 w-5 ", navItem.icon.classes)} />
-            <p className={cn("font-light  ", toggle && "text-[13px]")}>{navItem.name}</p>
+            <p className={cn("font-light ", toggle && "text-[13px]")}>{navItem.name}</p>
         </Link>
     );
 };
