@@ -1,22 +1,67 @@
 // server-actions/comment.action.ts
 "use server";
 
-import {adminDb} from "@/lib/firebase-admin";
-import {FieldValue} from "firebase-admin/firestore";
-import {revalidatePath} from "next/cache";
+import { adminDb } from "@/lib/firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 
+// ==========================================
+// READ OPERATIONS - Cached
+// ==========================================
+
+// Get comments for a video - Cache for 7 days
+export const getComments = unstable_cache(
+    async (videoId: string) => {
+        try {
+            const snapshot = await adminDb
+                .collection("comments")
+                .where("videoId", "==", videoId)
+                .orderBy("createdAt", "desc")
+                .get();
+
+            const comments = snapshot.docs.map((doc) => {
+                const data = doc.data();
+                return {
+                    _id: doc.id,
+                    ...data,
+                    createdAt:
+                        data.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+                    updatedAt:
+                        data.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+                };
+            }) as IComment[];
+
+            return { success: true, comments };
+        } catch (error: any) {
+            console.error("Error getting comments:", error);
+            return {
+                success: false,
+                error: error.message || "Failed to fetch comments",
+            };
+        }
+    },
+    ["video-comments"],
+    { revalidate: 604800 }, // 7 days
+);
+
+// ==========================================
+// WRITE OPERATIONS - Never cached
+// ==========================================
+
+// Add comment - Invalidates comments cache
 export async function addComment({
-                                     videoId,
-                                     userId,
-                                     comment,
-                                 }: {
+    videoId,
+    userId,
+    comment,
+}: {
     videoId: string;
     userId: string;
     comment: string;
 }) {
     try {
         if (!videoId || !userId || !comment) {
-            return {success: false, error: "Missing required fields"};
+            return { success: false, error: "Missing required fields" };
         }
 
         const commentData = {
@@ -32,10 +77,9 @@ export async function addComment({
         // Add to comments collection
         const commentRef = await adminDb.collection("comments").add(commentData);
 
-        // Optional: Update video document with comment ID if you want to keep a list
-        // However, usually it's better to just query the comments collection by videoId.
-        // Given the existing IVideo has comments: string[], let's update it.
-        const videoSnapshot = await adminDb.collection("videos")
+        // Update video document with comment ID
+        const videoSnapshot = await adminDb
+            .collection("videos")
             .where("videoId", "==", videoId)
             .limit(1)
             .get();
@@ -43,65 +87,46 @@ export async function addComment({
         if (!videoSnapshot.empty) {
             const videoDoc = videoSnapshot.docs[0];
             await videoDoc.ref.update({
-                comments: FieldValue.arrayUnion(commentRef.id)
+                comments: FieldValue.arrayUnion(commentRef.id),
             });
         }
 
+        // Invalidate caches
+        revalidateTag("video-comments");
+        revalidateTag("video-by-id");
         revalidatePath(`/video/${videoId}`);
-        return {success: true, message: "Comment added successfully"};
+
+        return { success: true, message: "Comment added successfully" };
     } catch (error: any) {
         console.error("Error adding comment:", error);
-        return {success: false, error: error.message || "Failed to add comment"};
+        return { success: false, error: error.message || "Failed to add comment" };
     }
 }
 
-export async function getComments(videoId: string) {
-    try {
-        const snapshot = await adminDb.collection("comments")
-            .where("videoId", "==", videoId)
-            .orderBy("createdAt", "desc")
-            .get();
-
-        const comments = snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                _id: doc.id,
-                ...data,
-                createdAt: data.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-                updatedAt: data.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-            };
-        }) as IComment[];
-
-        return {success: true, comments};
-    } catch (error: any) {
-        console.error("Error getting comments:", error);
-        return {success: false, error: error.message || "Failed to fetch comments"};
-    }
-}
-
+// Add like/dislike to comment - Invalidates comments cache
 export async function addLikeOrDislikeToComment({
-                                                    commentId,
-                                                    userId,
-                                                    action,
-                                                }: {
+    commentId,
+    userId,
+    action,
+}: {
     commentId: string;
     userId: string;
     action: "like" | "dislike";
 }) {
     try {
         if (!commentId || !userId) {
-            return {success: false, error: "Missing required fields"};
+            return { success: false, error: "Missing required fields" };
         }
 
         const commentRef = adminDb.collection("comments").doc(commentId);
         const commentDoc = await commentRef.get();
 
         if (!commentDoc.exists) {
-            return {success: false, error: "Comment not found"};
+            return { success: false, error: "Comment not found" };
         }
 
         const data = commentDoc.data();
-        if (!data) return {success: false, error: "Comment data is empty"};
+        if (!data) return { success: false, error: "Comment data is empty" };
 
         const likes = data.likes || [];
         const dislikes = data.dislikes || [];
@@ -150,6 +175,13 @@ export async function addLikeOrDislikeToComment({
         const updatedDoc = await commentRef.get();
         const updatedData = updatedDoc.data()!;
 
+        // Invalidate comments cache to reflect like/dislike changes
+        const videoId = updatedData.videoId;
+        if (videoId) {
+            revalidateTag("video-comments");
+            revalidatePath(`/video/${videoId}`);
+        }
+
         return {
             success: true,
             updatedComment: {
@@ -157,12 +189,26 @@ export async function addLikeOrDislikeToComment({
                 _id: updatedDoc.id,
                 likes: updatedData.likes || [],
                 dislikes: updatedData.dislikes || [],
-                createdAt: updatedData.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-                updatedAt: updatedData.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+                createdAt:
+                    updatedData.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+                updatedAt:
+                    updatedData.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
             },
         };
     } catch (error: any) {
         console.error("Error adding like/dislike to comment:", error);
-        return {success: false, error: error.message || "Failed to update comment"};
+        return {
+            success: false,
+            error: error.message || "Failed to update comment",
+        };
+    }
+}
+
+// Optional: Bulk invalidate all caches
+export async function revalidateCommentCaches(videoId?: string) {
+    revalidateTag("video-comments");
+    if (videoId) {
+        revalidateTag("video-by-id");
+        revalidatePath(`/video/${videoId}`);
     }
 }

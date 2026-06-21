@@ -82,6 +82,9 @@ export default function RootLayout({
     return (
         <ClerkProvider>
             <html lang="en" dir="ltr">
+                <head>
+                    <link rel="preconnect" href="https://image.mux.com" />
+                </head>
                 <body
                     className={`${geistSans.variable} ${geistMono.variable} antialiased flex min-h-screen h-screen flex-1 flex-row overflow-y-hidden`}
                 >

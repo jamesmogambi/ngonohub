@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Motorcycle</title>
+  <style>
+    * { margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .label {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.4);
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="label">Drag to rotate · Scroll to zoom</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Setup
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(6, 3, 8);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.5;
+    document.body.prepend(renderer.domElement);
+
+    // Controls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 4;
+    controls.maxDistance = 20;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 2;
+    controls.target.set(0, 0.4, 0);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x404060, 0.5);
+    scene.add(ambientLight);
+
+    const mainLight = new THREE.DirectionalLight(0xffeedd, 2.5);
+    mainLight.position.set(5, 10, 7);
+    mainLight.castShadow = true;
+    mainLight.shadow.mapSize.width = 1024;
+    mainLight.shadow.mapSize.height = 1024;
+    scene.add(mainLight);
+
+    const fillLight = new THREE.DirectionalLight(0x4488ff, 0.8);
+    fillLight.position.set(-5, 3, -5);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xff6644, 0.6);
+    rimLight.position.set(-2, 1, 8);
+    scene.add(rimLight);
+
+    const pointLight = new THREE.PointLight(0x4466ff, 0.5, 10);
+    pointLight.position.set(0, 2, 0);
+    scene.add(pointLight);
+
+    // Ground plane (reflective)
+    const groundGeo = new THREE.PlaneGeometry(12, 12);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1a2e,
+      roughness: 0.1,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.6,
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.45;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Grid helper (subtle)
+    const gridHelper = new THREE.GridHelper(8, 20, 0x6666ff, 0x334488);
+    gridHelper.position.y = -0.44;
+    scene.add(gridHelper);
+
+    // ─── BUILD MOTORCYCLE ───
+    const motorcycle = new THREE.Group();
+
+    // Material helpers
+    const matRed = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      roughness: 0.3,
+      metalness: 0.7,
+    });
+    const matDarkRed = new THREE.MeshStandardMaterial({
+      color: 0x991b1b,
+      roughness: 0.4,
+      metalness: 0.6,
+    });
+    const matBlack = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1a,
+      roughness: 0.6,
+      metalness: 0.3,
+    });
+    const matDarkGray = new THREE.MeshStandardMaterial({
+      color: 0x333333,
+      roughness: 0.5,
+      metalness: 0.5,
+    });
+    const matSilver = new THREE.MeshStandardMaterial({
+      color: 0x888899,
+      roughness: 0.2,
+      metalness: 0.9,
+    });
+    const matChrome = new THREE.MeshStandardMaterial({
+      color: 0xccccdd,
+      roughness: 0.15,
+      metalness: 0.95,
+    });
+    const matTire = new THREE.MeshStandardMaterial({
+      color: 0x222222,
+      roughness: 0.95,
+      metalness: 0.0,
+    });
+    const matGlow = new THREE.MeshStandardMaterial({
+      color: 0xffaa00,
+      emissive: 0xff6600,
+      emissiveIntensity: 0.5,
+    });
+    const matWindshield = new THREE.MeshPhysicalMaterial({
+      color: 0x88bbff,
+      transparent: true,
+      opacity: 0.25,
+      roughness: 0.1,
+      metalness: 0.0,
+      envMapIntensity: 0.5,
+    });
+
+    // --- REAR WHEEL ---
+    const wheelGroup = (posX, posZ) => {
+      const group = new THREE.Group();
+      // Tire
+      const tireGeo = new THREE.TorusGeometry(0.65, 0.22, 16, 24);
+      const tire = new THREE.Mesh(tireGeo, matTire);
+      tire.rotation.x = Math.PI / 2;
+      tire.castShadow = true;
+      group.add(tire);
+      // Rim
+      const rimGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.15, 12);
+      const rim = new THREE.Mesh(rimGeo, matSilver);
+      rim.rotation.x = Math.PI / 2;
+      rim.castShadow = true;
+      group.add(rim);
+      // Rim center cap
+      const capGeo = new THREE.CircleGeometry(0.12, 8);
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x666677, metalness: 0.8, roughness: 0.3 });
+      const cap = new THREE.Mesh(capGeo, capMat);
+      cap.rotation.x = -Math.PI / 2;
+      cap.position.z = 0.08;
+      group.add(cap);
+      const cap2 = cap.clone();
+      cap2.position.z = -0.08;
+      group.add(cap2);
+      // Spokes (decorative)
+      for (let i = 0; i < 5; i++) {
+        const angle = (i / 5) * Math.PI * 2;
+        const spoke = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.025, 0.025, 0.7, 4),
+          matDarkGray
+        );
+        spoke.rotation.z = angle;
+        spoke.position.x = Math.cos(angle) * 0.3;
+        spoke.position.z = Math.sin(angle) * 0.3;
+        group.add(spoke);
+      }
+      group.position.set(posX, 0.4, posZ);
+      return group;
+    };
+
+    const rearWheel = wheelGroup(-0.8, 1.2);
+    motorcycle.add(rearWheel);
+    const frontWheel = wheelGroup(-0.8, -1.0);
+    motorcycle.add(frontWheel);
+
+    // --- SWING ARM (rear suspension arm) ---
+    const swingArm = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.1, 1.1),
+      matDarkGray
+    );
+    swingArm.position.set(-0.35, 0.6, 0.65);
+    swingArm.rotation.x = 0.1;
+    motorcycle.add(swingArm);
+
+    // --- ENGINE / BODY ---
+    // Main engine block
+    const engine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.7, 0.5, 1.4),
+      matDarkRed
+    );
+    engine.position.set(-0.3, 0.55, 0.1);
+    engine.castShadow = true;
+    motorcycle.add(engine);
+
+    // Engine cylinders (V-twin look)
+    const cylinderGeo = new THREE.CylinderGeometry(0.13, 0.15, 0.35, 8);
+    const cylMat = new THREE.MeshStandardMaterial({ color: 0x555566, metalness: 0.7, roughness: 0.4 });
+    const cyl1 = new THREE.Mesh(cylinderGeo, cylMat);
+    cyl1.position.set(-0.5, 0.8, 0.2);
+    cyl1.rotation.x = 0.3;
+    motorcycle.add(cyl1);
+    const cyl2 = new THREE.Mesh(cylinderGeo, cylMat);
+    cyl2.position.set(-0.5, 0.8, 0.0);
+    cyl2.rotation.x = -0.3;
+    motorcycle.add(cyl2);
+
+    // Engine covers (side)
+    const coverMat = new THREE.MeshStandardMaterial({ color: 0x444455, metalness: 0.8, roughness: 0.3 });
+    const cover1 = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12), coverMat);
+    cover1.position.set(-0.65, 0.55, 0.5);
+    cover1.rotation.y = Math.PI / 2;
+    motorcycle.add(cover1);
+    const cover2 = cover1.clone();
+    cover2.position.set(-0.65, 0.55, -0.3);
+    motorcycle.add(cover2);
+
+    // Exhaust pipe
+    const exhaustMat = new THREE.MeshStandardMaterial({ color: 0x444455, metalness: 0.9, roughness: 0.3 });
+    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.8, 6), exhaustMat);
+    exhaust.position.set(-0.7, 0.35, 0.7);
+    exhaust.rotation.x = 0.2;
+    motorcycle.add(exhaust);
+    const exhaustTip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.08, 8), matDarkGray);
+    exhaustTip.position.set(-0.7, 0.28, 1.1);
+    exhaustTip.rotation.x = 0.2;
+    motorcycle.add(exhaustTip);
+
+    // --- SEAT ---
+    const seatMat = new THREE.MeshStandardMaterial({
+      color: 0x111111,
+      roughness: 0.8,
+      metalness: 0.0,
+    });
+    const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.7), matBlack);
+    seatBase.position.set(-0.3, 0.8, 0.15);
+    motorcycle.add(seatBase);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 0.6), seatMat);
+    seat.position.set(-0.3, 0.88, 0.15);
+    motorcycle.add(seat);
+    // Seat cushion top
+    const cushionMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 });
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.55), cushionMat);
+    cushion.position.set(-0.3, 0.93, 0.15);
+    motorcycle.add(cushion);
+
+    // --- GAS TANK ---
+    const tankMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      roughness: 0.25,
+      metalness: 0.75,
+    });
+    const tankBase = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.3, 0.6), tankMat);
+    tankBase.position.set(-0.3, 0.75, -0.45);
+    tankBase.castShadow = true;
+    motorcycle.add(tankBase);
+    // Tank top (curved)
+    const tankTop = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.55), tankMat);
+    tankTop.position.set(-0.3, 0.9, -0.45);
+    tankTop.castShadow = true;
+    motorcycle.add(tankTop);
+    // Tank cap
+    const capMat2 = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.8, roughness: 0.3 });
+    const tankCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 8), capMat2);
+    tankCap.position.set(-0.3, 0.98, -0.45);
+    motorcycle.add(tankCap);
+
+    // --- HANDLEBARS ---
+    const barMat = new THREE.MeshStandardMaterial({ color: 0x666677, metalness: 0.8, roughness: 0.3 });
+    // Stem
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.35, 6), barMat);
+    stem.position.set(-0.3, 1.2, -1.0);
+    motorcycle.add(stem);
+    // Handlebar
+    const handlebar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 6), barMat);
+    handlebar.position.set(-0.3, 1.35, -1.0);
+    handlebar.rotation.z = Math.PI / 2;
+    motorcycle.add(handlebar);
+    // Grips
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 });
+    const grip1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.15, 6), gripMat);
+    grip1.position.set(-0.55, 1.35, -1.0);
+    grip1.rotation.z = Math.PI / 2;
+    motorcycle.add(grip1);
+    const grip2 = grip1.clone();
+    grip2.position.set(-0.05, 1.35, -1.0);
+    motorcycle.add(grip2);
+
+    // --- FRONT FORKS ---
+    const forkMat = new THREE.MeshStandardMaterial({ color: 0x777788, metalness: 0.85, roughness: 0.2 });
+    const fork1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.85, 6), forkMat);
+    fork1.position.set(-0.45, 0.7, -1.0);
+    motorcycle.add(fork1);
+    const fork2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.85, 6), forkMat);
+    fork2.position.set(-0.15, 0.7, -1.0);
+    motorcycle.add(fork2);
+    // Fork covers
+    const forkCoverMat = new THREE.MeshStandardMaterial({ color: 0x555566, metalness: 0.6, roughness: 0.4 });
+    const fc1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.35, 6), forkCoverMat);
+    fc1.position.set(-0.45, 0.45, -1.0);
+    motorcycle.add(fc1);
+    const fc2 = fc1.clone();
+    fc2.position.set(-0.15, 0.45, -1.0);
+    motorcycle.add(fc2);
+
+    // --- HEADLIGHT ---
+    const headlightMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xffffaa,
+      emissiveIntensity: 0.3,
+    });
+    const headlight = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), headlightMat);
+    headlight.position.set(-0.3, 0.8, -1.45);
+    headlight.scale.set(1, 0.8, 0.6);
+    motorcycle.add(headlight);
+    // Headlight housing
+    const housingMat = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.5, roughness: 0.5 });
+    const housing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 12), housingMat);
+    housing.position.set(-0.3, 0.8, -1.5);
+    housing.rotation.y = Math.PI / 2;
+    motorcycle.add(housing);
+
+    // --- WINDSHIELD ---
+    const windshield = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 0.3, 0.02),
+      matWindshield
+    );
+    windshield.position.set(-0.3, 1.1, -1.35);
+    windshield.rotation.x = -0.2;
+    motorcycle.add(windshield);
+
+    // --- FAIRING / BODY PANELS ---
+    const fairingMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      roughness: 0.3,
+      metalness: 0.7,
+    });
+    // Front fairing
+    const fairingFront = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.02), fairingMat);
+    fairingFront.position.set(-0.3, 0.9, -1.35);
+    fairingFront.rotation.x = 0.15;
+    motorcycle.add(fairingFront);
+    // Side fairings
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4, metalness: 0.6 });
+    const sideFairing1 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.25, 0.7), sideMat);
+    sideFairing1.position.set(-0.07, 0.7, -0.1);
+    motorcycle.add(sideFairing1);
+    const sideFairing2 = sideFairing1.clone();
+    sideFairing2.position.set(-0.53, 0.7, -0.1);
+    motorcycle.add(sideFairing2);
+
+    // --- FENDER (rear) ---
+    const fenderMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
+    const fender = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.35), fenderMat);
+    fender.position.set(-0.3, 0.65, 1.3);
+    fender.rotation.x = -0.1;
+    motorcycle.add(fender);
+
+    // --- TAIL LIGHT ---
+    const tailMat = new THREE.MeshStandardMaterial({
+      color: 0xff2200,
+      emissive: 0xff0000,
+      emissiveIntensity: 0.4,
+    });
+    const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.04), tailMat);
+    tailLight.position.set(-0.3, 0.75, 1.48);
+    motorcycle.add(tailLight);
+
+    // --- MIRRORS ---
+    const mirrorMat = new THREE.MeshStandardMaterial({ color: 0x888899, metalness: 0.8, roughness: 0.2 });
+    const mirror1 = new THREE.Mesh(new THREE.CircleGeometry(0.06, 8), mirrorMat);
+    mirror1.position.set(-0.55, 1.3, -1.15);
+    mirror1.rotation.y = -0.3;
+    motorcycle.add(mirror1);
+    const mirrorStem1 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 4), matDarkGray);
+    mirrorStem1.position.set(-0.55, 1.22, -1.1);
+    mirrorStem1.rotation.z = 0.2;
+    motorcycle.add(mirrorStem1);
+    const mirror2 = mirror1.clone();
+    mirror2.position.set(-0.05, 1.3, -1.15);
+    mirror2.rotation.y = 0.3;
+    motorcycle.add(mirror2);
+    const mirrorStem2 = mirrorStem1.clone();
+    mirrorStem2.position.set(-0.05, 1.22, -1.1);
+    mirrorStem2.rotation.z = -0.2;
+    motorcycle.add(mirrorStem2);
+
+    // --- PEDALS / PEGS ---
+    const pegMat = new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.6, roughness: 0.5 });
+    const peg1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.12), pegMat);
+    peg1.position.set(-0.55, 0.55, 0.55);
+    motorcycle.add(peg1);
+    const peg2 = peg1.clone();
+    peg2.position.set(-0.05, 0.55, 0.55);
+    motorcycle.add(peg2);
+
+    // --- CHAIN (decorative) ---
+    const chainMat = new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.7, roughness: 0.5 });
+    for (let i = 0; i < 12; i++) {
+      const chainLink = new THREE.Mesh(
+        new THREE.TorusGeometry(0.02, 0.01, 4, 6),
+        chainMat
+      );
+      const t = i / 12;
+      const angle = t * Math.PI * 2;
+      const cx = -0.6;
+      const cz = 0.2 + Math.cos(angle) * 0.6;
+      const cy = 0.35 + Math.sin(angle) * 0.2;
+      chainLink.position.set(cx, cy, cz);
+      chainLink.rotation.x = Math.PI / 2;
+      chainLink.scale.set(1, 1, 0.5);
+      motorcycle.add(chainLink);
+    }
+
+    // Final positioning - tilt motorcycle slightly for better view
+    motorcycle.rotation.y = 0.2;
+    motorcycle.position.y = 0.0;
+
+    scene.add(motorcycle);
+
+    // ─── ENVIRONMENT / ATMOSPHERE ───
+    // Floating particles
+    const particleCount = 200;
+    const particlesGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 15;
+      if (i % 3 === 1) positions[i] = Math.random() * 4;
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0x6666ff,
+      size: 0.03,
+      transparent: true,
+      opacity: 0.5,
+    });
+    const particles = new THREE.Points(particlesGeo, particleMat);
+    scene.add(particles);
+
+    // Glow ring under motorcycle
+    const glowRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.8, 1.0, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0x4444ff,
+        transparent: true,
+        opacity: 0.1,
+        side: THREE.DoubleSide,
+      })
+    );
+    glowRing.rotation.x = -Math.PI / 2;
+    glowRing.position.y = -0.43;
+    scene.add(glowRing);
+
+    // ─── RESIZE ───
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ─── ANIMATE ───
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+
+      // Subtle floating
+      motorcycle.position.y = Math.sin(Date.now() * 0.001) * 0.05;
+      motorcycle.rotation.z = Math.sin(Date.now() * 0.0005) * 0.02;
+
+      // Spin wheels
+      rearWheel.children.forEach(child => {
+        if (child.isMesh) child.rotation.x += 0.03;
+      });
+      frontWheel.children.forEach(child => {
+        if (child.isMesh) child.rotation.x += 0.03;
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
