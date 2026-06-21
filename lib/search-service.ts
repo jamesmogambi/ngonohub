@@ -1,6 +1,6 @@
 // lib/search-service.ts
-import {adminDb} from "./firebase-admin";
-import {FieldValue} from "firebase-admin/firestore";
+import { adminDb } from "./firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 
 const searchTermsCollection = adminDb.collection("search_terms");
 
@@ -30,7 +30,7 @@ export class SearchService {
                     count: FieldValue.increment(1),
                     lastSearchedAt: FieldValue.serverTimestamp(),
                 },
-                {merge: true}
+                { merge: true },
             );
         } catch (error) {
             console.error("Error tracking search term:", error);

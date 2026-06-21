@@ -4,15 +4,15 @@ import PlayList from "../members/PlayList";
 import PublicPlayList from "./PublicPlaylist";
 
 const page = async ({
-                        params,
-                        searchParams,
-                    }: {
+    params,
+    searchParams,
+}: {
     params: Promise<{ slug: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) => {
     // GET ALL PUBLIC PLAYLISTS
 
-    const res: any = {playlists: []}; // await getPublicPlaylists();
+    const res: any = { playlists: [] }; // await getPublicPlaylists();
 
     console.log("s stats========", res);
 
@@ -21,7 +21,7 @@ const page = async ({
             <div className="">
                 <h3 className="text-2xl ">Porn Playlists</h3>
             </div>
-            <PublicPlayList playlists={res.playlists}/>
+            <PublicPlayList playlists={res.playlists} />
         </div>
     );
 };

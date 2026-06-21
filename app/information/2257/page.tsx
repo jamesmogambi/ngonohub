@@ -3,14 +3,14 @@ import Article from "./Article";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Information",
+    title: "Information",
 };
 const page = () => {
-  return (
-    <div>
-      <Article />
-    </div>
-  );
+    return (
+        <div>
+            <Article />
+        </div>
+    );
 };
 
 export default page;

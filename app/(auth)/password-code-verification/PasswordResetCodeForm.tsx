@@ -1,28 +1,24 @@
 "use client";
-import React, {useState} from "react";
-import {useForm} from "react-hook-form";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import MyButton from "../MyButton";
-import {REGEXP_ONLY_DIGITS_AND_CHARS} from "input-otp";
-import {useSignUp, useSignIn, useSession, useClerk} from "@clerk/nextjs";
+import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
+import { useSignUp, useSignIn, useSession, useClerk } from "@clerk/nextjs";
 
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from "@/components/ui/input-otp";
-import {useRouter} from "next/navigation";
-import {toast} from "sonner";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 // import { createUser } from "@/actions/user";
-import {useDialogStore} from "@/store/useDialogStore";
+import { useDialogStore } from "@/store/useDialogStore";
 import SuccessToast from "@/components/Toasts/SuccessToast";
-import {useResetCodeStore} from "@/store/useResetCodeStore";
+import { useResetCodeStore } from "@/store/useResetCodeStore";
 // import { watch } from "fs";
 
 const schema = z.object({
     code: z
-        .string({required_error: "Please enter code."})
+        .string({ required_error: "Please enter code." })
         .min(2, "Email code must be at least 6 characters"),
 });
 
@@ -32,25 +28,25 @@ const PasswordResetCodeForm = () => {
     const {
         register,
         handleSubmit,
-        formState: {errors, isSubmitting},
+        formState: { errors, isSubmitting },
         setValue,
         watch,
     } = useForm<FormData>({
         resolver: zodResolver(schema),
     });
 
-    const {setActive} = useClerk();
+    const { setActive } = useClerk();
     const code = watch("code") || "";
 
-    const {resetCode, setResetCode, clearResetCode} = useResetCodeStore();
+    const { resetCode, setResetCode, clearResetCode } = useResetCodeStore();
 
-    const {isLoaded, signUp} = useSignUp();
+    const { isLoaded, signUp } = useSignUp();
     const [loading, setLoader] = useState(false);
     const [error, setError] = useState<any>(null);
     const router = useRouter();
 
     const onSubmit = async (data: FormData) => {
-        const {code} = data;
+        const { code } = data;
         setError(null);
         setLoader(true);
         try {
@@ -114,10 +110,7 @@ const PasswordResetCodeForm = () => {
         </InputOTP> */}
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <MyButton
-                label={!loading ? "Verify Code" : "Verifying ..."}
-                type="submit"
-            />
+            <MyButton label={!loading ? "Verify Code" : "Verifying ..."} type="submit" />
         </form>
     );
 };

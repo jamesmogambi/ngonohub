@@ -10,7 +10,7 @@ import SelectInput from "./SelectInput";
 import MyTextArea from "./MyTextArea";
 import DatePicker from "./DatePicker";
 import {Button} from "@/components/ui/button";
-// import { getUserInfo, saveUserInfo } from "@/actions/user";
+import {getUserInfo, saveUserInfo} from "@/server-actions/user.action";
 import {toast} from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import ErrorToast from "@/components/Toasts/ErrorToast";
@@ -22,16 +22,16 @@ interface Prop {
 }
 
 const schema = z.object({
-    username: z.string(),
-    dateOfBirth: z.string(),
-    gender: z.string().toUpperCase(),
-    country: z.string(),
-    city: z.string(),
-    relationship: z.string().toUpperCase(),
-    sexualOrientation: z.string().toUpperCase(),
-    website: z.string(),
-    education: z.string(),
-    about: z.string(),
+    username: z.string().min(1, "Username is required"),
+    dateOfBirth: z.string().min(1, "Date of birth is required"),
+    gender: z.string().min(1, "Gender is required"),
+    country: z.string().min(1, "Country is required"),
+    city: z.string().min(1, "City is required"),
+    relationship: z.string().min(1, "Relationship is required"),
+    sexualOrientation: z.string().min(1, "Sexual orientation is required"),
+    website: z.string().optional().or(z.literal("")),
+    education: z.string().optional().or(z.literal("")),
+    about: z.string().optional().or(z.literal("")),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -62,40 +62,32 @@ const PersonalInfoForm = ({className}: Prop) => {
     // Fetch user data on mount
     useEffect(() => {
         const fetchUser = async () => {
-            /*
             const user = await getUserInfo();
             if (user && !Array.isArray(user)) {
-              const formattedUser = {
-                username: user.username || "",
-                dateOfBirth: user.dateOfBirth
-                  ? new Date(user.dateOfBirth).toISOString().split("T")[0]
-                  : "",
-                gender: user.gender || "",
-                country: user.country || "",
-                city: user.city || "",
-                relationship: user.relationship || "",
-                sexualOrientation: user.sexualOrientation || "",
-                website: user.website || "",
-                education: user.education || "",
-                about: user.about || "",
-              };
-              reset(formattedUser);
+                const formattedUser = {
+                    username: user.username || "",
+                    dateOfBirth: user.dateOfBirth
+                        ? new Date(user.dateOfBirth).toISOString().split("T")[0]
+                        : "",
+                    gender: user.gender || "",
+                    country: user.country || "",
+                    city: user.city || "",
+                    relationship: user.relationship || "",
+                    sexualOrientation: user.sexualOrientation || "",
+                    website: user.website || "",
+                    education: user.education || "",
+                    about: user.about || "",
+                };
+                reset(formattedUser);
 
-              // Prepopulate select values
-              setValue("gender", capitalizeFirstLetter(user.gender) || "");
-              setValue("country", capitalizeFirstLetter(user.country) || "");
-              setValue(
-                "relationship",
-                capitalizeFirstLetter(user.relationship) || ""
-              );
-              setValue(
-                "sexualOrientation",
-                capitalizeFirstLetter(user.sexualOrientation) || ""
-              );
+                // Prepopulate select values
+                setValue("gender", user.gender || "");
+                setValue("country", user.country || "");
+                setValue("relationship", user.relationship || "");
+                setValue("sexualOrientation", user.sexualOrientation || "");
             } else {
-              console.error("Unexpected user data format", user);
+                console.error("Unexpected user data format", user);
             }
-            */
             setLoading(false);
         };
         fetchUser();
@@ -115,11 +107,9 @@ const PersonalInfoForm = ({className}: Prop) => {
                 }
 
                 // Save user info in the database
-                // await saveUserInfo(data);
+                await saveUserInfo(data);
                 router.refresh();
-                toast.custom(() => (
-                    <SuccessToast message="Profile updated successfully!"/>
-                ));
+                toast.custom(() => <SuccessToast message="Profile updated successfully!"/>);
 
                 // Scroll user to the top after successful update
                 window.scrollTo({top: 0, behavior: "smooth"});
@@ -154,9 +144,10 @@ const PersonalInfoForm = ({className}: Prop) => {
                     label="Gender"
                     name="gender"
                     register={register}
-                    options={["Man", "Female", "Shemale"]}
+                    options={["MAN", "FEMALE", "SHEMALE"]}
                     onChange={handleSelectChange}
                     value={genderValue}
+                    error={errors.gender?.message}
                 />
 
                 <SelectInput
@@ -166,6 +157,7 @@ const PersonalInfoForm = ({className}: Prop) => {
                     options={["Kenya"]}
                     onChange={handleSelectChange}
                     value={countryValue}
+                    error={errors.country?.message}
                 />
                 <TextInput
                     label="City"
@@ -178,18 +170,20 @@ const PersonalInfoForm = ({className}: Prop) => {
                     label="Relationship"
                     name="relationship"
                     register={register}
-                    options={["Single", "Open", "Married"]}
+                    options={["SINGLE", "OPEN", "MARRIED"]}
                     onChange={handleSelectChange}
                     value={relationshipValue}
+                    error={errors.relationship?.message}
                 />
 
                 <SelectInput
                     label="Sexual Orientation"
                     name="sexualOrientation"
                     register={register}
-                    options={["Not sure", "Hetero", "Gay", "Lesbian", "Bisexual"]}
+                    options={["NOT SURE", "HETERO", "GAY", "LESBIAN", "BISEXUAL"]}
                     onChange={handleSelectChange}
                     value={sexualOrientationValue}
+                    error={errors.sexualOrientation?.message}
                 />
 
                 <TextInput

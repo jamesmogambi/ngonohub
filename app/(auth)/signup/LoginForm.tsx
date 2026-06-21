@@ -28,9 +28,7 @@ interface Prop {
 }
 
 const schema = z.object({
-    email: z
-        .string({required_error: "Please Enter Email ID."})
-        .email("Invalid email address"),
+    email: z.string({required_error: "Please Enter Email ID."}).email("Invalid email address"),
 
     password: z
         .string({required_error: "Please enter your password.."})
@@ -58,7 +56,7 @@ const LoginForm = ({children, className}: Prop) => {
     const router = useRouter();
 
     const onSubmit = async (data: FormData) => {
-        console.log("login form data", data);
+        // console.log("login form data", data);
         const {email, password} = data;
 
         setError(null);
@@ -72,8 +70,7 @@ const LoginForm = ({children, className}: Prop) => {
 
                 setOpen(false);
 
-                router.push("/videos?sortBy=latest-updates");
-                router.refresh();
+                window.location.href = "/videos?sortBy=createdAt";
             } else {
                 throw new Error("SignIn instance is undefined.");
             }
@@ -103,10 +100,7 @@ const LoginForm = ({children, className}: Prop) => {
         <div className={cn("", className)}>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
-                    <Button
-                        className="hover:bg-transparent hover:text-white"
-                        variant="ghost"
-                    >
+                    <Button className="hover:bg-transparent hover:text-white" variant="ghost">
                         {children}
                     </Button>
                 </DialogTrigger>
@@ -136,10 +130,7 @@ const LoginForm = ({children, className}: Prop) => {
 
                         {error && <p className="text-sm text-red-600">{error}</p>}
 
-                        <MyButton
-                            label={loading ? "Submiting ..." : "Sign in"}
-                            type="submit"
-                        />
+                        <MyButton label={loading ? "Submiting ..." : "Sign in"} type="submit"/>
                     </form>
 
                     <div className="flex flex-col w-full">

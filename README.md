@@ -33,45 +33,48 @@ Kenyantapes is a high-performance video streaming platform built with Next.js 15
 ## 🛠️ Installation & Setup
 
 1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/jamesmogambi/kenyantapes.git
-   cd kenyantapes
-   ```
+
+    ```bash
+    git clone https://github.com/jamesmogambi/kenyantapes.git
+    cd kenyantapes
+    ```
 
 2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+
+    ```bash
+    npm install
+    ```
 
 3. **Setup environment variables:**
    Create a `.env.local` file in the root directory and add the required variables (see [Environment Variables](#-environment-variables) section).
-   ```bash
-   cp .env.example .env.local # If .env.example exists
-   ```
+
+    ```bash
+    cp .env.example .env.local # If .env.example exists
+    ```
 
 4. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+    ```bash
+    npm run dev
+    ```
+    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 🔑 Environment Variables
 
 Required variables for the application to function correctly:
 
-| Variable | Description |
-| :--- | :--- |
-| `MONGODB_URI` | MongoDB connection string |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
-| `CLERK_SECRET_KEY` | Clerk secret key |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase API key |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase project ID |
-| `MUX_TOKEN_ID` | MUX API token ID |
-| `MUX_TOKEN_SECRET` | MUX API token secret |
-| `ADMIN_PASSWORD` | Administrative password for protected routes |
+| Variable                            | Description                                  |
+| :---------------------------------- | :------------------------------------------- |
+| `MONGODB_URI`                       | MongoDB connection string                    |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key                        |
+| `CLERK_SECRET_KEY`                  | Clerk secret key                             |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`      | Firebase API key                             |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`  | Firebase auth domain                         |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`   | Firebase project ID                          |
+| `MUX_TOKEN_ID`                      | MUX API token ID                             |
+| `MUX_TOKEN_SECRET`                  | MUX API token secret                         |
+| `ADMIN_PASSWORD`                    | Administrative password for protected routes |
 
-*Note: See `.env.development` or `.env.production` for a full list of required variables.*
+_Note: See `.env.development` or `.env.production` for a full list of required variables._
 
 ## 📜 Available Scripts
 
@@ -103,6 +106,7 @@ Required variables for the application to function correctly:
 ## 🤝 Contributing
 
 Contributions are welcome! Please follow these steps:
+
 1. Fork the project.
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
 3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).

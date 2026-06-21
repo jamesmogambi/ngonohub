@@ -1,9 +1,8 @@
 export const revalidate = 86400; // regenerate once per day
-import {MetadataRoute} from "next";
-import {convertToHyphenated} from "@/lib/utils";
-import {VideoService} from "@/lib/video-service";
-import {getAllCategories} from "@/server-actions/category.action";
-
+import { MetadataRoute } from "next";
+import { convertToHyphenated } from "@/lib/utils";
+import { VideoService } from "@/lib/video-service";
+import { getAllCategories } from "@/server-actions/category.action";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl =
@@ -23,31 +22,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 1,
         },
         {
-            url: `${baseUrl}/contact`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.3,
-        },
-        {
-            url: `${baseUrl}/2257`,
+            url: `${baseUrl}/information/terms`,
             lastModified: new Date(),
             changeFrequency: "yearly",
             priority: 0.1,
         },
         {
-            url: `${baseUrl}/dmca`,
+            url: `${baseUrl}/information/privacy`,
             lastModified: new Date(),
             changeFrequency: "yearly",
             priority: 0.1,
         },
         {
-            url: `${baseUrl}/terms`,
+            url: `${baseUrl}/information/dcma`,
             lastModified: new Date(),
             changeFrequency: "yearly",
             priority: 0.1,
         },
         {
-            url: `${baseUrl}/privacy`,
+            url: `${baseUrl}/information/2257`,
             lastModified: new Date(),
             changeFrequency: "yearly",
             priority: 0.1,
@@ -69,24 +62,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // Fetch all categories from Firestore
     const categoriesRes = await getAllCategories();
-    const categories = categoriesRes.success ? (categoriesRes.data || []) : [];
+    const categories = categoriesRes.success ? categoriesRes.data || [] : [];
 
     // Category URLs - Main category pages
-    const categoryUrls: MetadataRoute.Sitemap = (Array.isArray(categories) ? categories : [categories]).map(
-        (category: any) => {
-            // Create a URL-safe slug from the category name
-            const categorySlug = encodeURIComponent(
-                convertToHyphenated(category.name),
-            );
+    const categoryUrls: MetadataRoute.Sitemap = (
+        Array.isArray(categories) ? categories : [categories]
+    ).map((category: any) => {
+        // Create a URL-safe slug from the category name
+        const categorySlug = encodeURIComponent(convertToHyphenated(category.name));
 
-            return {
-                url: `${baseUrl}/categories/${categorySlug}`,
-                lastModified: new Date(category.updatedAt || category.createdAt),
-                changeFrequency: "weekly",
-                priority: 0.7,
-            };
-        },
-    );
+        return {
+            url: `${baseUrl}/categories/${categorySlug}`,
+            lastModified: new Date(category.updatedAt || category.createdAt),
+            changeFrequency: "weekly",
+            priority: 0.7,
+        };
+    });
 
     return [
         ...staticUrls,

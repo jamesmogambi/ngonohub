@@ -1,11 +1,9 @@
 // lib/firebase-admin.ts
 import {initializeApp, getApps, cert, App} from "firebase-admin/app";
-import {
-    CollectionReference,
-    getFirestore,
-    Firestore,
-} from "firebase-admin/firestore";
+import {CollectionReference, getFirestore, Firestore} from "firebase-admin/firestore";
 import {CategoryFirestoreData} from "@/types/category";
+import {UserFirestoreData} from "@/types/user";
+import {SupportTicket} from "@/types/support";
 import {getStorage, Storage} from "firebase-admin/storage";
 
 let app: App;
@@ -13,6 +11,7 @@ let adminDb: Firestore;
 let storage: Storage;
 let bucket: any;
 let categoriesCollection: CollectionReference<CategoryFirestoreData>;
+let usersCollection: CollectionReference<UserFirestoreData>;
 
 // Validate required environment variables
 const requiredEnvVars = [
@@ -66,9 +65,7 @@ storage = getStorage(app);
 // Explicitly pass the bucket name to the bucket() method
 const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
 if (!bucketName) {
-    throw new Error(
-        "Storage bucket name is not defined in environment variables",
-    );
+    throw new Error("Storage bucket name is not defined in environment variables");
 }
 bucket = storage.bucket(bucketName);
 
@@ -77,4 +74,10 @@ categoriesCollection = adminDb.collection(
     "categories",
 ) as CollectionReference<CategoryFirestoreData>;
 
-export {app, adminDb, categoriesCollection, storage, bucket};
+// Initialize Users Collection Reference
+usersCollection = adminDb.collection("users") as CollectionReference<UserFirestoreData>;
+
+// Initialize Support Tickets Collection Reference
+const supportTicketsCollection = adminDb.collection("support_tickets") as CollectionReference<SupportTicket>;
+
+export {app, adminDb, categoriesCollection, usersCollection, supportTicketsCollection, storage, bucket};

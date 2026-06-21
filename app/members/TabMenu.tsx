@@ -11,6 +11,8 @@ import ErrorToast from "@/components/Toasts/ErrorToast";
 import {useAuth} from "@clerk/nextjs";
 import VideoListSkeleton from "@/components/VideoListSkeleton";
 import PlayList from "./PlayList";
+import {getFavoriteVideos, getWatchHistoryVideos, getWatchLaterVideos} from "@/server-actions/user.action";
+import {getPlaylistsByUserId} from "@/server-actions/playlist.action";
 
 const dropDownItems = [
     {name: "Favorites", value: "favorites"},
@@ -27,7 +29,7 @@ const TabMenu = () => {
     const [activeTab, setActiveTab] = useState(currentTab);
     const [videos, setVideos] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
-    const [playlist, setPlaylist] = useState<any[]>([]);
+    const [playlist, setPlaylist] = useState<PlaylistStats[]>([]);
 
     const {userId, isLoaded} = useAuth();
 
@@ -42,60 +44,81 @@ const TabMenu = () => {
         setVideos([]);
         setLoading(true);
         try {
-            let response;
+            let response: any;
             switch (tab) {
-                // TODO:// IMPLEMENT LOGIC FOR FETCHING FAVORITES
                 case "favorites":
+                    if (userId) {
+                        response = await getFavoriteVideos({uid: userId});
+                        if (response.success && response.data) {
+                            setVideos(response.data as any[]);
+                        } else {
+                            toast.custom(() => <ErrorToast message={response.error || "Failed to fetch videos"}/>);
+                        }
+                    } else {
+                        throw new Error("User ID is not available");
+                    }
+                    break;
                 case "watch-later":
                     if (userId) {
-                        // response = await getWatchLaterVideos({ uid: userId });
+                        response = await getWatchLaterVideos({uid: userId});
                         console.log("response from db", response);
+                        if (response.success && response.data) {
+                            setVideos(response.data as any[]);
+                        } else {
+                            toast.custom(() => <ErrorToast message={response.error || "Failed to fetch videos"}/>);
+                        }
                     } else {
                         throw new Error("User ID is not available");
                     }
                     break;
                 case "watch-history":
-                    // Add logic for fetching watch history
-                    // const history = await getUserWatchHistory();
-                    response = {videos: history};
-
+                    if (userId) {
+                        response = await getWatchHistoryVideos({uid: userId});
+                        if (response.success && response.data) {
+                            setVideos(response.data as any[]);
+                        } else {
+                            toast.custom(() => <ErrorToast message={response.error || "Failed to fetch videos"}/>);
+                        }
+                    } else {
+                        throw new Error("User ID is not available");
+                    }
                     break;
                 case "playlists":
                     // get your playlists
                     if (userId) {
-                        // const res = await getPlaylistsByUserId(userId);
-                        // const res =[]
-                        //   console.log("playlists from db", res);
-                        //   console.log("playlists from db", res);
-
-                        // transform playlists data
-                        // const stats = res.playlists.map((playlist: any) => ({
-                        //   playlistId: playlist._id.toString(),
-                        //   title: playlist.title,
-                        //   views: playlist.views || 0,
-                        //   videoCount: playlist.videos?.length || 0,
-                        //   subscriberCount: playlist.subscribers?.length || 0,
-                        //   user: playlist.user,
-                        //   videos: playlist.videos || [],
-                        //   description: playlist.description || "",
-                        //   visibility: playlist.visibility || "Public",
-                        //   createdAt: playlist.createdAt,
-                        //   updatedAt: playlist.updatedAt,
-                        // }));
-                        // console.log("plalyoist stats", stats);
-
-                        setPlaylist([]);
+                        const res = await getPlaylistsByUserId(userId);
+                        if (res.success && res.playlists) {
+                            // transform playlists data
+                            const stats: PlaylistStats[] = res.playlists.map((playlist: any) => ({
+                                playlistId: playlist.id,
+                                title: playlist.title,
+                                views: 0,
+                                videoCount: playlist.videos?.length || 0,
+                                subscriberCount: 0,
+                                user: {
+                                    uid: userId,
+                                    username: "",
+                                    _id: userId,
+                                },
+                                videos: playlist.videos || [],
+                                description: playlist.description || "",
+                                visibility: "Public",
+                                createdAt: playlist.createdAt?.toString() || "",
+                                updatedAt: playlist.updatedAt?.toString() || "",
+                            }));
+                            setPlaylist(stats);
+                        } else {
+                            toast.custom(() => <ErrorToast message={res.error || "Failed to fetch playlists"}/>);
+                        }
                     } else {
                         throw new Error("User ID is not available");
                     }
-                    setLoading(false);
-
                     break;
                 default:
                     response = {videos: []};
+                    setVideos([]);
                     break;
             }
-            setVideos([]);
         } catch (error: any) {
             console.error("Error fetching videos:", error);
             toast.custom(() => <ErrorToast message={"Error fetching videos"}/>);
@@ -111,13 +134,9 @@ const TabMenu = () => {
     };
 
     return (
-        <Tabs
-            value={activeTab}
-            onValueChange={handleTabChange}
-            className="bg-purple-dark w-full"
-        >
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="bg-purple-dark w-full">
             <TabsList
-                className="lg:w-1/2 border-0 underline-offset-2 w-full gap-5 md:gap-0 overflow-x-auto bg-purple-dark rounded-full border-stone-700">
+                className="lg:w-1/2 border-b  underline-offset-2 w-full gap-5 md:gap-0 overflow-x-auto bg-purple-dark rounded-full border-stone-600">
                 {dropDownItems.map((item) => (
                     <TabsTrigger
                         key={item.value}
@@ -131,7 +150,7 @@ const TabMenu = () => {
                     value="edit"
                     className={cn(
                         "font-normal border-0 lg:hidden rounded-none border-primary data-[state=active]:border-b-4 p-0 cursor-pointer",
-                        currentTab === "edit" && "lg:block"
+                        currentTab === "edit" && "lg:block",
                     )}
                 >
                     Edit
@@ -160,7 +179,7 @@ const TabMenu = () => {
                         <PlayList playlists={playlist} userId={userId}/>
                     )}
                 </TabsContent>
-                <TabsContent value="edit">
+                <TabsContent className="pt-8" value="edit">
                     <Edit/>
                 </TabsContent>
                 <TabsContent value="change-password" className="lg:hidden">

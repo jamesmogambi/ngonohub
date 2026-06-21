@@ -1,6 +1,5 @@
 "use client";
-// import { getPlaylistVideos } from "@/actions/playlist";
-// import { getVideosByIds } from "@/actions/video";
+import {getVideosByIds} from "@/server-actions/video.action";
 import {cn, convertToHyphenated} from "@/lib/utils";
 import {Eye, Users, Video} from "lucide-react";
 import Image from "next/image";
@@ -13,29 +12,19 @@ interface Prop {
 }
 
 const PlayListThumbnail = ({playlist, className}: Prop) => {
-    const {
-        subscriberCount,
-        views,
-        videoCount,
-        title,
-        user,
-        playlistId,
-        videos,
-    } = playlist;
+    const {subscriberCount, views, videoCount, title, user, playlistId, videos} = playlist;
 
     const playListSlug = convertToHyphenated(title);
 
     const [playListVideos, setVideos] = useState<any>([]);
 
     useEffect(() => {
-        /*
         async function fetchVideos() {
-          const data = await getVideosByIds(videos);
-          setVideos(data);
+            const data = await getVideosByIds(videos);
+            setVideos(data);
         }
 
         if (videos.length) fetchVideos();
-        */
     }, [videos]);
 
     return (
@@ -43,17 +32,14 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
             href={`/playlists/${playlistId}/${playListSlug}/`}
             className={cn(
                 "cursor-pointer group w-full  pb-5 relative overflow-hidden transition",
-                className
+                className,
             )}
         >
             <div className="w-full bg-purple-darker relative h-[140px]">
                 {}
                 {videos.length > 0 && (
                     <div className="h-full w-full flex ">
-                        <div
-                            className="w-[66%]"
-                            style={{position: "relative", height: "100%"}}
-                        >
+                        <div className="w-[66%]" style={{position: "relative", height: "100%"}}>
                             <Image
                                 src={`https://image.mux.com/${playListVideos[0]?.muxPlaybackId}/thumbnail.jpg?`}
                                 alt="Full cover"
