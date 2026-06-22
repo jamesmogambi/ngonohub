@@ -1,18 +1,18 @@
 "use client";
-import {getVideosByIds} from "@/server-actions/video.action";
-import {cn, convertToHyphenated} from "@/lib/utils";
-import {Eye, Users, Video} from "lucide-react";
+// import {getVideosByIds} from "@/server-actions/video.action";
+import { cn, convertToHyphenated } from "@/lib/utils";
+import { Eye, Users, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 
 interface Prop {
     playlist: PlaylistStats;
     className?: string;
 }
 
-const PlayListThumbnail = ({playlist, className}: Prop) => {
-    const {subscriberCount, views, videoCount, title, user, playlistId, videos} = playlist;
+const PlayListThumbnail = ({ playlist, className }: Prop) => {
+    const { subscriberCount, views, videoCount, title, user, playlistId, videos } = playlist;
 
     const playListSlug = convertToHyphenated(title);
 
@@ -20,8 +20,8 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
 
     useEffect(() => {
         async function fetchVideos() {
-            const data = await getVideosByIds(videos);
-            setVideos(data);
+            // const data = await getVideosByIds(videos);
+            setVideos([]);
         }
 
         if (videos.length) fetchVideos();
@@ -39,12 +39,12 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
                 {}
                 {videos.length > 0 && (
                     <div className="h-full w-full flex ">
-                        <div className="w-[66%]" style={{position: "relative", height: "100%"}}>
+                        <div className="w-[66%]" style={{ position: "relative", height: "100%" }}>
                             <Image
                                 src={`https://image.mux.com/${playListVideos[0]?.muxPlaybackId}/thumbnail.jpg?`}
                                 alt="Full cover"
                                 fill
-                                style={{objectFit: "cover"}}
+                                style={{ objectFit: "cover" }}
                                 priority
                                 className="bg-purple-darker"
                             />
@@ -58,7 +58,7 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
                                         src={`https://image.mux.com/${playListVideos[1]?.muxPlaybackId}/thumbnail.jpg?`}
                                         alt="Full cover"
                                         fill
-                                        style={{objectFit: "cover"}}
+                                        style={{ objectFit: "cover" }}
                                         priority
                                         className="bg-purple-darker"
                                     />
@@ -71,7 +71,7 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
                                         src={`https://image.mux.com/${playListVideos[2]?.muxPlaybackId}/thumbnail.jpg?`}
                                         alt="Full cover"
                                         fill
-                                        style={{objectFit: "cover"}}
+                                        style={{ objectFit: "cover" }}
                                         priority
                                         className="bg-purple-darker"
                                     />
@@ -83,7 +83,7 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
                                         src={`https://image.mux.com/${playListVideos[3]?.muxPlaybackId}/thumbnail.jpg?`}
                                         alt="Full cover"
                                         fill
-                                        style={{objectFit: "cover"}}
+                                        style={{ objectFit: "cover" }}
                                         priority
                                         className="bg-purple-darker"
                                     />
@@ -118,16 +118,16 @@ const PlayListThumbnail = ({playlist, className}: Prop) => {
 
                 <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
                     <div className="flex gap-2 items-center">
-                        <Video className="h-4 w-4"/>
+                        <Video className="h-4 w-4" />
                         <span>{videoCount}</span>
                     </div>
                     <div className="flex gap-1 items-center">
-                        <Eye className="h-4 w-4"/>
+                        <Eye className="h-4 w-4" />
                         <span className="uppercase">{views}</span>
                     </div>
 
                     <div className="flex gap-1 items-center">
-                        <Users className="h-4 w-4"/>
+                        <Users className="h-4 w-4" />
                         <span className="uppercase">{subscriberCount}</span>
                     </div>
                 </div>

@@ -5,12 +5,8 @@ import SideBar from "../components/SidaBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CategoryList from "@/components/CategoryList";
-import TagList from "@/components/TagList";
 import { ClerkProvider } from "@clerk/nextjs";
-import { categories } from "@/fixtures/categories";
 import { Toaster } from "@/components/ui/sonner";
-import Head from "next/head";
-import { Analytics } from "@vercel/analytics/next";
 import React, { Suspense } from "react";
 import ScrollToTop from "@/components/ScrollToTop";
 
@@ -26,12 +22,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: {
-        default: "Kenyan Tapes - New Kenyan Porn Videos and Best Local Content",
+        default: "KenyanPorn - Kenyan Porn Site with the Best Local Content and real leaked videos",
         template: "%s | Kenyan Tapes",
     },
     description:
-        "Watch the latest Kenyan porn video, local content and best videos from Kenya. High-quality local adult content.",
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://kenyantapes.com"),
+        "Watch the latest African porn video, local content and best videos from Kenya and around. High-quality local adult content.",
+    metadataBase: new URL("https://kenyantapes.com"),
     alternates: {
         canonical: "./",
     },
