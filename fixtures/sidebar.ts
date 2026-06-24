@@ -1,5 +1,16 @@
 import { FaceIcon, LightningBoltIcon } from "@radix-ui/react-icons";
-import { AlignJustify, Eye, Star, Tag, ThumbsUp, Users, History, List, Clock } from "lucide-react";
+import {
+    AlignJustify,
+    Eye,
+    Star,
+    Tag,
+    ThumbsUp,
+    Users,
+    History,
+    List,
+    Clock,
+    Video,
+} from "lucide-react";
 
 export const navItems = [
     {
@@ -62,7 +73,7 @@ export const navItems = [
         icon: {
             name: "watch-later",
             classes: "",
-            icon: Clock,
+            icon: Video,
         },
     },
     {
