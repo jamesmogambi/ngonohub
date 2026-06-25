@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     alternates: {
         canonical: "./",
     },
+    other: {
+        rating: "RTA-5042-1996-1404-10-RTA",
+    },
     openGraph: {
         title: "Kenyan Tapes",
         description:

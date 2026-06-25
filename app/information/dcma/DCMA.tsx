@@ -14,10 +14,15 @@ const DCMA = () => {
                     infringement.
                     <p className="mt-4">
                         Notifications should be e-mailed to with{" "}
-                        <span className="text-primary cursor-pointer">support@naiporn.com</span> or
-                        use{" "}
+                        <Link
+                            href={"mailTo:mugambijames96@gmail.com"}
+                            className="text-primary cursor-pointer"
+                        >
+                            support@kenyantapes.com
+                        </Link>{" "}
+                        or use{" "}
                         <span className="text-primary">
-                            <Link href="">Contact Form</Link>
+                            <Link href="/information/support">Contact Form</Link>
                         </span>{" "}
                         to notifications.
                         <p className="mt-4">
