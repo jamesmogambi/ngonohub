@@ -43,7 +43,6 @@ const page = async ({ params, searchParams }: Props) => {
     return (
         <>
             <VideoList videos={res.videos} />
-
             <Paginator
                 className={cn(res.totalPages < 2 && "hidden", res.videos.length === 0 && "hidden")}
                 totalPages={res.totalPages}

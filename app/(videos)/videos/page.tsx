@@ -1,6 +1,5 @@
 import React from "react";
 import VideoList from "./VideoList";
-import { video } from "@/fixtures/video";
 import { getVideos } from "@/server-actions/video.action";
 import Paginator from "@/components/Paginator";
 import { Metadata } from "next";

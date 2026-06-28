@@ -28,11 +28,11 @@ export default function Icon() {
                 style={{
                     borderWidth: 4,
                     color: "#e93458",
-                    borderRadius: 0,
+                    borderRadius: 5,
                     borderColor: "#e93458",
                 }}
             >
-                KE
+                PN
             </div>
         </div>,
         // ImageResponse options

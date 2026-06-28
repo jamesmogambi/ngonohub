@@ -35,7 +35,7 @@ const PlayListThumbnail = ({ playlist, className }: Prop) => {
                 className,
             )}
         >
-            <div className="w-full bg-purple-darker relative h-[140px]">
+            <div className="w-full bg-purple-darker relative h-35">
                 {}
                 {videos.length > 0 && (
                     <div className="h-full w-full flex ">

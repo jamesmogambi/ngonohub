@@ -3,17 +3,82 @@ import VideoListSkeleton from "@/components/VideoListSkeleton";
 import { getFeaturedVideos, getReadyVideos } from "@/server-actions/video.action";
 import { Metadata } from "next";
 import { Suspense } from "react";
+import { Flame, Clock, TrendingUp, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
-    title: "KenyanPorn - Kenyan Porn Site with the Best Local Content and real leaked videos",
+    title: "Kenya Desires XXX - Best Kenyan Adult Videos & Local XXX Content",
     description:
-        "Watch the latest Kenyan porn video, local content and best videos from Kenya and Africa..",
+        "Watch exclusive Kenyan porn videos, local XXX content, and the best African porn. High-quality HD videos from Kenya and across East Africa.",
+    keywords: [
+        "Kenyan porn",
+        "Kenya adult videos",
+        "African XXX",
+        "local Kenyan content",
+        "Kenya desires",
+        "African porn videos",
+        "Kenyan sex videos",
+        "East African adult content",
+        "Kenya tube",
+        "Kenyan xxx videos",
+    ],
+    openGraph: {
+        title: "Kenya Desires XXX - Kenyan Adult Videos",
+        description:
+            "Watch exclusive Kenyan adult content, local XXX videos, and the best African porn in HD quality.",
+        url: "https://xxx.kenyadesires.com",
+        siteName: "Kenya Desires XXX",
+        images: [
+            {
+                url: "/opengraph-image.jpg",
+                width: 1200,
+                height: 630,
+                alt: "Kenya Desires XXX - Kenyan Adult Videos",
+            },
+        ],
+        locale: "en_US",
+        type: "website",
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "Kenya Desires XXX - Kenyan Adult Videos",
+        description:
+            "Watch exclusive Kenyan adult content, local XXX videos, and the best African porn.",
+        images: ["/opengraph-image.jpg"],
+        creator: "@kenyadesires",
+    },
 };
 
 export default function Home() {
     return (
-        <div>
-            <main className="min-screen">
+        <div className="space-y-8">
+            {/* Hero Section - Brand Welcome */}
+            <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary/20 via-purple-900/30 to-primary/20 p-8 border border-primary/20">
+                <div className="relative z-10">
+                    <h1 className="text-2xl md:text-3xl font-medium text-white mb-2">
+                        Welcome to <span className="text-primary">Kenya Desires XXX</span>
+                    </h1>
+                    <p className="text-gray-300 text-sm md:text-base max-w-2xl">
+                        Discover the best Kenyan adult videos, exclusive local content, and premium
+                        XXX videos from across Africa. Updated daily with fresh content.
+                    </p>
+                    <div className="flex gap-4 mt-4 text-xs text-gray-400">
+                        <span className="flex items-center gap-1">
+                            <Sparkles className="h-3 w-3 text-primary" />
+                            HD Quality
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3 text-primary" />
+                            Daily Updates
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <TrendingUp className="h-3 w-3 text-primary" />
+                            Trending Now
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <main className="min-screen space-y-12">
                 <Suspense fallback={<VideoListSkeleton />}>
                     <FeaturedList />
                 </Suspense>
@@ -26,11 +91,23 @@ export default function Home() {
 }
 
 async function FeaturedList() {
-    const videos = await getFeaturedVideos(20);
-    return <VideoListDefault videos={videos} title="Featured Videos" />;
+    const videos = await getFeaturedVideos(25);
+    return (
+        <VideoListDefault
+            path="/videos?sortBy=popularity"
+            videos={videos}
+            title="🔥 Free Porn Videos"
+        />
+    );
 }
 
 async function RecentList() {
-    const videos = await getReadyVideos(20);
-    return <VideoListDefault videos={videos} title="Recent Videos" />;
+    const videos = await getReadyVideos(25);
+    return (
+        <VideoListDefault
+            path="/videos?sortBy=createdAt"
+            videos={videos}
+            title="📹 Latest Kenyan XXX Videos"
+        />
+    );
 }

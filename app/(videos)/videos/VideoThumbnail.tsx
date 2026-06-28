@@ -11,7 +11,7 @@ import {
 import Image from "next/image";
 import React, { useState, useMemo, useCallback } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Clock, Eye, ThumbsUp } from "lucide-react";
+import { Clock, Eye, ThumbsUp, Calendar, Sparkles, User } from "lucide-react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { addWatchLater } from "@/server-actions/user.action";
@@ -27,13 +27,37 @@ interface VideoThumbnailProps {
     index?: number;
 }
 
+// Helper: Check if video is new (uploaded within 7 days)
+const isNewVideo = (createdAt: string | Date): boolean => {
+    const uploadDate = new Date(createdAt);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - uploadDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 7;
+};
+
+// Helper: Format date
+const formatDate = (date: string | Date): string => {
+    const d = new Date(date);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - d.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Yesterday";
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+    return `${Math.floor(diffDays / 365)} years ago`;
+};
+
 const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     video,
     className,
     priority = false,
     index = 0,
 }) => {
-    const { duration, title, views, likes, dislikes, muxPlaybackId, videoId } = video;
+    const { duration, title, views, likes, dislikes, muxPlaybackId, videoId, createdAt } = video;
 
     const { user } = useUser();
     const slugName = convertToHyphenated(title);
@@ -44,19 +68,14 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     // Memoize thumbnail URLs to prevent recalculation on re-renders
     const thumbnailUrl = useMemo(() => {
         if (!muxPlaybackId) return "/placeholder.jpg";
-        // Request exact display dimensions to minimize file size
-        // 640x360 is optimal for most grid layouts, reducing bandwidth by ~70%
         return `https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?width=640&height=360&fit_mode=smartcrop`;
     }, [muxPlaybackId]);
 
     const blurDataURL = useMemo(() => {
         if (!muxPlaybackId) return undefined;
-        // Tiny 30x17 thumbnail (~500 bytes) for instant blur placeholder
         return `https://image.mux.com/${muxPlaybackId}/thumbnail.jpg?width=30&height=17&fit_mode=smartcrop`;
     }, [muxPlaybackId]);
 
-    // Determine if this image should be lazy-loaded
-    // First 4 images load eagerly for better LCP
     const shouldLazyLoad = !priority && index > 3;
 
     // Memoize event handlers
@@ -91,11 +110,19 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
         [user, videoId, title],
     );
 
-    // Generate video link once
     const videoUrl = useMemo(
         () => `/video/${videoId}/${formatMetaDataTitle(slugName)}/`,
         [videoId, slugName],
     );
+
+    // Check if video is new
+    const isNew = useMemo(() => {
+        if (!createdAt) return false;
+        return isNewVideo(createdAt);
+    }, [createdAt]);
+
+    // Determine what to display based on views
+    const hasViews = views && views > 0;
 
     return (
         <Link
@@ -113,7 +140,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
-                {/* Low-quality blur placeholder - loads instantly */}
+                {/* Blur placeholder */}
                 {!imageError && blurDataURL && (
                     <div
                         className="absolute inset-0 bg-cover bg-center transition-opacity duration-500"
@@ -122,12 +149,11 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                             backgroundSize: "cover",
                             opacity: imageLoaded ? 0 : 1,
                             filter: "blur(20px)",
-                            transform: "scale(1.1)", // Prevents blur edge artifacts
+                            transform: "scale(1.1)",
                         }}
                         aria-hidden="true"
                     />
                 )}
-
                 {/* Error State */}
                 {imageError && (
                     <div className="absolute inset-0 flex items-center justify-center bg-purple-darker">
@@ -137,7 +163,6 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                         </div>
                     </div>
                 )}
-
                 {/* Main Image */}
                 {!imageError && (
                     <Image
@@ -158,13 +183,9 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                             "object-cover transition-opacity duration-500",
                             imageLoaded ? "opacity-100" : "opacity-0",
                         )}
-                        // Prevent layout shift
-                        style={{
-                            backgroundColor: "#1f1539",
-                        }}
+                        style={{ backgroundColor: "#1f1539" }}
                     />
                 )}
-
                 {/* Watch Later Button */}
                 <TooltipProvider>
                     <Tooltip>
@@ -175,24 +196,26 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                         >
                             <Clock className="text-primary h-4 w-4" />
                         </TooltipTrigger>
-                        <TooltipContent className="bg-primary text-white border-none">
+                        <TooltipContent
+                            side="top"
+                            sideOffset={3}
+                            className="bg-primary text-white border-none"
+                        >
                             <span>Watch Later</span>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-
-                {/* Duration Badge */}
+                {/* Watch Later Button */}s{/* Duration Badge */}
                 {duration && (
                     <div className="group-hover:hidden absolute px-2 py-0.5 bg-black/80 backdrop-blur-sm text-white text-[13px] font-medium rounded-md right-2 bottom-2 transition-opacity">
                         {duration}
                     </div>
                 )}
-
                 {/* Hover Overlay */}
                 <div
                     className={cn(
                         "absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300",
-                        "pointer-events-none", // Don't block clicks on the link
+                        "pointer-events-none",
                     )}
                 />
             </div>
@@ -200,33 +223,66 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
             {/* Video Info Section */}
             <div className="mt-2 px-0.5">
                 <h3
-                    className="text-white text-[16px]  line-clamp-2 leading-tight hover:text-primary/80 transition-colors"
+                    className="text-white text-[16px] line-clamp-2 leading-tight hover:text-primary/80 transition-colors"
                     title={formatSlugToTitle(title)}
                 >
                     {formatSlugToTitle(title)}
                 </h3>
 
-                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4">
-                    {/* Like Percentage */}
-                    <div className="flex gap-1.5 items-center">
-                        <ThumbsUp className="h-3.5 w-3.5" />
-                        <span>{getLikePercentage(likes, dislikes)}%</span>
-                    </div>
+                {/* NEW: Better metrics for new site */}
+                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4 flex-wrap">
+                    {/* Option A: Show "NEW" badge for fresh content */}
+                    {isNew && (
+                        <div className="flex gap-1.5 items-center text-green-400 font-semibold">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>NEW</span>
+                        </div>
+                    )}
 
-                    {/* View Count */}
-                    <div className="flex gap-1.5 items-center">
-                        <Eye className="h-3.5 w-3.5" />
-                        <span className="uppercase tracking-wider">{formatViewCount(views)}</span>
-                    </div>
+                    {/* Option B: Show upload date (always) */}
+                    {createdAt && (
+                        <div className="flex gap-1.5 items-center">
+                            <Calendar className="h-3.5 w-3.5" />
+                            <span>{formatDate(createdAt)}</span>
+                        </div>
+                    )}
+
+                    {/* Option C: Show views only if > 0, otherwise show "Just added" */}
+                    {/* {hasViews ? (
+                        <div className="flex gap-1.5 items-center">
+                            <Eye className="h-3.5 w-3.5" />
+                            <span className="uppercase tracking-wider">
+                                {formatViewCount(views)}
+                            </span>
+                        </div>
+                    ) : (
+                        <div className="flex gap-1.5 items-center text-primary/60">
+                            <span className="text-[10px] uppercase tracking-wider">Just added</span>
+                        </div>
+                    )} */}
+
+                    {/* Option D: Show like percentage only if there are likes */}
+                    {/* {likes > 0 && dislikes > 0 && (
+                        <div className="flex gap-1.5 items-center">
+                            <ThumbsUp className="h-3.5 w-3.5" />
+                            <span>{getLikePercentage(likes, dislikes)}%</span>
+                        </div>
+                    )} */}
+
+                    {/* Optional: Show duration */}
+                    {duration && (
+                        <div className="flex gap-1.5 items-center">
+                            <Clock className="h-3.5 w-3.5" />
+                            <span>{duration}</span>
+                        </div>
+                    )}
                 </div>
             </div>
         </Link>
     );
 };
 
-// Memoize the entire component to prevent unnecessary re-renders
 export default React.memo(VideoThumbnail, (prevProps, nextProps) => {
-    // Custom comparison for better performance
     return (
         prevProps.video.videoId === nextProps.video.videoId &&
         prevProps.video.views === nextProps.video.views &&
