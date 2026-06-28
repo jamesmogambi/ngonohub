@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl =
         process.env.NODE_ENV === "development"
             ? "http://localhost:3000"
-            : process.env.NEXT_PUBLIC_BASE_URL || "https://kenyantapes.com";
+            : "https://xxx.kenyadesires.com";
 
     // Fetch all videos from Firestore
     const videos = await VideoService.getAllVideosForSitemap();
