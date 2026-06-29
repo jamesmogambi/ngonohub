@@ -1,12 +1,120 @@
 {
-  "name": "KenyaTapes - Free Kenyan Adult Videos and Leaked Sex Tapes",
-  "short_name": "KenyaTapes",
-  "description": "Only on KenyaTapes.com you can enjoy thousands of free porn videos in highest quality ever. Free HD porn tubes in full length!",
-  "start_url": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "lang": "en-KE",
-  "dir": "ltr",
-  "categories": ["entertainment", "adult"],
-  "rating": "adult"
+    "name": "Kenya Desires XXX",
+    "short_name": "KDesires",
+    "description": "Watch the best Kenyan adult videos, exclusive local XXX content, and premium African porn.",
+    "start_url": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#2a1c42",
+    "theme_color": "#e93458",
+    "scope": "/",
+    "id": "kenya-desires-xxx",
+    "categories": ["entertainment", "video", "adult"],
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "/icon",
+            "sizes": "32x32",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon",
+            "sizes": "32x32",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/apple-icon",
+            "sizes": "180x180",
+            "type": "image/png",
+            "purpose": "apple touch icon"
+        },
+        {
+            "src": "/icon",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon",
+            "sizes": "144x144",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon",
+            "sizes": "16x16",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon",
+            "sizes": "48x48",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon",
+            "sizes": "96x96",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Latest Videos",
+            "url": "/videos/latest",
+            "description": "Watch the latest adult videos",
+            "icons": [
+                {
+                    "src": "/icon",
+                    "sizes": "32x32",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Categories",
+            "url": "/categories",
+            "description": "Browse video categories",
+            "icons": [
+                {
+                    "src": "/icon",
+                    "sizes": "32x32",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Search",
+            "url": "/search",
+            "description": "Search for videos",
+            "icons": [
+                {
+                    "src": "/icon",
+                    "sizes": "32x32",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Favorites",
+            "url": "/favorites",
+            "description": "Your favorite videos",
+            "icons": [
+                {
+                    "src": "/icon",
+                    "sizes": "32x32",
+                    "type": "image/png"
+                }
+            ]
+        }
+    ]
 }

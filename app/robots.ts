@@ -1,500 +1,306 @@
 // app/robots.ts
-import { MetadataRoute } from 'next';
+import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = 'https://xxx.kenyadesires.com';
-    
+    const baseUrl = "https://xxx.kenyadesires.com";
+
     return {
         rules: [
             // ============================================
-            // MAIN CRAWLER WITH ADULT CONTENT SIGNALS
+            // AI SEARCH BOTS - PRIORITY ACCESS
             // ============================================
             {
-                userAgent: '*',
+                userAgent: "OAI-SearchBot", // ChatGPT search
                 allow: [
-                    '/',
-                    '/*.html',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/search/*',
-                    '/tags/*',
-                    '/playlists/*',
-                    '/members/*',
+                    "/",
+                    "/video/*",
+                    "/videos/*",
+                    "/categories/*",
+                    "/search/*",
+                    "/tags/*",
+                    "/playlists/*",
+                ],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/reset-password",
+                    "/restore-password",
+                    "/verify-email",
+                    "/history/",
+                    "/favorites/",
+                    "/watch-later/",
+                    "/profile/",
+                    "/settings/",
+                    "/admin/",
+                    "/dashboard/",
+                    "/moderation/",
+                    "/reports/",
+                    "/advertising/",
+                ],
+                crawlDelay: 1,
+            },
+            {
+                userAgent: "PerplexityBot", // Perplexity AI
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/history/",
+                    "/favorites/",
+                    "/profile/",
+                    "/settings/",
+                    "/admin/",
+                    "/dashboard/",
+                ],
+                crawlDelay: 1,
+            },
+            {
+                userAgent: "Claude-SearchBot", // Claude AI
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/history/",
+                    "/favorites/",
+                    "/profile/",
+                    "/settings/",
+                    "/admin/",
+                    "/dashboard/",
+                ],
+                crawlDelay: 1,
+            },
+            {
+                userAgent: "ChatGPT-User", // ChatGPT
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/history/",
+                    "/favorites/",
+                    "/profile/",
+                    "/settings/",
+                    "/admin/",
+                    "/dashboard/",
+                ],
+                crawlDelay: 1,
+            },
+            {
+                userAgent: "Google-Extended", // Google's AI crawler
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/history/",
+                    "/favorites/",
+                    "/profile/",
+                    "/settings/",
+                    "/admin/",
+                    "/dashboard/",
+                ],
+                crawlDelay: 1,
+            },
+            {
+                userAgent: "Bingbot", // Bing (powers Copilot)
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/history/",
+                    "/favorites/",
+                    "/profile/",
+                    "/settings/",
+                    "/admin/",
+                    "/dashboard/",
+                ],
+                crawlDelay: 1,
+            },
+
+            // ============================================
+            // MAIN CRAWLER
+            // ============================================
+            {
+                userAgent: "*",
+                allow: [
+                    "/",
+                    "/*.html",
+                    "/video/*",
+                    "/videos/*",
+                    "/categories/*",
+                    "/search/*",
+                    "/tags/*",
+                    "/playlists/*",
                 ],
                 disallow: [
                     // System & API
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/images/',
-                    
+                    "/api/",
+                    "/_next/",
+                    "/static/",
+                    "/images/",
+
                     // Authentication
-                    '/auth/',
-                    '/signup',
-                    '/login',
-                    '/reset-password',
-                    '/restore-password',
-                    '/verify-email',
-                    '/password-code-verification',
-                    
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/reset-password",
+                    "/restore-password",
+                    "/verify-email",
+                    "/password-code-verification",
+
                     // Private user content
-                    '/history/',
-                    '/favorites/',
-                    '/watch-later/',
-                    '/playlists/create/',
-                    '/playlists/edit/',
-                    '/members/*/edit',
-                    '/members/*/settings',
-                    '/profile/',
-                    '/settings/',
-                    
+                    "/history/",
+                    "/favorites/",
+                    "/watch-later/",
+                    "/playlists/create/",
+                    "/playlists/edit/",
+                    "/members/*/edit",
+                    "/members/*/settings",
+                    "/profile/",
+                    "/settings/",
+
                     // Admin
-                    '/admin/',
-                    '/dashboard/',
-                    '/moderation/',
-                    '/reports/',
-                    
+                    "/admin/",
+                    "/dashboard/",
+                    "/moderation/",
+                    "/reports/",
+
                     // Advertising
-                    '/advertising/',
+                    "/advertising/",
                 ],
-                // Adult content specific crawl delay
                 crawlDelay: 3,
             },
-            
+
             // ============================================
-            // GOOGLEBOT WITH ADULT CONTENT OPTIMIZATION
+            // GOOGLEBOT (remains unchanged)
             // ============================================
             {
-                userAgent: 'Googlebot',
+                userAgent: "Googlebot",
                 allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/search/*',
-                    '/tags/*',
-                    '/playlists/*',
+                    "/",
+                    "/video/*",
+                    "/videos/*",
+                    "/categories/*",
+                    "/search/*",
+                    "/tags/*",
+                    "/playlists/*",
                 ],
                 disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/signup',
-                    '/login',
-                    '/reset-password',
-                    '/restore-password',
-                    '/verify-email',
-                    '/history/',
-                    '/favorites/',
-                    '/watch-later/',
-                    '/playlists/create/',
-                    '/playlists/edit/',
-                    '/members/*/edit',
-                    '/admin/',
-                    '/dashboard/',
-                    '/advertising/',
+                    "/api/",
+                    "/_next/",
+                    "/static/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/reset-password",
+                    "/restore-password",
+                    "/verify-email",
+                    "/history/",
+                    "/favorites/",
+                    "/watch-later/",
+                    "/playlists/create/",
+                    "/playlists/edit/",
+                    "/members/*/edit",
+                    "/admin/",
+                    "/dashboard/",
+                    "/advertising/",
                 ],
-                // Faster crawl for Google
                 crawlDelay: 1.5,
             },
-            
+
             // ============================================
-            // GOOGLEBOT IMAGE - CRITICAL FOR THUMBNAILS
+            // GOOGLEBOT IMAGE
             // ============================================
             {
-                userAgent: 'Googlebot-Image',
+                userAgent: "Googlebot-Image",
                 allow: [
-                    '/*.jpg',
-                    '/*.jpeg',
-                    '/*.png',
-                    '/*.webp',
-                    '/*.gif',
-                    '/*.avif',
-                    '/_next/image*',
+                    "/*.jpg",
+                    "/*.jpeg",
+                    "/*.png",
+                    "/*.webp",
+                    "/*.gif",
+                    "/*.avif",
+                    "/_next/image*",
                 ],
-                disallow: [
-                    '/static/',
-                    '/images/',
-                    '/api/',
-                ],
-                // Slower crawl for images to reduce server load
+                disallow: ["/static/", "/images/", "/api/"],
                 crawlDelay: 5,
             },
-            
+
             // ============================================
-            // GOOGLEBOT VIDEO - FOR VIDEO SEARCH
+            // GOOGLEBOT VIDEO
             // ============================================
             {
-                userAgent: 'Googlebot-Video',
-                allow: [
-                    '/video/*',
-                    '/videos/*',
-                    '/playlists/*',
-                    '/*.mp4',
-                    '/*.webm',
-                    '/*.m3u8',
-                ],
-                disallow: [
-                    '/_next/',
-                    '/api/',
-                    '/auth/',
-                    '/admin/',
-                ],
+                userAgent: "Googlebot-Video",
+                allow: ["/video/*", "/videos/*", "/playlists/*", "/*.mp4", "/*.webm", "/*.m3u8"],
+                disallow: ["/_next/", "/api/", "/auth/", "/admin/"],
                 crawlDelay: 3,
             },
-            
+
             // ============================================
-            // BINGBOT
-            // ============================================
-            {
-                userAgent: 'Bingbot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/search/*',
-                    '/tags/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/signup',
-                    '/login',
-                    '/history/',
-                    '/favorites/',
-                    '/watch-later/',
-                    '/admin/',
-                    '/dashboard/',
-                    '/advertising/',
-                ],
-                crawlDelay: 2,
-            },
-            
-            // ============================================
-            // YANDEX - POPULAR IN EASTERN EUROPE
+            // SOCIAL MEDIA BOTS
             // ============================================
             {
-                userAgent: 'YandexBot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/search/*',
-                    '/tags/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/signup',
-                    '/login',
-                    '/history/',
-                    '/favorites/',
-                    '/watch-later/',
-                    '/admin/',
-                    '/dashboard/',
-                ],
-                crawlDelay: 2,
-            },
-            
-            // ============================================
-            // DUCKDUCKGO
-            // ============================================
-            {
-                userAgent: 'DuckDuckBot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/signup',
-                    '/login',
-                    '/history/',
-                    '/favorites/',
-                    '/watch-later/',
-                    '/admin/',
-                    '/dashboard/',
-                ],
-                crawlDelay: 3,
-            },
-            
-            // ============================================
-            // BAIDU - CHINESE SEARCH ENGINE
-            // ============================================
-            {
-                userAgent: 'Baiduspider',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/signup',
-                    '/login',
-                    '/history/',
-                    '/favorites/',
-                    '/admin/',
-                ],
-                crawlDelay: 5,
-            },
-            
-            // ============================================
-            // ADULT CONTENT DIRECTORY CRAWLERS
-            // ============================================
-            {
-                userAgent: 'Adult-Content-Crawler',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/tags/*',
-                    '/search/*',
-                    '/playlists/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/admin/',
-                    '/dashboard/',
-                    '/profile/',
-                    '/settings/',
-                    '/history/',
-                    '/favorites/',
-                    '/watch-later/',
-                ],
-                crawlDelay: 2,
-            },
-            
-            // ============================================
-            // SOCIAL MEDIA BOTS (FOR SHARING PREVIEWS)
-            // ============================================
-            {
-                userAgent: 'Twitterbot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/tags/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/auth/',
-                    '/admin/',
-                    '/dashboard/',
-                ],
+                userAgent: "Twitterbot",
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/tags/*"],
+                disallow: ["/api/", "/_next/", "/auth/", "/admin/", "/dashboard/"],
                 crawlDelay: 1,
             },
             {
-                userAgent: 'facebookexternalhit',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/auth/',
-                    '/admin/',
-                ],
+                userAgent: "facebookexternalhit",
+                allow: ["/", "/video/*", "/videos/*", "/categories/*"],
+                disallow: ["/api/", "/_next/", "/auth/", "/admin/"],
                 crawlDelay: 1,
             },
-            {
-                userAgent: 'LinkedInBot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/auth/',
-                    '/admin/',
-                    '/dashboard/',
-                ],
-                crawlDelay: 1,
-            },
-            
+
             // ============================================
-            // SEO & MONITORING BOTS
+            // SEO TOOLS (good for visibility)
             // ============================================
             {
-                userAgent: 'SemrushBot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/tags/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/admin/',
-                    '/dashboard/',
-                ],
+                userAgent: "SemrushBot",
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/tags/*"],
+                disallow: ["/api/", "/_next/", "/static/", "/auth/", "/admin/", "/dashboard/"],
                 crawlDelay: 2,
             },
             {
-                userAgent: 'AhrefsBot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                    '/tags/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/admin/',
-                    '/dashboard/',
-                ],
+                userAgent: "AhrefsBot",
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/tags/*"],
+                disallow: ["/api/", "/_next/", "/static/", "/auth/", "/admin/", "/dashboard/"],
                 crawlDelay: 2,
             },
-            {
-                userAgent: 'MJ12bot',
-                allow: [
-                    '/',
-                    '/video/*',
-                    '/videos/*',
-                    '/categories/*',
-                ],
-                disallow: [
-                    '/api/',
-                    '/_next/',
-                    '/static/',
-                    '/auth/',
-                    '/admin/',
-                ],
-                crawlDelay: 3,
-            },
-            
+
             // ============================================
-            // BLOCK AI TRAINING BOTS (OPTIONAL)
+            // BLOCK ONLY HARMFUL BOTS
             // ============================================
             {
-                userAgent: 'GPTBot',
-                disallow: [
-                    '/',
-                ],
+                userAgent: "MegaIndex.ru",
+                disallow: ["/"],
             },
             {
-                userAgent: 'ChatGPT-User',
-                disallow: [
-                    '/',
-                ],
+                userAgent: "DataForSeoBot",
+                disallow: ["/"],
             },
             {
-                userAgent: 'Google-Extended',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'CCBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'PetalBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'Amazonbot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'ClaudeBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'Claude-Web',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'PerplexityBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            
-            // ============================================
-            // BLOCK KNOWN BAD BOTS & SCRAPERS
-            // ============================================
-            {
-                userAgent: 'MegaIndex.ru',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'BLEXBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'DataForSeoBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'DotBot',
-                disallow: [
-                    '/',
-                ],
-            },
-            {
-                userAgent: 'ZoominfoBot',
-                disallow: [
-                    '/',
-                ],
+                userAgent: "ZoominfoBot",
+                disallow: ["/"],
             },
         ],
-        sitemap: [
-            `${baseUrl}/sitemap.xml`,
-            `${baseUrl}/sitemap-video.xml`,
-        ],
+        sitemap: [`${baseUrl}/sitemap.xml`, `${baseUrl}/sitemap-video.xml`],
         host: baseUrl,
     };
 }
