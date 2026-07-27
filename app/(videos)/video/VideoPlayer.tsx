@@ -103,7 +103,7 @@ const StatButton = React.memo(
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild={asChild}>{content}</TooltipTrigger>
-                    <TooltipContent className="bg-primary text-white border-primary">
+                    <TooltipContent>
                         <p>{tooltip}</p>
                     </TooltipContent>
                 </Tooltip>
@@ -317,7 +317,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                                                 </div>
                                             </DialogTrigger>
                                         </TooltipTrigger>
-                                        <TooltipContent className="bg-primary text-white border-primary">
+                                        <TooltipContent>
                                             <p>Add To</p>
                                         </TooltipContent>
                                     </Tooltip>

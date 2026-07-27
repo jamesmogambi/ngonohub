@@ -199,7 +199,6 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                         <TooltipContent
                             side="top"
                             sideOffset={3}
-                            className="bg-primary text-white border-none"
                         >
                             <span>Watch Later</span>
                         </TooltipContent>
