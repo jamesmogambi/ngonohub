@@ -26,7 +26,7 @@ const geistMono = Geist_Mono({
 // ============================================
 export const metadata: Metadata = {
     title: {
-        default: "Kenya Desires XXX | Best Kenyan Free Porn Videos & Local XXX Content",
+        default: "Kenya Desires XXX | Best Kenyan Free Porn Videos & Local XXX Content ",
         template: "%s | Kenya Desires XXX",
     },
     description:
@@ -108,7 +108,7 @@ export const metadata: Metadata = {
         "local Kenyan sex videos",
     ],
     category: "free porn entertainment",
-    authors: [{ name: "Kenya Desires" }],
+    authors: [{ name: "KenyaDesires" }],
     creator: "Kenya Desires",
     publisher: "Kenya Desires",
     // themeColor: "#ff0000",
