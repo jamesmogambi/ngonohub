@@ -58,7 +58,7 @@ export default function Home() {
     return (
         <div className="space-y-8">
             {/* Hero Section - Brand Welcome */}
-            <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary/20 via-purple-900/30 to-primary/20 p-8 border border-primary/20">
+            {/* <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary/20 via-purple-900/30 to-primary/20 p-8 border border-primary/20">
                 <div className="relative z-10">
                     <h1 className="text-2xl md:text-3xl font-medium text-white mb-2">
                         Welcome to <span className="text-primary">Kenya Desires XXX</span>
@@ -82,7 +82,7 @@ export default function Home() {
                         </span>
                     </div>
                 </div>
-            </div>
+            </div> */}
 
             <main className="min-screen space-y-12">
                 <Suspense fallback={<VideoListSkeleton />}>

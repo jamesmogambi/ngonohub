@@ -14,8 +14,10 @@ const DCMA = () => {
                     infringement.
                     <p className="mt-4">
                         Notifications should be e-mailed to with{" "}
-                        <span className="text-primary cursor-pointer">support@naiporn.com</span> or
-                        use{" "}
+                        <span className="text-primary cursor-pointer">
+                            support@kenyadesires.com
+                        </span>{" "}
+                        or use{" "}
                         <span className="text-primary">
                             <Link href="">Contact Form</Link>
                         </span>{" "}

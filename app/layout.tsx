@@ -257,7 +257,7 @@ export default function RootLayout({
                     <main id="page-top" className="flex-1 overflow-y-auto">
                         <div className="p-6 px-8 flex-1">
                             <Header />
-                            <CategoryList className="mt-4 mb-2" />
+                            <CategoryList className="mt-8 mb-6" />
                             <div className="">
                                 <Suspense fallback={null}>
                                     <ScrollToTop />

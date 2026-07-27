@@ -1,9 +1,9 @@
 "use server";
 
-import {supportTicketsCollection, bucket} from "@/lib/firebase-admin";
-import {FieldValue} from "firebase-admin/firestore";
+import { supportTicketsCollection, bucket } from "@/lib/firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 import nodemailer from "nodemailer";
-import {SupportTicket} from "@/types/support";
+import { SupportTicket } from "@/types/support";
 
 const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -58,7 +58,7 @@ export async function submitSupportForm(formData: FormData) {
         // 2. Send Email
         const mailOptions = {
             from: process.env.EMAIL_USER,
-            to: "mugambijames96@gmail.com", // As specified in the issue description and footer
+            to: "support@kenyadesires.com", // As specified in the issue description and footer
             subject: `New Support Request: ${subject}`,
             text: `
                 Subject: ${subject}
@@ -71,9 +71,9 @@ export async function submitSupportForm(formData: FormData) {
 
         await transporter.sendMail(mailOptions);
 
-        return {success: true};
+        return { success: true };
     } catch (error: any) {
         console.error("Error submitting support form:", error);
-        return {success: false, error: error.message || "Failed to submit support form"};
+        return { success: false, error: error.message || "Failed to submit support form" };
     }
 }
