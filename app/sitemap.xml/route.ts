@@ -8,7 +8,8 @@ export const revalidate = 86400;
 
 export async function GET(request: Request) {
     const url = new URL(request.url);
-    const baseUrl = `${url.protocol}//${url.host}`;
+    const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
+    const baseUrl = `${url.protocol}//${host}`;
 
     const videos = await VideoService.getAllVideosForSitemap();
 
