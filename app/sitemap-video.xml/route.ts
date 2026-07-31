@@ -4,11 +4,9 @@ import { NextResponse } from "next/server";
 
 export const revalidate = 86400; // 24 hours
 
-export async function GET() {
-    const baseUrl =
-        process.env.NODE_ENV === "development"
-            ? "http://localhost:3000"
-            : "https://xxx.kenyadesires.com";
+export async function GET(request: Request) {
+    const url = new URL(request.url);
+    const baseUrl = `${url.protocol}//${url.host}`;
     try {
         const videos = await VideoService.getAllVideosForSitemap();
 

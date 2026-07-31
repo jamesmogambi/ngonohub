@@ -1,16 +1,15 @@
-// app/robots.ts
 import { MetadataRoute } from "next";
 
-export default function robots(): MetadataRoute.Robots {
-    const baseUrl = "https://xxx.kenyadesires.com";
+export const revalidate = 86400;
+
+export async function GET(request: Request) {
+    const url = new URL(request.url);
+    const baseUrl = `${url.protocol}//${url.host}`;
 
     return {
         rules: [
-            // ============================================
-            // AI SEARCH BOTS - PRIORITY ACCESS
-            // ============================================
             {
-                userAgent: "OAI-SearchBot", // ChatGPT search
+                userAgent: "OAI-SearchBot",
                 allow: [
                     "/",
                     "/video/*",
@@ -43,7 +42,7 @@ export default function robots(): MetadataRoute.Robots {
                 crawlDelay: 1,
             },
             {
-                userAgent: "PerplexityBot", // Perplexity AI
+                userAgent: "PerplexityBot",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
                 disallow: [
                     "/api/",
@@ -61,7 +60,7 @@ export default function robots(): MetadataRoute.Robots {
                 crawlDelay: 1,
             },
             {
-                userAgent: "Claude-SearchBot", // Claude AI
+                userAgent: "Claude-SearchBot",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
                 disallow: [
                     "/api/",
@@ -79,7 +78,7 @@ export default function robots(): MetadataRoute.Robots {
                 crawlDelay: 1,
             },
             {
-                userAgent: "ChatGPT-User", // ChatGPT
+                userAgent: "ChatGPT-User",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
                 disallow: [
                     "/api/",
@@ -97,7 +96,7 @@ export default function robots(): MetadataRoute.Robots {
                 crawlDelay: 1,
             },
             {
-                userAgent: "Google-Extended", // Google's AI crawler
+                userAgent: "Google-Extended",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
                 disallow: [
                     "/api/",
@@ -115,7 +114,7 @@ export default function robots(): MetadataRoute.Robots {
                 crawlDelay: 1,
             },
             {
-                userAgent: "Bingbot", // Bing (powers Copilot)
+                userAgent: "Bingbot",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
                 disallow: [
                     "/api/",
@@ -132,10 +131,6 @@ export default function robots(): MetadataRoute.Robots {
                 ],
                 crawlDelay: 1,
             },
-
-            // ============================================
-            // MAIN CRAWLER
-            // ============================================
             {
                 userAgent: "*",
                 allow: [
@@ -149,13 +144,10 @@ export default function robots(): MetadataRoute.Robots {
                     "/playlists/*",
                 ],
                 disallow: [
-                    // System & API
                     "/api/",
                     "/_next/",
                     "/static/",
                     "/images/",
-
-                    // Authentication
                     "/auth/",
                     "/signup",
                     "/login",
@@ -163,8 +155,6 @@ export default function robots(): MetadataRoute.Robots {
                     "/restore-password",
                     "/verify-email",
                     "/password-code-verification",
-
-                    // Private user content
                     "/history/",
                     "/favorites/",
                     "/watch-later/",
@@ -174,22 +164,14 @@ export default function robots(): MetadataRoute.Robots {
                     "/members/*/settings",
                     "/profile/",
                     "/settings/",
-
-                    // Admin
                     "/admin/",
                     "/dashboard/",
                     "/moderation/",
                     "/reports/",
-
-                    // Advertising
                     "/advertising/",
                 ],
                 crawlDelay: 3,
             },
-
-            // ============================================
-            // GOOGLEBOT (remains unchanged)
-            // ============================================
             {
                 userAgent: "Googlebot",
                 allow: [
@@ -223,10 +205,6 @@ export default function robots(): MetadataRoute.Robots {
                 ],
                 crawlDelay: 1.5,
             },
-
-            // ============================================
-            // GOOGLEBOT IMAGE
-            // ============================================
             {
                 userAgent: "Googlebot-Image",
                 allow: [
@@ -241,20 +219,12 @@ export default function robots(): MetadataRoute.Robots {
                 disallow: ["/static/", "/images/", "/api/"],
                 crawlDelay: 5,
             },
-
-            // ============================================
-            // GOOGLEBOT VIDEO
-            // ============================================
             {
                 userAgent: "Googlebot-Video",
                 allow: ["/video/*", "/videos/*", "/playlists/*", "/*.mp4", "/*.webm", "/*.m3u8"],
                 disallow: ["/_next/", "/api/", "/auth/", "/admin/"],
                 crawlDelay: 3,
             },
-
-            // ============================================
-            // SOCIAL MEDIA BOTS
-            // ============================================
             {
                 userAgent: "Twitterbot",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/tags/*"],
@@ -267,10 +237,6 @@ export default function robots(): MetadataRoute.Robots {
                 disallow: ["/api/", "/_next/", "/auth/", "/admin/"],
                 crawlDelay: 1,
             },
-
-            // ============================================
-            // SEO TOOLS (good for visibility)
-            // ============================================
             {
                 userAgent: "SemrushBot",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/tags/*"],
@@ -283,10 +249,6 @@ export default function robots(): MetadataRoute.Robots {
                 disallow: ["/api/", "/_next/", "/static/", "/auth/", "/admin/", "/dashboard/"],
                 crawlDelay: 2,
             },
-
-            // ============================================
-            // BLOCK ONLY HARMFUL BOTS
-            // ============================================
             {
                 userAgent: "MegaIndex.ru",
                 disallow: ["/"],
