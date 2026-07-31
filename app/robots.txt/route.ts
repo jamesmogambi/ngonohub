@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { NextResponse } from "next/server";
 
 export const revalidate = 86400;
 
@@ -6,7 +7,7 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const baseUrl = `${url.protocol}//${url.host}`;
 
-    return {
+    const robots: MetadataRoute.Robots = {
         rules: [
             {
                 userAgent: "OAI-SearchBot",
@@ -265,4 +266,45 @@ export async function GET(request: Request) {
         sitemap: [`${baseUrl}/sitemap.xml`, `${baseUrl}/sitemap-video.xml`],
         host: baseUrl,
     };
+
+    const lines: string[] = [];
+    for (const rule of (robots.rules as Array<{
+        userAgent: string;
+        allow?: string[];
+        disallow?: string[];
+        crawlDelay?: number;
+    }>)) {
+        lines.push(`User-agent: ${rule.userAgent}`);
+        if (rule.allow) {
+            for (const path of rule.allow) {
+                lines.push(`Allow: ${path}`);
+            }
+        }
+        if (rule.disallow) {
+            for (const path of rule.disallow) {
+                lines.push(`Disallow: ${path}`);
+            }
+        }
+        if (rule.crawlDelay !== undefined) {
+            lines.push(`Crawl-delay: ${rule.crawlDelay}`);
+        }
+        lines.push("");
+    }
+    if (robots.sitemap) {
+        for (const sm of robots.sitemap) {
+            lines.push(`Sitemap: ${sm}`);
+        }
+    }
+    if (robots.host) {
+        lines.push(`Host: ${robots.host}`);
+    }
+
+    const body = lines.join("\n").trimEnd() + "\n";
+
+    return new NextResponse(body, {
+        headers: {
+            "Content-Type": "text/plain",
+            "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+        },
+    });
 }
