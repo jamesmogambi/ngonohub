@@ -10,6 +10,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import React, { Suspense } from "react";
 import ScrollToTop from "@/components/ScrollToTop";
+import { getAllKeywords, getGlobalDescription, getGlobalOgDescription } from "@/lib/metadata";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -26,19 +27,17 @@ const geistMono = Geist_Mono({
 // ============================================
 export const metadata: Metadata = {
     title: {
-        default: "Kenya Desires XXX | Best Kenyan Free Porn Videos & Local XXX Content ",
+        default: "Kenya Desires XXX | Best Free Porn Videos & Local XXX Content From Kenya, Uganda, South Africa, India, USA, Brazil",
         template: "%s | Kenya Desires XXX",
     },
-    description:
-        "Watch the best Kenyan free porn videos, exclusive local XXX content, and premium African porn. High-quality HD videos from Kenya and across East Africa. Updated daily.",
+    description: getGlobalDescription(),
     metadataBase: new URL("https://xxx.kenyadesires.com"),
     alternates: {
         canonical: "/",
     },
     openGraph: {
-        title: "Kenya Desires XXX - Best Kenyan Free Porn Videos & Local Content",
-        description:
-            "Watch exclusive Kenyan free porn content, local XXX videos, and premium African porn in HD quality. Updated daily with fresh content.",
+        title: "Kenya Desires XXX - Best Free Porn Videos & Local Content",
+        description: getGlobalOgDescription(),
         url: "https://xxx.kenyadesires.com",
         siteName: "Kenya Desires XXX",
         images: [
@@ -46,7 +45,7 @@ export const metadata: Metadata = {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Kenya Desires XXX - Premium Kenyan Free Porn Videos",
+                alt: "Kenya Desires XXX - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil",
                 type: "image/jpeg",
             },
         ],
@@ -64,12 +63,11 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         site: "@kenyadesires",
         creator: "@kenyadesires",
-        title: "Kenya Desires XXX - Best Kenyan Free Porn Videos & Local Content",
-        description:
-            "Watch exclusive Kenyan free porn content, local XXX videos, and premium African porn in HD quality.",
+        title: "Kenya Desires XXX - Best Free Porn Videos & Local Content",
+        description: getGlobalOgDescription(),
         images: {
             url: "/opengraph-image.jpg",
-            alt: "Kenya Desires XXX - Premium Kenyan Free Porn Videos",
+            alt: "Kenya Desires XXX - Premium Free Porn Videos",
         },
     },
     robots: {
@@ -90,23 +88,7 @@ export const metadata: Metadata = {
     verification: {
         google: "google-site-verification-placeholder",
     },
-    keywords: [
-        "Kenyan porn",
-        "Kenya free porn videos",
-        "African XXX",
-        "local Kenyan content",
-        "Kenya desires",
-        "African porn videos",
-        "Kenyan sex videos",
-        "East African free porn content",
-        "Kenya leaks",
-        "Nairobi free porn videos",
-        "Mombasa XXX",
-        "Kenyan amateur porn",
-        "African free porn entertainment",
-        "Kenya HD videos",
-        "local Kenyan sex videos",
-    ],
+    keywords: getAllKeywords(),
     category: "free porn entertainment",
     authors: [{ name: "KenyaDesires" }],
     creator: "Kenya Desires",

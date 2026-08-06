@@ -4,33 +4,15 @@ import { getFeaturedVideos, getReadyVideos } from "@/server-actions/video.action
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { Flame, Clock, TrendingUp, Sparkles } from "lucide-react";
+import { getAllKeywords, getGlobalDescription, getGlobalOgDescription } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-    title: "Kenya Desires XXX - Best Free Kenyan Porn Videos & Local XXX Content",
-    description:
-        "Watch exclusive Kenyan porn videos, local XXX content, and the best African porn. High-quality HD videos from Kenya and across East Africa.",
-    keywords: [
-        "Kenyan porn",
-        "Kenya Porn videos",
-        "African XXX",
-        "local Kenyan content",
-        "Kenya desires",
-        "African porn videos",
-        "Kenyan sex videos",
-        "East African Porn content",
-        "Kenya tube",
-        "Kenyan xxx videos",
-        "Kenyan Porn Videos",
-        "East African Porn Videos",
-        "Ugandan Porn Videos",
-        "Tanzania Porn Videos",
-        "Somali Porn Videos",
-        "Kenyan Leaked Porn",
-    ],
+    title: "Kenya Desires XXX - Best Free Porn Videos & Local XXX Content",
+    description: getGlobalDescription(),
+    keywords: getAllKeywords(),
     openGraph: {
-        title: "Kenya Desires XXX - Kenyan Porn Videos",
-        description:
-            "Watch exclusive Kenyan Porn content, local XXX videos, and the best African porn in HD quality. Leaked African sex tapes.",
+        title: "Kenya Desires XXX - Free Porn Videos & Local XXX Content",
+        description: getGlobalOgDescription(),
         url: "https://xxx.kenyadesires.com",
         siteName: "Kenya Desires XXX",
         images: [
@@ -38,7 +20,7 @@ export const metadata: Metadata = {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Kenya Desires XXX - Kenyan Porn Videos",
+                alt: "Kenya Desires XXX - Free Porn Videos & Local XXX Content",
             },
         ],
         locale: "en_US",
@@ -46,9 +28,8 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "Kenya Desires XXX - Kenyan Porn Videos",
-        description:
-            "Watch exclusive Kenyan Porn content, local XXX videos, and the best African porn.",
+        title: "Kenya Desires XXX - Free Porn Videos & Local XXX Content",
+        description: getGlobalOgDescription(),
         images: ["/opengraph-image.jpg"],
         creator: "@kenyadesires",
     },
