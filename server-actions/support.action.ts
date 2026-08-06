@@ -3,6 +3,8 @@
 import { supportTicketsCollection, bucket } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import nodemailer from "nodemailer";
+import fs from "fs";
+import path from "path";
 import { SupportTicket } from "@/types/support";
 
 const transporter = nodemailer.createTransport({
@@ -12,6 +14,36 @@ const transporter = nodemailer.createTransport({
         pass: process.env.EMAIL_PASSWORD,
     },
 });
+
+async function sendSupportConfirmationEmail(
+    userEmail: string,
+    subject: string,
+    message: string,
+): Promise<void> {
+    try {
+        const templatePath = path.join(
+            process.cwd(),
+            "email-templates",
+            "support-confirmation.html",
+        );
+        let template = fs.readFileSync(templatePath, "utf-8");
+        template = template.replace(/{{username}}/g, userEmail.split("@")[0]);
+        template = template.replace(/{{subject}}/g, subject);
+        template = template.replace(/{{message}}/g, message);
+        template = template.replace(/{{email}}/g, userEmail);
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: userEmail,
+            subject: "Your Support Request Has Been Received",
+            html: template,
+        };
+
+        await transporter.sendMail(mailOptions);
+    } catch (error) {
+        console.error("Error sending support confirmation email:", error);
+    }
+}
 
 export async function submitSupportForm(formData: FormData) {
     try {
@@ -55,10 +87,10 @@ export async function submitSupportForm(formData: FormData) {
 
         await supportTicketsCollection.add(ticketData);
 
-        // 2. Send Email
+        // 2. Send Email to admin
         const mailOptions = {
             from: process.env.EMAIL_USER,
-            to: "support@kenyadesires.com", // As specified in the issue description and footer
+            to: "support@kenyadesires.com",
             subject: `New Support Request: ${subject}`,
             text: `
                 Subject: ${subject}
@@ -70,6 +102,9 @@ export async function submitSupportForm(formData: FormData) {
         };
 
         await transporter.sendMail(mailOptions);
+
+        // 3. Send confirmation email to user
+        await sendSupportConfirmationEmail(email, subject, message);
 
         return { success: true };
     } catch (error: any) {

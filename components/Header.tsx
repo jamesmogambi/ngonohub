@@ -2,7 +2,6 @@
 import React from "react";
 import Logo from "./Logo";
 import {ChevronDown, User} from "lucide-react";
-import Image from "next/image";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -19,6 +18,7 @@ import Link from "next/link";
 import {useAuth, useClerk, useUser} from "@clerk/nextjs";
 import {useDialogStore} from "@/store/useDialogStore";
 import {capitalizeFirstLetter, getFirstLetterUppercase} from "@/lib/utils";
+import CountryFlag from "react-country-flag";
 
 export const dropDownItems = [
     {
@@ -58,6 +58,23 @@ export const dropDownItems = [
     },
 ];
 
+const countries = [
+    {code: "KE", name: "Kenya"},
+    {code: "TZ", name: "Tanzania"},
+    {code: "UG", name: "Uganda"},
+    {code: "RW", name: "Rwanda"},
+    {code: "BI", name: "Burundi"},
+    {code: "SS", name: "South Sudan"},
+    {code: "ET", name: "Ethiopia"},
+    {code: "SO", name: "Somalia"},
+    {code: "DJ", name: "Djibouti"},
+    {code: "ER", name: "Eritrea"},
+    {code: "ZA", name: "South Africa"},
+    {code: "BR", name: "Brazil"},
+    {code: "IN", name: "India"},
+    {code: "US", name: "USA"},
+];
+
 const Header = () => {
     const uid = "423636363";
 
@@ -68,36 +85,43 @@ const Header = () => {
     // console.log("--logged in user--", user);
 
     const {openDialog} = useDialogStore();
+
+    const userCountry = (user?.publicMetadata as {country?: string})?.country || "KE";
+
     return (
         <>
             <header className="w-full hidden lg:flex items-center justify-between">
-                <Logo/>
+                <Logo countryCode={userCountry}/>
 
                 <div className="flex items-center gap-3">
                     <DropdownMenu>
                         <DropdownMenuTrigger
                             className="bg-purple-darker hover:outline-none cursor-pointer flex items-center  h-[48px] w-auto px-3 justify-center gap-2">
                             <div className="flex items-center gap-1">
-                                <Image height={16} width={20} src={"/KE.svg"} alt="KE" priority/>
+                                <CountryFlag
+                                    countryCode={userCountry}
+                                    svg
+                                    style={{width: "20px", height: "16px"}}
+                                />
                                 <ChevronDown className="text-primary h-3 w-3 "/>
                             </div>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             className="bg-purple-darker border-0 outline-0 text-white py-4 rounded-none">
-                            <DropdownMenuItem
-                                className="flex cursor-pointer items-center gap-4 focus:text-white focus:bg-purple-darker">
-                                <div className="flex items-center gap-4">
-                                    <Image
-                                        height={16}
-                                        width={20}
-                                        src={"/KE.svg"}
-                                        alt="KE"
-                                        priority
-                                    />
-
-                                    <span>Kenya</span>
-                                </div>
-                            </DropdownMenuItem>
+                            {countries.map((country) => (
+                                <DropdownMenuItem
+                                    key={country.code}
+                                    className="flex cursor-pointer items-center gap-4 focus:text-white focus:bg-purple-darker">
+                                    <div className="flex items-center gap-4">
+                                        <CountryFlag
+                                            countryCode={country.code}
+                                            svg
+                                            style={{width: "20px", height: "16px"}}
+                                        />
+                                        <span>{country.name}</span>
+                                    </div>
+                                </DropdownMenuItem>
+                            ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
 

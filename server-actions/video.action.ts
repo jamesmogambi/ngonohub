@@ -224,3 +224,9 @@ export async function revalidateAllVideoCaches() {
     revalidateTag("same-category-videos");
     revalidateTag("same-pornstar-videos");
 }
+
+// Bulk update video categories: add 'African' to all, add 'Kenyan' to videos with 'Ebony'
+export async function bulkUpdateVideoCategories() {
+    const { VideoService } = await import("@/lib/video-service");
+    return await VideoService.bulkUpdateVideoCategories();
+}

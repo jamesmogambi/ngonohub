@@ -7,6 +7,36 @@ import {revalidatePath} from "next/cache";
 import {User, UserResponse, UserInput, UserFirestoreData} from "@/types/user";
 import {VideoService} from "@/lib/video-service";
 import {Video} from "@/types/video";
+import nodemailer from "nodemailer";
+import fs from "fs";
+import path from "path";
+
+const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD,
+    },
+});
+
+async function sendWelcomeEmail(username: string, email: string): Promise<void> {
+    try {
+        const templatePath = path.join(process.cwd(), "email-templates", "welcome.html");
+        let template = fs.readFileSync(templatePath, "utf-8");
+        template = template.replace(/{{username}}/g, username);
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: email,
+            subject: "Welcome to Kenya Desires XXX!",
+            html: template,
+        };
+
+        await transporter.sendMail(mailOptions);
+    } catch (error) {
+        console.error("Error sending welcome email:", error);
+    }
+}
 
 // Helper function to serialize Firestore user data for client components
 function serializeUser(doc: any): User {
@@ -164,6 +194,10 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
         const newUser = serializeUser(newDoc);
 
         revalidatePath("/members"); // Adjust path as needed for your application
+
+        // Send welcome email
+        await sendWelcomeEmail(username, userInput.email || "");
+
         return {
             success: true,
             data: newUser,

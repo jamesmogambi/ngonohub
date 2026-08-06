@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { convertToHyphenated } from "@/lib/utils";
 import { VideoService } from "@/lib/video-service";
 import { getAllCategories } from "@/server-actions/category.action";
+import { SearchService } from "@/lib/search-service";
 
 export const revalidate = 86400;
 
@@ -71,10 +72,19 @@ export async function GET(request: Request) {
         };
     });
 
+    const popularSearchTerms = await SearchService.getPopularSearchTerms(20);
+    const searchTermUrls: MetadataRoute.Sitemap = popularSearchTerms.map((term) => ({
+        url: `${baseUrl}/search?q=${encodeURIComponent(term.term)}`,
+        lastModified: new Date(),
+        changeFrequency: "daily" as const,
+        priority: 0.5,
+    }));
+
     const sitemap = [
         ...staticUrls,
         ...videoUrls,
         ...categoryUrls,
+        ...searchTermUrls,
     ];
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>

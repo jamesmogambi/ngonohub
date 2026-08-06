@@ -500,6 +500,48 @@ export class VideoService {
         return serializeVideoDocs(snapshot.docs);
     }
 
+    // Bulk update categories: add 'African' to all videos, add 'Kenyan' to videos with 'Ebony'
+    static async bulkUpdateVideoCategories(): Promise<{ updated: number; errors: number }> {
+        const snapshot = await videosCollection.get();
+        const docs = snapshot.docs;
+        let updated = 0;
+        let errors = 0;
+
+        for (let i = 0; i < docs.length; i += 500) {
+            const batch = adminDb.batch();
+            const chunk = docs.slice(i, i + 500);
+
+            for (const doc of chunk) {
+                const data = doc.data();
+                const categories = data.categories || [];
+                const newCategories = new Set(categories);
+
+                newCategories.add("African");
+
+                if (categories.includes("Ebony")) {
+                    newCategories.add("Kenyan");
+                }
+
+                const updatedCategories = Array.from(newCategories);
+
+                batch.update(doc.ref, {
+                    categories: updatedCategories,
+                    updatedAt: FieldValue.serverTimestamp(),
+                });
+                updated++;
+            }
+
+            try {
+                await batch.commit();
+            } catch (err) {
+                console.error("Error committing batch starting at index", i, err);
+                errors += chunk.length;
+            }
+        }
+
+        return { updated, errors };
+    }
+
     // Get recommended videos based on user's watch history
     static async getRecommendedVideos(userId: string, limit = 10): Promise<Video[]> {
         // This would require user watch history in Firestore

@@ -190,7 +190,7 @@ const SupportContactForm = () => {
                         type="submit"
                         className="py-6 text-lg bg-[#f43f5e] hover:bg-[#f43f5e]/90 font-medium"
                     />
-                </div>p
+                </div>
 
                 <div className="text-center pt-4">
                     <p className="text-gray-400 text-sm">

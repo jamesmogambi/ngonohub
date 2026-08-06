@@ -26,6 +26,7 @@ export interface User {
 export interface UserInput {
     uid?: string;
     username: string;
+    email?: string;
     dateOfBirth?: Date | string | null;
     gender?: string | null;
     country?: string | null;
