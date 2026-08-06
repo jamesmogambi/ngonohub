@@ -18,16 +18,12 @@ const countryNames: Record<string, string> = {
     US: "USA",
 };
 
-export const MobileLogo = ({ countryCode = "KE" }: { countryCode?: string }) => {
-    const countryName = countryNames[countryCode] || "Kenya";
+export const MobileLogo = () => {
     return (
         <Link href={"/"}>
             <div className="flex uppercase tracking-wider">
                 <div className="text-primary font-extrabold px-2 text-lg p-2 border-4 border-primary bg-transparent">
                     xxx
-                </div>
-                <div className="text-white pl-0.5 border-l-0 p-2 border-4 border-white bg-transparent">
-                    <span className="font-bold text-lg">{countryName}</span>
                 </div>
             </div>
         </Link>
@@ -39,7 +35,7 @@ const Logo = ({ countryCode = "KE" }: { countryCode?: string }) => {
     return (
         <div>
             <div className="flex md:hidden">
-                <MobileLogo countryCode={countryCode} />
+                <MobileLogo />
             </div>
             <Link href="/" className="md:flex tracking-tight uppercase text-lg hidden">
                 <div className="text-primary border-r-0 pr-0.5 p-2 border-4 border-primary bg-transparent">

@@ -41,8 +41,6 @@ const MobileNav = ({ className }: Prop) => {
     const { isSignedIn, sessionId, userId } = useAuth();
     const { user, signOut } = useClerk();
 
-    const userCountry = (user?.publicMetadata as {country?: string})?.country || "KE";
-
     // handle logout
     const handleLogout = () => {
         signOut();
@@ -50,7 +48,7 @@ const MobileNav = ({ className }: Prop) => {
     };
     return (
         <div className={cn("w-full flex items-center gap-4 justify-between", className)}>
-            <MobileLogo countryCode={userCountry} />
+            <MobileLogo />
             <SearchInput />
             <Sheet>
                 <SheetTrigger className="p-3 text-white bg-purple-darker">

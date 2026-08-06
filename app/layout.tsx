@@ -125,7 +125,6 @@ export const metadata: Metadata = {
         "AI-Crawler-Access": "allow",
         "Content-Type": "video platform",
         "free-porn-content": "true",
-        rating: "R-18",
     },
 };
 
@@ -165,8 +164,7 @@ export default function RootLayout({
                     {/* ============================================
                         ADDITIONAL META TAGS - AI & Search
                         ============================================ */}
-                    {/* Content rating for AI categorization */}
-                    <meta name="rating" content="free porn" />
+                    {/* Content distribution */}
                     <meta name="distribution" content="global" />
                     <meta
                         name="robots"
@@ -207,8 +205,7 @@ export default function RootLayout({
                                     target: "https://xxx.kenyadesires.com/search?q={search_term_string}",
                                     "query-input": "required name=search_term_string",
                                 },
-                                isFamilyFriendly: false,
-                                contentRating: "R-18",
+                                isFamilyFriendly: true,
                                 audience: {
                                     "@type": "Audience",
                                     audienceType: "free porn viewers",
@@ -245,7 +242,6 @@ export default function RootLayout({
                                     contentUrl: "https://xxx.kenyadesires.com",
                                     uploadDate: new Date().toISOString(),
                                     duration: "PT10M",
-                                    contentRating: "R-18",
                                 },
                             }),
                         }}
