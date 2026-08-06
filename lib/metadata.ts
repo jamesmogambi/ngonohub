@@ -213,6 +213,26 @@ export const COUNTRIES: CountryMeta[] = [
             "Best Eswatini porn site. Free Eswatini porn videos, local XXX content, leaked Eswatini sex videos in HD. Updated daily.",
     },
     {
+        name: "Nigeria",
+        code: "NG",
+        keywords: [
+            "Nigerian porn",
+            "Nigeria free porn videos",
+            "Nigerian sex videos",
+            "Lagos porn",
+            "Abuja XXX",
+            "Kano porn",
+            "Nigerian amateur porn",
+            "Nigerian xxx videos",
+            "Best Nigerian porn site",
+            "Nigeria leaks",
+        ],
+        description:
+            "Best Nigerian porn site with free Nigeria porn videos, local XXX content, leaked Nigerian sex videos, Lagos, Abuja and Kano amateur porn in HD. Updated daily.",
+        ogDescription:
+            "Best Nigerian porn site. Free Nigeria porn videos, local XXX content, leaked Nigerian sex videos in HD. Updated daily.",
+    },
+    {
         name: "South Africa",
         code: "ZA",
         keywords: [
