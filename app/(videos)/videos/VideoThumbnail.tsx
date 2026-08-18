@@ -196,10 +196,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                         >
                             <Clock className="text-primary h-4 w-4" />
                         </TooltipTrigger>
-                        <TooltipContent
-                            side="top"
-                            sideOffset={3}
-                        >
+                        <TooltipContent side="top" sideOffset={3}>
                             <span>Watch Later</span>
                         </TooltipContent>
                     </Tooltip>
@@ -222,7 +219,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
             {/* Video Info Section */}
             <div className="mt-2 px-0.5">
                 <h3
-                    className="text-white text-[16px] line-clamp-2 leading-tight hover:text-primary/80 transition-colors"
+                    className="text-white mr-2 text-[16px] line-clamp-1 text-clip overflow-hidden whitespace-nowrap leading-tight hover:text-primary/80 transition-colors"
                     title={formatSlugToTitle(title)}
                 >
                     {formatSlugToTitle(title)}
