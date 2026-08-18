@@ -42,7 +42,8 @@ const Logo = ({ countryCode = "KE" }: { countryCode?: string }) => {
                     <span className="font-extrabold text-lg">xxx</span>
                 </div>
                 <div className="text-white pl-0.5 border-l-0 p-2 border-4 border-white bg-transparent">
-                    <span className="font-bold text-lg">{countryName}</span>
+                    {/* <span className="font-bold text-lg">{countryName}</span> */}
+                    <span className="font-bold text-lg">African</span>
                 </div>
             </Link>
         </div>

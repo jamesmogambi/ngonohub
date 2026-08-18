@@ -13,27 +13,27 @@ export default function Icon() {
         // ImageResponse JSX element
         <div
             style={{
-                fontSize: 22,
-                background: "#2a1c42",
                 width: "100%",
                 height: "100%",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "white",
-                fontWeight: "bolder",
+                borderRadius: "20%",
+                background: "linear-gradient(135deg, #2a1c42 0%, #1f1531 100%)",
+                boxShadow: "inset 0 0 0 4px #e93458",
             }}
         >
-            <div
+            <span
                 style={{
-                    borderWidth: 4,
-                    color: "#e93458",
-                    borderRadius: 5,
-                    borderColor: "#e93458",
+                    fontSize: 22,
+                    fontWeight: "bolder",
+                    color: "white",
+                    letterSpacing: "1px",
+                    textShadow: "0 1px 2px rgba(0,0,0,0.4)",
                 }}
             >
-                PN
-            </div>
+                xxx
+            </span>
         </div>,
         // ImageResponse options
         {
