@@ -20,16 +20,16 @@ export default function Icon() {
                 justifyContent: "center",
                 borderRadius: "20%",
                 background: "linear-gradient(135deg, #2a1c42 0%, #1f1531 100%)",
-                boxShadow: "inset 0 0 0 4px #e93458",
+                boxShadow: "inset 0 0 0 3px #e93458",
             }}
         >
             <span
                 style={{
-                    padding: "0 6px",
-                    fontSize: 20,
+                    padding: "0 3px",
+                    fontSize: 16,
                     fontWeight: "bolder",
                     color: "white",
-                    letterSpacing: "1px",
+                    letterSpacing: "-1px",
                     textShadow: "0 1px 2px rgba(0,0,0,0.4)",
                 }}
             >

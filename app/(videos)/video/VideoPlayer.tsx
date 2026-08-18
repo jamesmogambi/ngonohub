@@ -115,7 +115,7 @@ const StatButton = React.memo(
 StatButton.displayName = "StatButton";
 
 const VideoPlayer = ({ className, children, video }: Prop) => {
-    const { id, views, tags, categories, likes, dislikes, title, createdAt } = video;
+    const { id, tags, categories, duration, likes, dislikes, title, createdAt } = video;
 
     const { userId } = useAuth();
     const [loading, setLoading] = useState(false);
@@ -124,7 +124,6 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     const router = useRouter();
 
     // Memoize formatted values
-    const formattedViews = useMemo(() => formatLargeNumber(views), [views]);
     const formattedLikes = useMemo(() => formatLargeNumber(likes), [likes]);
     const formattedDislikes = useMemo(() => formatLargeNumber(dislikes), [dislikes]);
     const formattedTimeAgo = useMemo(() => timeAgo(createdAt.toString()), [createdAt]);
@@ -292,7 +291,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                         <h2 className="lg:text-lg  line-clamp-2 ">{metaTitle}</h2>
                         <div className="flex text-light">
                             <span className="flex text-sm items-center">
-                                <span className="text-[12px]">{formattedViews} Views</span>
+                                <span className="text-[12px]">{duration || "—"}</span>
                                 <Dot className="h-7 w-7" />
                             </span>
                             <span className="flex text-sm items-center">
