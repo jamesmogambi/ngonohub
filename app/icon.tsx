@@ -25,7 +25,8 @@ export default function Icon() {
         >
             <span
                 style={{
-                    fontSize: 22,
+                    padding: "0 6px",
+                    fontSize: 20,
                     fontWeight: "bolder",
                     color: "white",
                     letterSpacing: "1px",

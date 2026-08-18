@@ -171,6 +171,8 @@ const CustomVideoPlayer = ({
             <MuxPlayer
                 ref={playerRef}
                 playbackId={muxPlaybackId}
+                primaryColor="#fff"
+                secondaryColor="transparent"
                 accentColor="#e93458"
                 muted={autoPlay}
                 autoPlay={autoPlay}

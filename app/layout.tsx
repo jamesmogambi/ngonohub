@@ -131,14 +131,16 @@ export default function RootLayout({
                     <link rel="dns-prefetch" href="https://cdn.sanity.io" />
 
                     {/* ============================================
-                        DYNAMIC FAVICON - Next.js will use app/icon.tsx
+                        FAVICON
+                        Static /favicon.ico + PNGs (reliable + legacy browsers).
+                        app/icon.tsx also provides a dynamic fallback link.
                         ============================================ */}
-                    {/* Next.js automatically handles /icon.tsx for modern browsers */}
-                    {/* Fallback for older browsers */}
                     <link rel="icon" href="/favicon.ico" sizes="any" />
+                    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+                    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
 
                     {/* Apple Touch Icon - iOS devices */}
-                    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+                    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
                     {/* Android Chrome - uses manifest.json */}
                     <link rel="manifest" href="/manifest.json" />

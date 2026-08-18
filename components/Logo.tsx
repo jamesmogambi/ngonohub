@@ -22,7 +22,7 @@ export const MobileLogo = () => {
     return (
         <Link href={"/"}>
             <div className="flex uppercase tracking-wider">
-                <div className="text-primary font-extrabold px-2 text-lg p-2 border-4 border-primary bg-transparent">
+                <div className="text-primary font-black px-2 text-lg p-2 border-[5px] border-primary bg-transparent">
                     xxx
                 </div>
             </div>
@@ -38,12 +38,12 @@ const Logo = ({ countryCode = "KE" }: { countryCode?: string }) => {
                 <MobileLogo />
             </div>
             <Link href="/" className="md:flex tracking-tight uppercase text-lg hidden">
-                <div className="text-primary border-r-0 pr-0.5 p-2 border-4 border-primary bg-transparent">
-                    <span className="font-extrabold text-lg">xxx</span>
+                <div className="text-primary border-r-0 pr-0.5 p-2 border-[5px] border-primary bg-transparent">
+                    <span className="font-black text-xl">xxx</span>
                 </div>
-                <div className="text-white pl-0.5 border-l-0 p-2 border-4 border-white bg-transparent">
+                <div className="text-white pl-0.5 border-l-0 p-2 border-[5px] border-white bg-transparent">
                     {/* <span className="font-bold text-lg">{countryName}</span> */}
-                    <span className="font-bold text-lg">African</span>
+                    <span className="font-black text-xl">African</span>
                 </div>
             </Link>
         </div>
