@@ -391,7 +391,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
 
                 {/* Categories Section */}
                 {categoryElements && categoryElements.length > 0 && (
-                    <div className="w-full md:max-w-2/3 p-3 flex flex-row flex-wrap items-center gap-3">
+                    <div className="w-full md:max-w-2/3 p-3 flex -mt-3 flex-row flex-wrap items-center gap-3">
                         {/* <span className="text-[13px] text-light font-semibold">Categories:</span> */}
                         {categoryElements}
                     </div>

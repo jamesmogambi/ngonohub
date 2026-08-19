@@ -27,7 +27,8 @@ const geistMono = Geist_Mono({
 // ============================================
 export const metadata: Metadata = {
     title: {
-        default: "Kenya Desires XXX | Best Free Porn Videos & Local XXX Content From Kenya, Uganda, South Africa, India, USA, Brazil",
+        default:
+            "Kenya Desires XXX | Best Free HD Porn Videos & Local XXX Content From Kenya, Uganda, South Africa, India, USA, Brazil",
         template: "%s | Kenya Desires XXX",
     },
     description: getGlobalDescription(),

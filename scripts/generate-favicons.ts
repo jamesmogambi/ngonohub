@@ -20,7 +20,7 @@ const svg = `
             <stop offset="100%" stop-color="#1f1531" />
         </linearGradient>
     </defs>
-    <text x="32" y="42" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="bold" fill="white" letter-spacing="-1">PN</text>
+    <text x="32" y="42" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="900" fill="#e93458" letter-spacing="-1">PN</text>
 </svg>
 `;
 
