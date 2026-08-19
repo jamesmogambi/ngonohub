@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Video } from "@/types/video";
 import { useAuth } from "@clerk/nextjs";
@@ -143,6 +143,39 @@ const CustomVideoPlayer = ({
         }
     }, [startTime]);
 
+    useEffect(() => {
+        let interval: NodeJS.Timeout;
+
+        const injectStyles = () => {
+            const player = playerRef.current;
+            if (!player?.shadowRoot) return false;
+
+            const existing = player.shadowRoot.querySelector("style[data-player-btn-override]");
+            if (existing) return true;
+
+            const style = document.createElement("style");
+            style.setAttribute("data-player-btn-override", "");
+            style.textContent = `
+                .center-controls media-play-button {
+                    --media-control-background: rgba(0, 0, 0, 0.5) !important;
+                }
+                :host(:hover) .center-controls media-play-button {
+                    --media-control-background: #e93458 !important;
+                }
+            `;
+            player.shadowRoot.appendChild(style);
+            return true;
+        };
+
+        if (!injectStyles()) {
+            interval = setInterval(() => {
+                if (injectStyles()) clearInterval(interval);
+            }, 50);
+        }
+
+        return () => clearInterval(interval);
+    }, []);
+
     // If MuxPlayer fails to load, show thumbnail with message
     if (hasError) {
         return (
@@ -192,8 +225,6 @@ const CustomVideoPlayer = ({
                 onPause={handlePause}
                 onError={handleError}
                 onLoadedData={handleLoadedData}
-                // Performance optimizations
-                preferPlayback="native"
             />
         </div>
     );

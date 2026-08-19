@@ -267,7 +267,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
             categories?.map((category: string, i: number) => (
                 <Link
                     href={`/categories/${convertToHyphenated(category)}`}
-                    className="bg-purple-dark text-clip overflow-hidden whitespace-nowrap text-[14px] p-3 py-2.5 text-light hover:bg-primary hover:text-white transition-colors duration-200"
+                    className="bg-purple-dark text-clip overflow-hidden whitespace-nowrap text-[14px] p-3 py-2 text-light hover:bg-primary hover:text-white transition-colors duration-200"
                     key={i}
                     prefetch={false}
                 >

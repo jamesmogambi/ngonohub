@@ -138,19 +138,5 @@ h1 {
     }
 }
 
-/* Mux player: center (big) play button — transparent bg + white arrow by default,
-   switches to bg-primary on player hover */
-mux-player::part(center) {
-    --media-control-background: rgba(0, 0, 0, 0.55) !important;
-    --media-control-hover-background: var(--media-accent-color, #e93458) !important;
-}
 
-mux-player:hover::part(center) {
-    --media-control-background: var(--media-accent-color, #e93458) !important;
-}
-
-/* mux-player::part(center-play-button):hover {
-  background-color: pink;
-  opacity: 1;
-} */
 
