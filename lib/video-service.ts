@@ -364,18 +364,35 @@ export class VideoService {
         return snapshot.data().count;
     }
 
-    // Search videos by title
+    // Search videos: case-insensitive, substring match across title, tags, categories & pornstars
     static async searchVideos(searchTerm: string, limit = 20): Promise<Video[]> {
-        const endTerm = searchTerm + "\uf8ff";
+        if (!searchTerm || searchTerm.trim() === "") {
+            return [];
+        }
 
-        const snapshot = await videosCollection
-            .where("title", ">=", searchTerm)
-            .where("title", "<=", endTerm)
-            .where("muxStatus", "==", "ready")
-            .limit(limit)
-            .get();
+        const term = searchTerm.toLowerCase();
+        const candidates = await this.getAllVideosForSitemap();
 
-        return serializeVideoDocs(snapshot.docs);
+        return candidates
+            .filter((v) => this.getSearchScore(v, term) > 0)
+            .sort((a, b) => {
+                const byScore = this.getSearchScore(b, term) - this.getSearchScore(a, term);
+                if (byScore !== 0) return byScore;
+                const byViews = (b.views ?? 0) - (a.views ?? 0);
+                if (byViews !== 0) return byViews;
+                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            })
+            .slice(0, limit);
+    }
+
+    // Relevance score for a lowercased search term (higher = better match)
+    private static getSearchScore(video: Video, term: string): number {
+        let score = 0;
+        if ((video.title || "").toLowerCase().includes(term)) score += 100;
+        if (video.tags?.some((t) => t.toLowerCase().includes(term))) score += 10;
+        if (video.categories?.some((c) => c.toLowerCase().includes(term))) score += 10;
+        if (video.pornstars?.some((p) => p.toLowerCase().includes(term))) score += 10;
+        return score;
     }
 
     // Get related videos based on current video
@@ -636,51 +653,32 @@ export class VideoService {
                 pageSize,
                 hasNext: false,
                 hasPrev: false,
+                searchTime: (Date.now() - startTime) / 1000,
             };
         }
 
-        const endTerm = searchTerm + "\uf8ff";
+        const term = searchTerm.toLowerCase();
 
-        // Get total count first
-        const countSnapshot = await videosCollection
-            .where("title", ">=", searchTerm)
-            .where("title", "<=", endTerm)
-            .where("muxStatus", "==", "ready")
-            .count()
-            .get();
+        // Fetch all ready videos and filter case-insensitively in memory.
+        // (Dataset is small. Firestore can't do case-insensitive or substring
+        //  queries natively, so a range on `title` misses lowercase/mid-word terms.)
+        const candidates = await this.getAllVideosForSitemap();
+        const matches = candidates
+            .filter((v) => this.getSearchScore(v, term) > 0)
+            .sort((a, b) => {
+                const byScore = this.getSearchScore(b, term) - this.getSearchScore(a, term);
+                if (byScore !== 0) return byScore;
+                const byViews = (b.views ?? 0) - (a.views ?? 0);
+                if (byViews !== 0) return byViews;
+                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            });
 
-        const total = countSnapshot.data().count;
-        const totalPages = Math.ceil(total / pageSize);
+        const total = matches.length;
+        const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
 
         // Calculate offset
         const offset = (page - 1) * pageSize;
-
-        // Build query with pagination
-        let query = videosCollection
-            .where("title", ">=", searchTerm)
-            .where("title", "<=", endTerm)
-            .where("muxStatus", "==", "ready")
-            .orderBy("title")
-            .limit(pageSize);
-
-        // Firestore doesn't support skip/offset directly, so we need to use startAfter
-        if (offset > 0) {
-            // Get the last document of the previous page
-            const previousPageQuery = await videosCollection
-                .where("title", ">=", searchTerm)
-                .where("title", "<=", endTerm)
-                .where("muxStatus", "==", "ready")
-                .orderBy("title")
-                .limit(offset)
-                .get();
-
-            const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
-            if (lastDoc) {
-                query = query.startAfter(lastDoc);
-            }
-        }
-
-        const snapshot = await query.get();
+        const results = matches.slice(offset, offset + pageSize);
         const endTime = Date.now();
 
         // Track search term (fire and forget)
@@ -691,7 +689,7 @@ export class VideoService {
         }
 
         return {
-            data: serializeVideoDocs(snapshot.docs),
+            data: results,
             total,
             totalPages,
             currentPage: page,

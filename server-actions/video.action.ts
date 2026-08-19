@@ -126,7 +126,7 @@ export const searchVideos = unstable_cache(
         return await VideoService.searchVideos(searchTerm, limit);
     },
     ["video-search"],
-    { revalidate: 604800 }, // 7 days
+    { revalidate: 604800, tags: ["video-search"] }, // 7 days
 );
 
 // Search with pagination
@@ -146,7 +146,7 @@ export const searchVideosByPage = unstable_cache(
         return await VideoService.searchVideosByPage(searchTerm, page, pageSize);
     },
     ["video-search-paginated"],
-    { revalidate: 604800 }, // 7 days
+    { revalidate: 604800, tags: ["video-search-paginated"] }, // 7 days
 );
 
 // Advanced search
@@ -170,7 +170,7 @@ export const advancedSearchByPage = unstable_cache(
         return await VideoService.advancedSearchByPage(params);
     },
     ["advanced-search"],
-    { revalidate: 604800 }, // 7 days
+    { revalidate: 604800, tags: ["advanced-search"] }, // 7 days
 );
 
 // ==========================================

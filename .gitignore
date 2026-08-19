@@ -55,3 +55,13 @@ public/videos/sample.mp4
 
 # IDE files
 .idea/
+
+
+*.key.json
+*service-account*.json
+
+
+# Firebase credentials
+*firebase-adminsdk*.json
+
+config/firebase-admin.json
