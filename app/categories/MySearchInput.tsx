@@ -2,15 +2,16 @@
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
-import React from "react";
+import { useCategoryStore } from "@/lib/stores/categoryStore";
 
 interface Prop {
     className?: string;
     placeholder?: string;
-    handleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
-const MySearchInput = ({ className, placeholder = "Search...", handleChange }: Prop) => {
+
+const MySearchInput = ({ className, placeholder = "Search categories..." }: Prop) => {
     const path = usePathname();
+    const { searchTerm, setSearchTerm } = useCategoryStore();
 
     return (
         <div
@@ -21,9 +22,10 @@ const MySearchInput = ({ className, placeholder = "Search...", handleChange }: P
             )}
         >
             <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={placeholder}
                 className="flex-1 outline-none border-none ring-0 focus-visible:ring-0 "
-                onChange={handleChange}
             />
         </div>
     );
