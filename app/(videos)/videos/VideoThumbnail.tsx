@@ -226,7 +226,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                 </h3>
 
                 {/* NEW: Better metrics for new site */}
-                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4 flex-wrap">
+                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4 overflow-hidden">
                     {/* Option A: Show "NEW" badge for fresh content */}
                     {isNew && (
                         <div className="flex gap-1.5 items-center text-green-400 font-semibold">
@@ -237,8 +237,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
                     {/* Option B: Show upload date (always) */}
                     {createdAt && (
-                        <div className="flex gap-1.5 items-center">
-                            <Calendar className="h-3.5 w-3.5" />
+                        <div className="flex gap-1.5 items-center whitespace-nowrap">
+                            <Calendar className="h-3.5 w-3.5 shrink-0" />
                             <span>{formatDate(createdAt)}</span>
                         </div>
                     )}
@@ -267,8 +267,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
                     {/* Optional: Show duration */}
                     {duration && (
-                        <div className="flex gap-1.5 items-center">
-                            <Clock className="h-3.5 w-3.5" />
+                        <div className="flex gap-1.5 items-center whitespace-nowrap">
+                            <Clock className="h-3.5 w-3.5 shrink-0" />
                             <span>{duration}</span>
                         </div>
                     )}
