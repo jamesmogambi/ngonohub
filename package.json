@@ -8,7 +8,8 @@
         "start": "next start",
         "lint": "next lint",
         "format": "prettier --write .",
-        "migrate": "node --env-file=.env.local scripts/run-neon-migration.mjs"
+        "migrate": "node --env-file=.env.local scripts/run-neon-migration.mjs",
+        "transfer": "node --env-file=.env.development scripts/firestore-to-neon-transfer.mjs"
     },
     "dependencies": {
         "@clerk/nextjs": "^6.12.12",
