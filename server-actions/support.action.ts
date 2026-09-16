@@ -1,11 +1,13 @@
+// server-actions/support.action.ts
 "use server";
 
-import { supportTicketsCollection, bucket } from "@/lib/firebase-admin";
-import { FieldValue } from "firebase-admin/firestore";
+import { sql } from "@/lib/db";
 import nodemailer from "nodemailer";
 import fs from "fs";
 import path from "path";
-import { SupportTicket } from "@/types/support";
+import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 
 const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -47,7 +49,7 @@ async function sendSupportConfirmationEmail(
 
 export async function submitSupportForm(formData: FormData) {
     try {
-        const subject = formData.get("subject") as SupportTicket["subject"];
+        const subject = formData.get("subject") as string;
         const email = formData.get("email") as string;
         const message = formData.get("message") as string;
         const file = formData.get("file") as File | null;
@@ -59,35 +61,26 @@ export async function submitSupportForm(formData: FormData) {
         if (file && file.size > 0) {
             fileName = file.name;
             const buffer = Buffer.from(await file.arrayBuffer());
-            const fileRef = bucket.file(`support/${Date.now()}_${fileName}`);
 
-            await fileRef.save(buffer, {
-                contentType: file.type,
-                public: true,
-            });
-
-            fileUrl = `https://storage.googleapis.com/${bucket.name}/${fileRef.name}`;
-
-            attachments.push({
-                filename: fileName,
-                content: buffer,
-            });
+            try {
+                const { storage } = await import("@/lib/firebase-admin");
+                const fileRef = storage.bucket().file(`support/${Date.now()}_${fileName}`);
+                await fileRef.save(buffer, {
+                    contentType: file.type,
+                    public: true,
+                });
+                fileUrl = `https://storage.googleapis.com/${storage.bucket().name}/${fileRef.name}`;
+                attachments.push({ filename: fileName, content: buffer });
+            } catch (storageError) {
+                console.error("Error uploading to storage:", storageError);
+            }
         }
 
-        // 1. Store in Firestore
-        const ticketData: SupportTicket = {
-            subject,
-            email,
-            message,
-            fileUrl,
-            fileName,
-            createdAt: FieldValue.serverTimestamp(),
-            status: "new",
-        };
+        await sql`
+            INSERT INTO support_tickets (id, subject, email, message, file_url, file_name, created_at, status)
+            VALUES (${crypto.randomUUID()}, ${subject}, ${email}, ${message}, ${fileUrl || null}, ${fileName || null}, NOW(), 'new')
+        `;
 
-        await supportTicketsCollection.add(ticketData);
-
-        // 2. Send Email to admin
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: "support@kenyadesires.com",
@@ -102,8 +95,6 @@ export async function submitSupportForm(formData: FormData) {
         };
 
         await transporter.sendMail(mailOptions);
-
-        // 3. Send confirmation email to user
         await sendSupportConfirmationEmail(email, subject, message);
 
         return { success: true };
