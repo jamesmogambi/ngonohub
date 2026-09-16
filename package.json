@@ -7,7 +7,8 @@
         "build": "next build",
         "start": "next start",
         "lint": "next lint",
-        "format": "prettier --write ."
+        "format": "prettier --write .",
+        "migrate": "node --env-file=.env.local scripts/run-neon-migration.mjs"
     },
     "dependencies": {
         "@clerk/nextjs": "^6.12.12",
