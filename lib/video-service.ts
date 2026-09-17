@@ -97,7 +97,7 @@ export class VideoService {
     }): Promise<PaginatedPageResult<Video>> {
         const { category, page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
-        const countRows = await sql`SELECT COUNT(*)::int as count FROM videos WHERE categories = ANY(ARRAY[${category}]) AND mux_status = 'ready'`;
+        const countRows = await sql`SELECT COUNT(*)::int as count FROM videos WHERE ${category} = ANY(categories) AND mux_status = 'ready'`;
         const total = Number(countRows[0].count);
         const totalPages = Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
@@ -108,7 +108,7 @@ export class VideoService {
 
         const rows = await sql`
             SELECT * FROM videos
-            WHERE categories = ANY(ARRAY[${category}]) AND mux_status = 'ready'
+            WHERE ${category} = ANY(categories) AND mux_status = 'ready'
             ORDER BY ${orderByCol} ${sortOrder === "asc" ? "ASC" : "DESC"}
             LIMIT ${pageSize} OFFSET ${offset}
         `;
@@ -137,7 +137,7 @@ export class VideoService {
     static async getVideosByPornstar(pornstar: string, limit = 20): Promise<Video[]> {
         const rows = await sql`
             SELECT * FROM videos
-            WHERE pornstars = ANY(ARRAY[${pornstar}]) AND mux_status = 'ready'
+            WHERE ${pornstar} = ANY(pornstars) AND mux_status = 'ready'
             ORDER BY created_at DESC
             LIMIT ${limit}
         `;
@@ -295,10 +295,10 @@ export class VideoService {
         const relatedVideosMap = new Map<string, { video: Video; score: number }>();
 
         if (currentVideo.categories && currentVideo.categories.length > 0) {
-            for (const category of currentVideo.categories.slice(0, 3)) {
+                for (const category of currentVideo.categories.slice(0, 3)) {
                 const rows = await sql`
                     SELECT * FROM videos
-                    WHERE categories = ANY(ARRAY[${category}]) AND mux_status = 'ready' AND video_id != ${currentVideoId}
+                    WHERE ${category} = ANY(categories) AND mux_status = 'ready' AND video_id != ${currentVideoId}
                     LIMIT ${limit}
                 `;
                 for (const row of rows) {
@@ -314,10 +314,10 @@ export class VideoService {
         }
 
         if (currentVideo.pornstars && currentVideo.pornstars.length > 0) {
-            for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
+                for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
                 const rows = await sql`
                     SELECT * FROM videos
-                    WHERE pornstars = ANY(ARRAY[${pornstar}]) AND mux_status = 'ready' AND video_id != ${currentVideoId}
+                    WHERE ${pornstar} = ANY(pornstars) AND mux_status = 'ready' AND video_id != ${currentVideoId}
                     LIMIT ${limit}
                 `;
                 for (const row of rows) {
@@ -356,7 +356,7 @@ export class VideoService {
         if (!categories || categories.length === 0) return [];
         const rows = await sql`
             SELECT * FROM videos
-            WHERE categories = ANY(ARRAY[${categories[0]}]) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
+            WHERE ${categories[0]} = ANY(categories) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
             LIMIT ${limit}
         `;
         return serializeVideoRows(rows);
@@ -370,7 +370,7 @@ export class VideoService {
         if (!pornstars || pornstars.length === 0) return [];
         const rows = await sql`
             SELECT * FROM videos
-            WHERE pornstars = ANY(ARRAY[${pornstars[0]}]) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
+            WHERE ${pornstars[0]} = ANY(pornstars) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
             LIMIT ${limit}
         `;
         return serializeVideoRows(rows);
