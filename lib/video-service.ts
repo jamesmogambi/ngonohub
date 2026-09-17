@@ -106,12 +106,13 @@ export class VideoService {
         if (sortBy === "likes") orderByCol = "likes";
         else if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
 
-        const rows = await sql`
-            SELECT * FROM videos
-            WHERE ${category} = ANY(categories) AND mux_status = 'ready'
-            ORDER BY ${orderByCol} ${sortOrder === "asc" ? "ASC" : "DESC"}
-            LIMIT ${pageSize} OFFSET ${offset}
-        `;
+        const safeCol = ["created_at", "views", "likes", "title", "mux_duration", "mux_asset_id"].includes(orderByCol) ? orderByCol : "created_at";
+        const safeDir = sortOrder === "asc" ? "ASC" : "DESC";
+
+        const rows = await sql.query(
+            `SELECT * FROM videos WHERE $1 = ANY(categories) AND mux_status = 'ready' ORDER BY ${safeCol} ${safeDir} LIMIT $2 OFFSET $3`,
+            [category, pageSize, offset],
+        );
 
         return {
             data: serializeVideoRows(rows),
@@ -431,12 +432,13 @@ export class VideoService {
         if (sortBy === "likes") orderByCol = "likes";
         else if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
 
-        const rows = await sql`
-            SELECT * FROM videos
-            WHERE mux_status = 'ready'
-            ORDER BY ${orderByCol} ${sortOrder === "asc" ? "ASC" : "DESC"}
-            LIMIT ${pageSize} OFFSET ${offset}
-        `;
+        const safeCol = ["created_at", "views", "likes", "title", "mux_duration"].includes(orderByCol) ? orderByCol : "created_at";
+        const safeDir = sortOrder === "asc" ? "ASC" : "DESC";
+
+        const rows = await sql.query(
+            `SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY ${safeCol} ${safeDir} LIMIT $1 OFFSET $2`,
+            [pageSize, offset],
+        );
 
         return {
             data: serializeVideoRows(rows),
@@ -559,8 +561,10 @@ export class VideoService {
 
         const offset = (page - 1) * pageSize;
 
+        const safeCol = ["created_at", "views", "likes", "title", "mux_duration"].includes(orderByCol) ? orderByCol : "created_at";
+
         const dataRows = await sql.query(
-            `SELECT * FROM videos ${whereClause} ORDER BY ${orderByCol} DESC LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`,
+            `SELECT * FROM videos ${whereClause} ORDER BY ${safeCol} DESC LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`,
             [...values, pageSize, offset],
         );
 
