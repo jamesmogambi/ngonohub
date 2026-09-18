@@ -3,6 +3,8 @@ import { searchVideosByPage } from "@/server-actions/video.action";
 import VideoList from "../(videos)/videos/VideoList";
 import Paginator from "@/components/Paginator";
 
+export const dynamic = "force-dynamic";
+
 // app/search/page.tsx - For Next.js 15
 interface Prop {
     searchParams: Promise<{ q?: string; page?: string }>;

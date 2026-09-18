@@ -11,7 +11,7 @@ interface Prop {
 }
 
 const Comments = ({videoId, userId}: Prop) => {
-    const [videoComments, setVideoComments] = useState<IComment[]>([]);
+    const [videoComments, setVideoComments] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     const fetchComments = async () => {
