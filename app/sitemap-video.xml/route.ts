@@ -47,9 +47,7 @@ export async function GET(request: Request) {
         const urlElements = validVideos
             .map((video) => {
                 try {
-                    const publishDate = new Date(
-                        video.updatedAt || video.createdAt || new Date(),
-                    ).toISOString();
+                    const publishDate = safeDateISO(video.updatedAt || video.createdAt || new Date());
                     const durationInSeconds = Math.floor(video.muxDuration || 0);
                     const slug = encodeURIComponent(video.title);
                     const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
@@ -119,4 +117,11 @@ function escapeXml(unsafe: string): string {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&apos;");
+}
+
+function safeDateISO(date: any): string {
+    if (!date) return new Date().toISOString();
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date().toISOString();
+    return d.toISOString();
 }

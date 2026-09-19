@@ -11,8 +11,8 @@ function serializeCategory(row: any): Category {
         id: row.id,
         name: row.name,
         thumbnail: row.thumbnail,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
+        createdAt: row.createdAt ?? row.created_at,
+        updatedAt: row.updatedAt ?? row.updated_at,
     };
 }
 

@@ -92,7 +92,7 @@ export async function GET(request: Request) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map((item) => `  <url>
     <loc>${escapeXml(item.url)}</loc>
-    <lastmod>${new Date(item.lastModified || "").toISOString()}</lastmod>
+    <lastmod>${safeDateISO(item.lastModified)}</lastmod>
     <changefreq>${item.changeFrequency}</changefreq>
     <priority>${item.priority}</priority>
   </url>`).join("\n")}
@@ -114,4 +114,11 @@ function escapeXml(unsafe: string): string {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&apos;");
+}
+
+function safeDateISO(date: any): string {
+    if (!date) return new Date().toISOString();
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date().toISOString();
+    return d.toISOString();
 }
