@@ -1,6 +1,4 @@
 // types/user.ts
-import {FieldValue} from "firebase-admin/firestore";
-
 import {Video} from "@/types/video";
 
 export interface User {
@@ -36,25 +34,6 @@ export interface UserInput {
     website?: string | null;
     education?: string | null;
     about?: string | null;
-}
-
-export interface UserFirestoreData {
-    uid: string;
-    username: string;
-    dateOfBirth?: Date | string | null;
-    gender?: string | null;
-    country?: string | null;
-    city?: string | null;
-    relationship?: string | null;
-    sexualOrientation?: string | null;
-    website?: string | null;
-    education?: string | null;
-    about?: string | null;
-    watchLater?: string[];
-    watchHistory?: string[];
-    favorites?: string[];
-    createdAt: FieldValue;
-    updatedAt: FieldValue;
 }
 
 export interface UserResponse {

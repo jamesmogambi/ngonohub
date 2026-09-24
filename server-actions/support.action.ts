@@ -47,6 +47,29 @@ async function sendSupportConfirmationEmail(
     }
 }
 
+async function saveFileLocally(file: File, fileName: string): Promise<{ fileUrl: string; filePath: string } | null> {
+    try {
+        const uploadDir = path.join(process.cwd(), "public", "uploads", "support");
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+
+        const timestamp = Date.now();
+        const sanitizedName = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");
+        const storedFileName = `${timestamp}_${sanitizedName}`;
+        const filePath = path.join(uploadDir, storedFileName);
+
+        const buffer = Buffer.from(await file.arrayBuffer());
+        fs.writeFileSync(filePath, buffer);
+
+        const fileUrl = `/uploads/support/${storedFileName}`;
+        return { fileUrl, filePath };
+    } catch (error) {
+        console.error("Error saving file locally:", error);
+        return null;
+    }
+}
+
 export async function submitSupportForm(formData: FormData) {
     try {
         const subject = formData.get("subject") as string;
@@ -60,19 +83,11 @@ export async function submitSupportForm(formData: FormData) {
 
         if (file && file.size > 0) {
             fileName = file.name;
-            const buffer = Buffer.from(await file.arrayBuffer());
-
-            try {
-                const { storage } = await import("@/lib/firebase-admin");
-                const fileRef = storage.bucket().file(`support/${Date.now()}_${fileName}`);
-                await fileRef.save(buffer, {
-                    contentType: file.type,
-                    public: true,
-                });
-                fileUrl = `https://storage.googleapis.com/${storage.bucket().name}/${fileRef.name}`;
+            const saved = await saveFileLocally(file, fileName);
+            if (saved) {
+                fileUrl = saved.fileUrl;
+                const buffer = Buffer.from(await file.arrayBuffer());
                 attachments.push({ filename: fileName, content: buffer });
-            } catch (storageError) {
-                console.error("Error uploading to storage:", storageError);
             }
         }
 
