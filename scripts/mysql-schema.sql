@@ -5,11 +5,16 @@
 -- Key differences from PostgreSQL:
 --   TEXT[]  →  JSON       (arrays stored as JSON arrays)
 --   JSONB   →  JSON
---   TIMESTAMPTZS → TIMESTAMP
+--   TIMESTAMPTZ → TIMESTAMP
 --   DOUBLE PRECISION → DOUBLE
 --   ANY(arr) → JSON_CONTAINS
 --   array_append/remove → JSON_ARRAY_APPEND / JSON_REMOVE
 --   ON CONFLICT → ON DUPLICATE KEY UPDATE
+--
+-- Note: MySQL 8.0 does not support DEFAULT string literals on
+-- BLOB/TEXT/JSON columns. The application code handles NULL
+-- values with `|| []` fallbacks, so DEFAULT is omitted for
+-- JSON and TEXT columns.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -39,9 +44,9 @@ CREATE TABLE IF NOT EXISTS users (
     website             TEXT,
     education           TEXT,
     about               TEXT,
-    watch_later         JSON DEFAULT '[]',
-    watch_history       JSON DEFAULT '[]',
-    favorites           JSON DEFAULT '[]',
+    watch_later         JSON,
+    watch_history       JSON,
+    favorites           JSON,
     created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -74,13 +79,13 @@ CREATE TABLE IF NOT EXISTS videos (
     dislikes        BIGINT NOT NULL DEFAULT 0,
     duration        TEXT,
     video_quality   TEXT,
-    uploader        TEXT,
-    categories      JSON DEFAULT '[]',
-    pornstars       JSON DEFAULT '[]',
-    tags            JSON DEFAULT '[]',
-    user_likes      JSON DEFAULT '[]',
-    user_dislikes   JSON DEFAULT '[]',
-    comments        JSON DEFAULT '[]',
+    uploader        VARCHAR(255),
+    categories      JSON,
+    pornstars       JSON,
+    tags            JSON,
+    user_likes      JSON,
+    user_dislikes   JSON,
+    comments        JSON,
     created_at      TIMESTAMP,
     updated_at      TIMESTAMP,
     mux_asset_id    TEXT,
@@ -110,8 +115,8 @@ CREATE TABLE IF NOT EXISTS comments (
     user_id     VARCHAR(255) NOT NULL,
     video_id    VARCHAR(255) NOT NULL,
     text        TEXT NOT NULL,
-    likes       JSON DEFAULT '[]',
-    dislikes    JSON DEFAULT '[]',
+    likes       JSON,
+    dislikes    JSON,
     created_at  TIMESTAMP,
     updated_at  TIMESTAMP
 );
@@ -122,9 +127,9 @@ CREATE TABLE IF NOT EXISTS comments (
 CREATE TABLE IF NOT EXISTS playlists (
     id          VARCHAR(255) PRIMARY KEY,
     title       TEXT NOT NULL,
-    description TEXT DEFAULT '',
+    description TEXT,
     user_id     VARCHAR(255) NOT NULL,
-    videos      JSON DEFAULT '[]',
+    videos      JSON,
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -162,8 +167,5 @@ CREATE INDEX idx_playlists_user_id ON playlists (user_id);
 -- Search terms: ordering by count
 CREATE INDEX idx_search_terms_count ON search_terms (count DESC);
 
--- Support tickets: lookup by status (MySQL doesn't support CHECK constraints
--- in older versions, so the ENUM is a good alternative for MySQL 5.7)
--- In MySQL 8.0+, use: status ENUM('new','pending','resolved') NOT NULL DEFAULT 'new'
--- See ALTER TABLE below.
+-- Support tickets: lookup by status
 CREATE INDEX idx_support_tickets_status ON support_tickets (status);
