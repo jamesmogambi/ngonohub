@@ -98,7 +98,13 @@ async function generateSchemaAndData(outputFile: string) {
         return `(${rowValues.join(", ")})`;
       });
 
-      sql += `INSERT INTO \`${table}\` (${columnList}) VALUES\n`;
+      // Use INSERT IGNORE for tables with potential duplicate primary keys
+      // search_terms uses term as id which can have duplicates
+      const insertPrefix = table === "search_terms" 
+        ? `INSERT IGNORE INTO \`${table}\` (${columnList}) VALUES\n`
+        : `INSERT INTO \`${table}\` (${columnList}) VALUES\n`;
+      
+      sql += insertPrefix;
       sql += values.join(",\n") + ";\n\n";
     }
   }

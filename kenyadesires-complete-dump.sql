@@ -1,6 +1,6 @@
 -- ================================================================
 -- Complete MySQL Dump: Schema + Data for kenyadesires
--- Generated: 2026-09-24T16:49:50.254Z
+-- Generated: 2026-09-24T16:58:45.957Z
 -- Source: Local MySQL (xxx-kenyadesires-xyz)
 -- Target: cPanel MySQL
 -- ================================================================
@@ -341,7 +341,7 @@ INSERT INTO `videos` (`id`, `video_id`, `title`, `source_url`, `thumbnail`, `vie
 
 -- Data for table `search_terms` (378 rows)
 --
-INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
+INSERT IGNORE INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
 ('..%2f..%2f..%2f..%2fetc%2fpasswd', '..%2f..%2f..%2f..%2fetc%2fpasswd', '..%2f..%2f..%2f..%2fetc%2fpasswd', 58, '"2026-09-18T14:34:01.000Z"'),
 ('{search_term_string}', '{search_term_string}', '{search_term_string}', 5, '"2026-09-12T01:32:23.000Z"'),
 ('abela danger', 'abela danger', 'abela danger', 1, '"2026-08-28T14:01:30.000Z"'),
@@ -443,7 +443,7 @@ INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_sear
 ('eritrea', 'Eritrea', 'eritrea', 1, '"2026-09-02T11:01:35.000Z"'),
 ('ethiopia', 'ethiopia', 'ethiopia', 2, '"2026-09-10T18:46:26.000Z"');
 
-INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
+INSERT IGNORE INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
 ('facial', 'FACIAL', 'facial', 1, '"2026-08-23T04:11:44.000Z"'),
 ('fake', 'fake', 'fake', 1, '"2026-08-25T03:34:34.000Z"'),
 ('father', 'father', 'father', 1, '"2026-09-01T16:40:49.000Z"'),
@@ -545,7 +545,7 @@ INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_sear
 ('kenyans porn', 'Kenyans porn', 'kenyans porn', 1, '"2026-09-14T21:20:19.000Z"'),
 ('kenzie', 'kenzie', 'kenzie', 1, '"2026-07-13T17:11:39.000Z"');
 
-INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
+INSERT IGNORE INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
 ('kiannadior', 'kiannaDior', 'kiannadior', 1, '"2026-09-04T12:00:03.000Z"'),
 ('kifo cha mende', 'Kifo cha mende', 'kifo cha mende', 2, '"2026-09-13T18:24:18.000Z"'),
 ('kikuyu ladies', 'Kikuyu ladies', 'kikuyu ladies', 1, '"2026-07-03T21:47:58.000Z"'),
@@ -647,7 +647,7 @@ INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_sear
 ('somali', 'Somali', 'somali', 5, '"2026-09-13T19:16:30.000Z"'),
 ('somali porn', 'somali porn', 'somali porn', 4, '"2026-08-18T22:20:12.000Z"');
 
-INSERT INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
+INSERT IGNORE INTO `search_terms` (`id`, `term`, `normalized_term`, `count`, `last_searched_at`) VALUES
 ('somali pornstar', 'somali pornstar', 'somali pornstar', 1, '"2026-08-18T21:03:49.000Z"'),
 ('somali wasmo', 'Somali wasmo', 'somali wasmo', 1, '"2026-06-27T11:04:00.000Z"'),
 ('somalia', 'Somalia', 'somalia', 1, '"2026-08-13T04:11:50.000Z"'),
