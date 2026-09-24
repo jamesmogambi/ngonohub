@@ -34,7 +34,7 @@ export async function createPlaylist({
 
         await sql`
             INSERT INTO playlists (id, title, description, user_id, videos, created_at, updated_at)
-            VALUES (${id}, ${title}, ${description || ""}, ${userId}, '{}', ${now}, ${now})
+            VALUES (${id}, ${title}, ${description || ""}, ${userId}, '[]', ${now}, ${now})
         `;
 
         revalidatePath("/members");

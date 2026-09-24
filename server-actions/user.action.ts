@@ -73,7 +73,7 @@ export async function getUserInfo(): Promise<User | null> {
 
         return serializeUser(rows[0]);
     } catch (error) {
-        console.error("Error fetching user info from Neon:", error);
+        console.error("Error fetching user info from MySQL:", error);
         return null;
     }
 }
@@ -108,7 +108,7 @@ export async function saveUserInfo(data: Partial<UserInput>): Promise<User | nul
 
             await sql`
                 INSERT INTO users (id, uid, username, date_of_birth, gender, country, city, relationship, sexual_orientation, website, education, about, watch_later, watch_history, favorites, created_at, updated_at)
-                VALUES (${id}, ${userId}, ${data.username || ""}, ${dob}, ${data.gender ?? null}, ${data.country ?? null}, ${data.city ?? null}, ${data.relationship ?? null}, ${data.sexualOrientation ?? null}, ${data.website ?? null}, ${data.education ?? null}, ${data.about ?? null}, '{}', '{}', '{}', ${now}, ${now})
+                VALUES (${id}, ${userId}, ${data.username || ""}, ${dob}, ${data.gender ?? null}, ${data.country ?? null}, ${data.city ?? null}, ${data.relationship ?? null}, ${data.sexualOrientation ?? null}, ${data.website ?? null}, ${data.education ?? null}, ${data.about ?? null}, '[]', '[]', '[]', ${now}, ${now})
             `;
 
             revalidatePath("/members");
@@ -131,7 +131,7 @@ export async function saveUserInfo(data: Partial<UserInput>): Promise<User | nul
             return serializeUser(updated[0]);
         }
     } catch (error) {
-        console.error("Error saving user info in Neon:", error);
+        console.error("Error saving user info in MySQL:", error);
         throw error;
     }
 }
@@ -161,7 +161,7 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
 
         await sql`
             INSERT INTO users (id, uid, username, date_of_birth, gender, country, city, relationship, sexual_orientation, website, education, about, watch_later, watch_history, favorites, created_at, updated_at)
-            VALUES (${id}, ${uid}, ${username}, ${dob}, ${userInput.gender ?? null}, ${userInput.country ?? null}, ${userInput.city ?? null}, ${userInput.relationship ?? null}, ${userInput.sexualOrientation ?? null}, ${userInput.website ?? null}, ${userInput.education ?? null}, ${userInput.about ?? null}, '{}', '{}', '{}', ${now}, ${now})
+            VALUES (${id}, ${uid}, ${username}, ${dob}, ${userInput.gender ?? null}, ${userInput.country ?? null}, ${userInput.city ?? null}, ${userInput.relationship ?? null}, ${userInput.sexualOrientation ?? null}, ${userInput.website ?? null}, ${userInput.education ?? null}, ${userInput.about ?? null}, '[]', '[]', '[]', ${now}, ${now})
         `;
 
         revalidatePath("/members");
@@ -172,10 +172,10 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
         return {
             success: true,
             data: serializeUser(newUser[0]),
-            message: "User created successfully in Neon",
+            message: "User created successfully in MySQL",
         };
     } catch (error) {
-        console.error("Error creating user in Neon:", error);
+        console.error("Error creating user in MySQL:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",

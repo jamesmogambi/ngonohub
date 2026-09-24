@@ -18,8 +18,8 @@ export class SearchService {
             await sql`
                 INSERT INTO search_terms (id, term, normalized_term, count, last_searched_at)
                 VALUES (${normalizedTerm}, ${normalizedTerm}, 1, NOW())
-                ON CONFLICT (id) DO UPDATE SET
-                    count = search_terms.count + 1,
+                ON DUPLICATE KEY UPDATE
+                    `count` = `count` + 1,
                     last_searched_at = NOW()
             `;
         } catch (error) {

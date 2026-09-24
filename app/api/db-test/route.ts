@@ -1,5 +1,5 @@
 // app/api/db-test/route.ts
-// Example API route demonstrating how to import and use the Neon SQL client.
+// Example API route demonstrating how to import and use the MySQL SQL client.
 import { sql } from "@/lib/db";
 
 export async function GET() {

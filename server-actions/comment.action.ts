@@ -67,7 +67,7 @@ export async function addComment({
 
         await sql`
             INSERT INTO comments (id, user_id, video_id, text, likes, dislikes, created_at, updated_at)
-            VALUES (${id}, ${userId}, ${videoId}, ${comment}, '{}', '{}', ${now}, ${now})
+            VALUES (${id}, ${userId}, ${videoId}, ${comment}, '[]', '[]', ${now}, ${now})
         `;
 
         revalidateTag("video-comments");
@@ -111,21 +111,191 @@ export async function addLikeOrDislikeToComment({
 
         if (action === "like") {
             if (hasLiked) {
-                await sql`UPDATE comments SET likes = array_remove(likes, ${userId}) WHERE id = ${commentId}`;
+                await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
             } else {
                 if (hasDisliked) {
-                    await sql`UPDATE comments SET dislikes = array_remove(dislikes, ${userId}) WHERE id = ${commentId}`;
+                    await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
                 }
-                await sql`UPDATE comments SET likes = array_append(likes, ${userId}) WHERE id = ${commentId}`;
+                await sql`UPDATE comments SET likes = JSON_ARRAY_APPEND(likes, ' WHERE id = ${commentId}`;
             }
         } else if (action === "dislike") {
             if (hasDisliked) {
-                await sql`UPDATE comments SET dislikes = array_remove(dislikes, ${userId}) WHERE id = ${commentId}`;
+                await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
             } else {
                 if (hasLiked) {
-                    await sql`UPDATE comments SET likes = array_remove(likes, ${userId}) WHERE id = ${commentId}`;
+                    await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
+                }
+                await sql`UPDATE comments SET dislikes = JSON_ARRAY_APPEND(dislikes, ' WHERE id = ${commentId}`;
+            }
+        }
+
+        if (videoId) {
+            revalidateTag("video-comments");
+            revalidatePath(`/video/${videoId}`);
+        }
+
+        const updated = await sql`SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt" FROM comments WHERE id = ${commentId}`;
+        const updatedComment = updated[0];
+
+        return {
+            success: true,
+            updatedComment: {
+                ...updatedComment,
+                likes: updatedComment.likes || [],
+                dislikes: updatedComment.dislikes || [],
+                createdAt: updatedComment.createdAt,
+                updatedAt: updatedComment.updatedAt,
+            },
+        };
+    } catch (error: any) {
+        console.error("Error adding like/dislike to comment:", error);
+        return {
+            success: false,
+            error: error.message || "Failed to update comment",
+        };
+    }
+}
+
+export async function revalidateCommentCaches(videoId?: string) {
+    revalidateTag("video-comments");
+    if (videoId) {
+        revalidateTag("video-by-id");
+        revalidatePath(`/video/${videoId}`);
+    }
+}
+, ${userId}) WHERE id = ${commentId}`;
+            }
+        } else if (action === "dislike") {
+            if (hasDisliked) {
+                await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
+            } else {
+                if (hasLiked) {
+                    await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
                 }
                 await sql`UPDATE comments SET dislikes = array_append(dislikes, ${userId}) WHERE id = ${commentId}`;
+            }
+        }
+
+        if (videoId) {
+            revalidateTag("video-comments");
+            revalidatePath(`/video/${videoId}`);
+        }
+
+        const updated = await sql`SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt" FROM comments WHERE id = ${commentId}`;
+        const updatedComment = updated[0];
+
+        return {
+            success: true,
+            updatedComment: {
+                ...updatedComment,
+                likes: updatedComment.likes || [],
+                dislikes: updatedComment.dislikes || [],
+                createdAt: updatedComment.createdAt,
+                updatedAt: updatedComment.updatedAt,
+            },
+        };
+    } catch (error: any) {
+        console.error("Error adding like/dislike to comment:", error);
+        return {
+            success: false,
+            error: error.message || "Failed to update comment",
+        };
+    }
+}
+
+export async function revalidateCommentCaches(videoId?: string) {
+    revalidateTag("video-comments");
+    if (videoId) {
+        revalidateTag("video-by-id");
+        revalidatePath(`/video/${videoId}`);
+    }
+}
+, ${userId}) WHERE id = ${commentId}`;
+            }
+        }
+
+        if (videoId) {
+            revalidateTag("video-comments");
+            revalidatePath(`/video/${videoId}`);
+        }
+
+        const updated = await sql`SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt" FROM comments WHERE id = ${commentId}`;
+        const updatedComment = updated[0];
+
+        return {
+            success: true,
+            updatedComment: {
+                ...updatedComment,
+                likes: updatedComment.likes || [],
+                dislikes: updatedComment.dislikes || [],
+                createdAt: updatedComment.createdAt,
+                updatedAt: updatedComment.updatedAt,
+            },
+        };
+    } catch (error: any) {
+        console.error("Error adding like/dislike to comment:", error);
+        return {
+            success: false,
+            error: error.message || "Failed to update comment",
+        };
+    }
+}
+
+export async function revalidateCommentCaches(videoId?: string) {
+    revalidateTag("video-comments");
+    if (videoId) {
+        revalidateTag("video-by-id");
+        revalidatePath(`/video/${videoId}`);
+    }
+}
+, ${userId}) WHERE id = ${commentId}`;
+            }
+        } else if (action === "dislike") {
+            if (hasDisliked) {
+                await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
+            } else {
+                if (hasLiked) {
+                    await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
+                }
+                await sql`UPDATE comments SET dislikes = JSON_ARRAY_APPEND(dislikes, ' WHERE id = ${commentId}`;
+            }
+        }
+
+        if (videoId) {
+            revalidateTag("video-comments");
+            revalidatePath(`/video/${videoId}`);
+        }
+
+        const updated = await sql`SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt" FROM comments WHERE id = ${commentId}`;
+        const updatedComment = updated[0];
+
+        return {
+            success: true,
+            updatedComment: {
+                ...updatedComment,
+                likes: updatedComment.likes || [],
+                dislikes: updatedComment.dislikes || [],
+                createdAt: updatedComment.createdAt,
+                updatedAt: updatedComment.updatedAt,
+            },
+        };
+    } catch (error: any) {
+        console.error("Error adding like/dislike to comment:", error);
+        return {
+            success: false,
+            error: error.message || "Failed to update comment",
+        };
+    }
+}
+
+export async function revalidateCommentCaches(videoId?: string) {
+    revalidateTag("video-comments");
+    if (videoId) {
+        revalidateTag("video-by-id");
+        revalidatePath(`/video/${videoId}`);
+    }
+}
+, ${userId}) WHERE id = ${commentId}`;
             }
         }
 

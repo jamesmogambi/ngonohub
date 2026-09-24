@@ -23,7 +23,7 @@ export const getAllCategories = unstable_cache(
             const categories: Category[] = rows.map(serializeCategory);
             return { success: true, data: categories };
         } catch (error) {
-            console.error("Error fetching categories from Neon:", error);
+            console.error("Error fetching categories from MySQL:", error);
             return {
                 success: false,
                 error: error instanceof Error ? error.message : "Unknown error",
@@ -49,7 +49,7 @@ export const getCategoryById = unstable_cache(
             const category = serializeCategory(rows[0]);
             return { success: true, data: category };
         } catch (error) {
-            console.error("Error fetching category from Neon:", error);
+            console.error("Error fetching category from MySQL:", error);
             return {
                 success: false,
                 error: error instanceof Error ? error.message : "Unknown error",
@@ -104,7 +104,7 @@ export async function createCategories(
                 duplicateErrors.push({
                     index: validCategories.indexOf(cat),
                     name: cat.name,
-                    error: "Category with this name already exists in Neon",
+                    error: "Category with this name already exists in MySQL",
                 });
                 duplicateNames.add(cat.name);
             }
@@ -117,7 +117,7 @@ export async function createCategories(
         if (categoriesToCreate.length === 0) {
             return {
                 success: false,
-                error: "All categories already exist in Neon",
+                error: "All categories already exist in MySQL",
                 errors: [...validationErrors, ...duplicateErrors],
             };
         }
@@ -152,13 +152,13 @@ export async function createCategories(
         return {
             success: true,
             data: createdCategories,
-            message: `Successfully created ${createdCategories.length} categories in Neon`,
+            message: `Successfully created ${createdCategories.length} categories in MySQL`,
             succeeded: createdCategories.length,
             failed: allErrors.length,
             errors: allErrors.length > 0 ? allErrors : undefined,
         };
     } catch (error) {
-        console.error("Error creating categories in Neon:", error);
+        console.error("Error creating categories in MySQL:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -174,7 +174,7 @@ export async function updateCategory(id: string, formData: FormData): Promise<Ca
         const existing = await sql`SELECT * FROM categories WHERE id = ${id} LIMIT 1`;
 
         if (existing.length === 0) {
-            return { success: false, error: "Category not found in Neon" };
+            return { success: false, error: "Category not found in MySQL" };
         }
 
         if (name && name !== existing[0].name) {
@@ -182,7 +182,7 @@ export async function updateCategory(id: string, formData: FormData): Promise<Ca
             if (nameCheck.length > 0) {
                 return {
                     success: false,
-                    error: "Category with this name already exists in Neon",
+                    error: "Category with this name already exists in MySQL",
                 };
             }
         }
@@ -220,7 +220,7 @@ export async function updateCategory(id: string, formData: FormData): Promise<Ca
 
         return { success: true, data: category };
     } catch (error) {
-        console.error("Error updating category in Neon:", error);
+        console.error("Error updating category in MySQL:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -233,7 +233,7 @@ export async function deleteCategory(id: string): Promise<CategoryResponse> {
         const existing = await sql`SELECT id FROM categories WHERE id = ${id} LIMIT 1`;
 
         if (existing.length === 0) {
-            return { success: false, error: "Category not found in Neon" };
+            return { success: false, error: "Category not found in MySQL" };
         }
 
         await sql`DELETE FROM categories WHERE id = ${id}`;
@@ -244,10 +244,10 @@ export async function deleteCategory(id: string): Promise<CategoryResponse> {
 
         return {
             success: true,
-            message: "Category deleted successfully from Neon",
+            message: "Category deleted successfully from MySQL",
         };
     } catch (error) {
-        console.error("Error deleting category from Neon:", error);
+        console.error("Error deleting category from MySQL:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -271,12 +271,12 @@ export async function deleteCategories(ids: string[]): Promise<CategoryResponse>
 
         return {
             success: true,
-            message: `Successfully deleted ${ids.length} categories from Neon`,
+            message: `Successfully deleted ${ids.length} categories from MySQL`,
             succeeded: ids.length,
             failed: 0,
         };
     } catch (error) {
-        console.error("Error deleting categories from Neon:", error);
+        console.error("Error deleting categories from MySQL:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
