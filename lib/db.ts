@@ -13,6 +13,40 @@ const pool = mysql.createPool({
     dateStrings: true,
 });
 
+// Test connection on startup
+let connectionTested = false;
+async function testConnection() {
+    if (connectionTested) return;
+    try {
+        const [rows] = await pool.execute("SELECT 1 as test");
+        const dbName = process.env.MYSQL_DATABASE;
+        const host = process.env.MYSQL_HOST || "127.0.0.1";
+        const port = process.env.MYSQL_PORT || 3306;
+        
+        console.log("");
+        console.log("┌─────────────────────────────────────────────────────────────┐");
+        console.log("│  ✅  MySQL Database Connected Successfully                   │");
+        console.log("├─────────────────────────────────────────────────────────────┤");
+        console.log(`│  Host: ${host}:${port}`.padEnd(57) + "│");
+        console.log(`│  Database: ${dbName}`.padEnd(57) + "│");
+        console.log(`│  Connection Pool: 10 connections, waitForConnections: true │`);
+        console.log("└─────────────────────────────────────────────────────────────┘");
+        console.log("");
+        connectionTested = true;
+    } catch (error) {
+        console.error("");
+        console.error("┌─────────────────────────────────────────────────────────────┐");
+        console.error("│  ❌  MySQL Database Connection Failed                       │");
+        console.error("├─────────────────────────────────────────────────────────────┤");
+        console.error(`│  Error: ${(error as Error).message}`.padEnd(57) + "│");
+        console.error("└─────────────────────────────────────────────────────────────┘");
+        console.error("");
+    }
+}
+
+// Run connection test immediately
+testConnection();
+
 const requiredVars = ["MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_DATABASE"];
 for (const varName of requiredVars) {
     if (!process.env[varName]) {
