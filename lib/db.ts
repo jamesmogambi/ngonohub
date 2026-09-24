@@ -13,6 +13,24 @@ const pool = mysql.createPool({
     dateStrings: true,
 });
 
+// Detect environment based on loaded env vars
+function detectEnvironment(): string {
+    const nodeEnv = process.env.NODE_ENV?.toLowerCase();
+    if (nodeEnv === "production") return "PRODUCTION";
+    if (nodeEnv === "development") return "DEVELOPMENT";
+    
+    // Fallback: check database name patterns
+    const db = process.env.MYSQL_DATABASE || "";
+    if (db.includes("prod") || db.includes("live")) return "PRODUCTION";
+    if (db.includes("dev") || db.includes("local") || db.includes("test")) return "DEVELOPMENT";
+    
+    // Check host
+    const host = process.env.MYSQL_HOST || "";
+    if (host !== "127.0.0.1" && host !== "localhost") return "PRODUCTION";
+    
+    return "DEVELOPMENT";
+}
+
 // Test connection on startup
 let connectionTested = false;
 async function testConnection() {
@@ -22,11 +40,14 @@ async function testConnection() {
         const dbName = process.env.MYSQL_DATABASE;
         const host = process.env.MYSQL_HOST || "127.0.0.1";
         const port = process.env.MYSQL_PORT || 3306;
+        const env = detectEnvironment();
+        const envIcon = env === "PRODUCTION" ? "🚀" : "🛠️";
         
         console.log("");
         console.log("┌─────────────────────────────────────────────────────────────┐");
-        console.log("│  ✅  MySQL Database Connected Successfully                   │");
+        console.log(`│  ✅  MySQL Database Connected Successfully  ${envIcon} ${env.padEnd(10)}│`);
         console.log("├─────────────────────────────────────────────────────────────┤");
+        console.log(`│  Environment: ${env}`.padEnd(57) + "│");
         console.log(`│  Host: ${host}:${port}`.padEnd(57) + "│");
         console.log(`│  Database: ${dbName}`.padEnd(57) + "│");
         console.log(`│  Connection Pool: 10 connections, waitForConnections: true │`);
