@@ -10,10 +10,12 @@
         "format": "prettier --write .",
         "migrate": "node --env-file=.env.local scripts/run-neon-migration.mjs",
         "migrate:mysql": "node --env-file=.env.local scripts/run-mysql-migration.mjs",
+        "migrate:cpanel": "node --env-file=.env.production scripts/run-cpanel-mysql-migration.mjs",
         "transfer": "node --env-file=.env.development scripts/firestore-to-neon-transfer.mjs",
         "transfer:mysql": "node --env-file=.env.development scripts/migrate-firestore-to-mysql.mjs",
         "migrate:firestore": "npx ts-node --project tsconfig.json scripts/migrate-firestore-to-mysql.ts",
-        "migrate:local-cpanel": "npx ts-node --project tsconfig.json scripts/migrate-local-to-cpanel.ts"
+        "migrate:local-cpanel": "npx ts-node --project tsconfig.json scripts/migrate-local-to-cpanel.ts",
+        "dump:complete": "npx ts-node --project tsconfig.json --require dotenv/config scripts/generate-complete-dump.ts"
     },
     "dependencies": {
         "@clerk/nextjs": "^6.12.12",

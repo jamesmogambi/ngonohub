@@ -76,10 +76,24 @@ CPANEL_MYSQL_DATABASE=your_cpanel_db_name
 
 ## Typical Deployment Workflow
 
+### Option A: Complete SQL Dump (Recommended - Single File Import)
+```bash
+# 1. Populate local MySQL from Firestore
+npm run migrate:firestore
+
+# 2. Generate complete dump (schema + data in one file)
+npm run dump:complete -- --output=./kenyadesires-complete-dump.sql
+
+# 3. Import on cPanel (via phpMyAdmin, MySQL CLI, or cPanel terminal)
+# mysql -h CPANEL_HOST -u CPANEL_USER -p CPANEL_DB < kenyadesires-complete-dump.sql
+```
+
+### Option B: Step-by-Step Migration
 1. **Initial setup**: Run `npm run migrate:firestore` to populate local MySQL from Firestore
-2. **Before deployment**: Run `npm run migrate:local-cpanel export` to create backup
-3. **On cPanel**: Run `npm run migrate:local-cpanel import` to populate cPanel database
-4. **For updates**: Run `npm run migrate:local-cpanel sync` to incrementally sync changes
+2. **Create schema on cPanel**: Run `npm run migrate:cpanel` to create tables on cPanel MySQL
+3. **Before deployment**: Run `npm run migrate:local-cpanel export` to create backup
+4. **On cPanel**: Run `npm run migrate:local-cpanel import` to populate cPanel database
+5. **For updates**: Run `npm run migrate:local-cpanel sync` to incrementally sync changes
 
 ## Tables Migrated
 
