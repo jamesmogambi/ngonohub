@@ -24,7 +24,7 @@ for (const varName of requiredVars) {
     }
 }
 
-function toSqlValue(val: unknown): unknown {
+function toSqlValue(val: unknown): any {
     if (Array.isArray(val)) {
         return JSON.stringify(val);
     }
@@ -34,36 +34,43 @@ function toSqlValue(val: unknown): unknown {
     return null;
 }
 
-async function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
-    const parts: string[] = [];
-    const params: unknown[] = [];
-
-    for (let i = 0; i < strings.length; i++) {
-        parts.push(strings[i]);
-        if (i < values.length) {
-            parts.push("?");
-            params.push(toSqlValue(values[i]));
-        }
-    }
-
-    const [rows] = await pool.execute(parts.join(""), params);
-    return rows as any[];
-}
-
-(sql as any).query = async function (query: string, params?: unknown[]): Promise<any[]> {
-    let convertedQuery = query;
-    if (params && params.length > 0) {
-        for (let i = 100; i >= 1; i--) {
-            convertedQuery = convertedQuery.replace(new RegExp(`\\$${i}\\b`, "g"), "?");
-        }
-    }
-    const convertedParams = (params || []).map(toSqlValue);
-    const [rows] = await pool.execute(convertedQuery, convertedParams);
-    return rows as any[];
+type SqlFunction = ((strings: TemplateStringsArray, ...values: unknown[]) => Promise<any[]>) & {
+    query: (query: string, params?: any[]) => Promise<any[]>;
+    end: () => Promise<void>;
 };
 
-(sql as any).end = async function (): Promise<void> {
-    await pool.end();
-};
+const sql: SqlFunction = Object.assign(
+    async function (strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
+        const parts: string[] = [];
+        const params: any[] = [];
+
+        for (let i = 0; i < strings.length; i++) {
+            parts.push(strings[i]);
+            if (i < values.length) {
+                parts.push("?");
+                params.push(toSqlValue(values[i]));
+            }
+        }
+
+        const [rows] = await pool.execute(parts.join(""), params);
+        return rows as any[];
+    },
+    {
+        query: async function (query: string, params?: any[]): Promise<any[]> {
+            let convertedQuery = query;
+            if (params && params.length > 0) {
+                for (let i = 100; i >= 1; i--) {
+                    convertedQuery = convertedQuery.replace(new RegExp(`\\$${i}\\b`, "g"), "?");
+                }
+            }
+            const convertedParams = (params || []).map(toSqlValue);
+            const [rows] = await pool.execute(convertedQuery, convertedParams);
+            return rows as any[];
+        },
+        end: async function (): Promise<void> {
+            await pool.end();
+        },
+    },
+);
 
 export { sql };

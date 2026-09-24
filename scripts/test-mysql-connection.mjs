@@ -56,32 +56,64 @@ sql.query = async function (query, params) {
 };
 
 try {
+    // 1. Basic tagged template query
     const rows = await sql`SELECT 1 as result`;
-    console.log("Tagged template OK:", JSON.stringify(rows));
+    console.log("1. Tagged template OK:", JSON.stringify(rows));
 
+    // 2. Count videos
     const count = await sql`SELECT COUNT(*) as count FROM videos`;
-    console.log("Video count:", rows[0]?.count || count[0]?.count);
+    console.log("2. Video count:", count[0].count);
 
+    // 3. sql.query() with $N placeholders (converted to ?)
     const paramResult = await sql.query("SELECT ? as val, NOW() as now_val", ["test_value"]);
-    console.log("Parameterized query:", JSON.stringify(paramResult));
+    console.log("3. Parameterized query:", JSON.stringify(paramResult));
 
-    const jsonTest = await sql`SELECT JSON_ARRAY_APPEND('[]', '$', ?) as arr`, "user123"];
-    console.log("JSON_ARRAY_APPEND:", JSON.stringify(jsonTest));
-
-    const removeTest = await sql.query(
-        "SELECT JSON_REMOVE(JSON_ARRAY('a','b','c'), JSON_UNQUOTE(JSON_SEARCH(JSON_ARRAY('a','b','c'), 'one', ?))) as removed",
-        ["b"]
-    );
-    console.log("JSON_REMOVE test:", JSON.stringify(removeTest));
-
+    // 4. JSON_CONTAINS with $N → ? conversion
     const containsTest = await sql.query(
-        "SELECT JSON_CONTAINS(JSON_ARRAY('African','Kenyan'), CAST(? AS JSON)) as found",
+        "SELECT JSON_CONTAINS(categories, $1) as found FROM videos WHERE mux_status = 'ready' LIMIT 1",
         [JSON.stringify("African")]
     );
-    console.log("JSON_CONTAINS test:", JSON.stringify(containsTest));
+    console.log("4. JSON_CONTAINS ($1→?):", JSON.stringify(containsTest));
+
+    // 5. JSON_ARRAY_APPEND
+    const appendTest = await sql.query(
+        "SELECT JSON_ARRAY_APPEND(CAST(? AS JSON), '$', ?) as result",
+        ["[]", "user123"]
+    );
+    console.log("5. JSON_ARRAY_APPEND:", JSON.stringify(appendTest));
+
+    // 6. JSON_REMOVE + JSON_SEARCH
+    const removeTest = await sql.query(
+        "SELECT JSON_REMOVE(JSON_ARRAY('a','b','c'), JSON_UNQUOTE(JSON_SEARCH(JSON_ARRAY('a','b','c'), 'one', ?))) as result",
+        ["b"]
+    );
+    console.log("6. JSON_REMOVE:", JSON.stringify(removeTest));
+
+    // 7. Array value via tagged template (auto JSON-stringified)
+    const insertTest = await sql`INSERT INTO search_terms (id, term, normalized_term, count) VALUES (${crypto.randomUUID()}, ${"test_term"}, ${"test_term"}, 1)`;
+    console.log("7. Insert with tagged template OK");
+
+    // 8. ON DUPLICATE KEY UPDATE
+    const upsertResult = await sql`
+        INSERT INTO search_terms (id, term, normalized_term, count, last_searched_at)
+        VALUES (${"test_term"}, ${"test_term"}, ${"test_term"}, 1, NOW())
+        ON DUPLICATE KEY UPDATE count = count + 1, last_searched_at = NOW()
+    `;
+    console.log("8. Upsert with ON DUPLICATE KEY UPDATE OK");
+
+    // 9. Verify upsert worked
+    const verifyUpsert = await sql`SELECT count FROM search_terms WHERE id = ${"test_term"}`;
+    console.log("9. Upsert result:", JSON.stringify(verifyUpsert));
+
+    // 10. Full table list
+    const tables = await sql.query("SELECT TABLE_NAME as name FROM information_schema.tables WHERE table_schema = ?", [env.MYSQL_DATABASE]);
+    console.log("10. Tables:", tables.map(t => t.name).join(", "));
+
+    // Cleanup
+    await sql`DELETE FROM search_terms WHERE id = ${"test_term"} OR term = ${"test_term"}`;
 
     await pool.end();
-    console.log("All tests passed!");
+    console.log("\nAll MySQL tests passed!");
 } catch (err) {
     console.error("Test failed:", err.message);
     await pool.end();

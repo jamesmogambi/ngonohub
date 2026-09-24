@@ -19,7 +19,7 @@ export class SearchService {
                 INSERT INTO search_terms (id, term, normalized_term, count, last_searched_at)
                 VALUES (${normalizedTerm}, ${normalizedTerm}, 1, NOW())
                 ON DUPLICATE KEY UPDATE
-                    `count` = `count` + 1,
+                    count = count + 1,
                     last_searched_at = NOW()
             `;
         } catch (error) {
