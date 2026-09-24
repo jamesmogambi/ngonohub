@@ -9,7 +9,9 @@
         "lint": "next lint",
         "format": "prettier --write .",
         "migrate": "node --env-file=.env.local scripts/run-neon-migration.mjs",
-        "transfer": "node --env-file=.env.development scripts/firestore-to-neon-transfer.mjs"
+        "migrate:mysql": "node --env-file=.env.local scripts/run-mysql-migration.mjs",
+        "transfer": "node --env-file=.env.development scripts/firestore-to-neon-transfer.mjs",
+        "transfer:mysql": "node --env-file=.env.development scripts/migrate-firestore-to-mysql.mjs"
     },
     "dependencies": {
         "@clerk/nextjs": "^6.12.12",
