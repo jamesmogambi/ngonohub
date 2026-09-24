@@ -98,7 +98,7 @@ export async function submitSupportForm(formData: FormData) {
 
         const mailOptions = {
             from: process.env.EMAIL_USER,
-            to: "support@kenyadesires.com",
+            to: "support@kenyadesires.xyz",
             subject: `New Support Request: ${subject}`,
             text: `
                 Subject: ${subject}

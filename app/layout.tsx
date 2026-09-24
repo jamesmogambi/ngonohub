@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: "Kenya Desires XXX - Best Free Porn Videos & Local Content",
         description: getGlobalOgDescription(),
-        url: "https://xxx.kenyadesires.com",
+        url: "https://xxx.kenyadesires.xyz",
         siteName: "Kenya Desires XXX",
         images: [
             {
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
         type: "website",
         videos: [
             {
-                url: "https://xxx.kenyadesires.com/og-video.mp4",
+                url: "https://xxx.kenyadesires.xyz/og-video.mp4",
                 width: 1280,
                 height: 720,
             },
@@ -182,12 +182,12 @@ export default function RootLayout({
                                 "@context": "https://schema.org",
                                 "@type": "WebSite",
                                 name: "Kenya Desires XXX",
-                                url: "https://xxx.kenyadesires.com",
+                                url: "https://xxx.kenyadesires.xyz",
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content",
                                 potentialAction: {
                                     "@type": "SearchAction",
-                                    target: "https://xxx.kenyadesires.com/search?q={search_term_string}",
+                                    target: "https://xxx.kenyadesires.xyz/search?q={search_term_string}",
                                     "query-input": "required name=search_term_string",
                                 },
                                 isFamilyFriendly: true,
@@ -223,8 +223,8 @@ export default function RootLayout({
                                     name: "Kenyan Free Porn Videos",
                                     description: "Exclusive Kenyan free porn content in HD",
                                     thumbnailUrl:
-                                        "https://xxx.kenyadesires.com/opengraph-image.jpg",
-                                    contentUrl: "https://xxx.kenyadesires.com",
+                                        "https://xxx.kenyadesires.xyz/opengraph-image.jpg",
+                                    contentUrl: "https://xxx.kenyadesires.xyz",
                                     uploadDate: new Date().toISOString(),
                                     duration: "PT10M",
                                 },
