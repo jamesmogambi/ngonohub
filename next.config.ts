@@ -49,6 +49,10 @@ const nextConfig: NextConfig = {
                 protocol: "https",
                 hostname: "stream.mux.com",
             },
+            {
+                protocol: "https",
+                hostname: "firebasestorage.googleapis.com",
+            },
         ],
     },
 
