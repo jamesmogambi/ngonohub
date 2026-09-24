@@ -100,7 +100,7 @@ async function importTable(pool: mysql.Pool, table: TableName, inputDir: string,
 
       const values = Object.values(row).map((v) =>
         v === null || v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v,
-      );
+      ) as any[];
 
       if (!dryRun) {
         await pool.execute(query, values);
@@ -220,7 +220,7 @@ async function syncData(dryRun: boolean = false) {
 
         const values = Object.values(row).map((v) =>
           v === null || v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v,
-        );
+        ) as any[];
 
         if (!dryRun) {
           await cpanelPool.execute(query, values);

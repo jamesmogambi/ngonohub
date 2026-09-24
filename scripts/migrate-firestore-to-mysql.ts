@@ -1,9 +1,10 @@
-import { initializeApp, getApps, cert, App } from "firebase-admin/app";
+import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getFirestore, Firestore, QueryDocumentSnapshot, Timestamp } from "firebase-admin/firestore";
+import type { App } from "firebase-admin/app";
 import mysql from "mysql2/promise";
 import * as dotenv from "dotenv";
 
-dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env.development" });
 
 const COLLECTIONS = [
   "categories",
@@ -20,13 +21,13 @@ type CollectionName = (typeof COLLECTIONS)[number];
 interface MigrationConfig {
   batchSize: number;
   dryRun: boolean;
-  collections: CollectionName[];
+  collections: string[];
 }
 
 const DEFAULT_CONFIG: MigrationConfig = {
   batchSize: 500,
   dryRun: false,
-  collections: COLLECTIONS,
+  collections: [...COLLECTIONS],
 };
 
 function initializeFirebaseAdmin(): Firestore {
@@ -69,8 +70,15 @@ function convertTimestamp(ts: any): string | null {
   if (!ts) return null;
   if (ts instanceof Timestamp) return ts.toDate().toISOString().slice(0, 19).replace("T", " ");
   if (ts._seconds) return new Date(ts._seconds * 1000).toISOString().slice(0, 19).replace("T", " ");
-  if (typeof ts === "string") return ts.includes("T") ? ts.slice(0, 19).replace("T", " ") : ts;
-  if (ts instanceof Date) return ts.toISOString().slice(0, 19).replace("T", " ");
+  if (typeof ts === "string") {
+    const date = new Date(ts);
+    if (isNaN(date.getTime())) return null;
+    return ts.includes("T") ? ts.slice(0, 19).replace("T", " ") : ts;
+  }
+  if (ts instanceof Date) {
+    if (isNaN(ts.getTime())) return null;
+    return ts.toISOString().slice(0, 19).replace("T", " ");
+  }
   return null;
 }
 
@@ -89,7 +97,7 @@ function toMySQLValue(val: unknown): any {
 async function migrateCollection(
   db: Firestore,
   pool: mysql.Pool,
-  collectionName: CollectionName,
+  collectionName: string,
   batchSize: number,
   dryRun: boolean,
 ) {
@@ -128,7 +136,7 @@ async function migrateCollection(
 
 async function migrateDocument(
   pool: mysql.Pool,
-  collectionName: CollectionName,
+  collectionName: string,
   doc: QueryDocumentSnapshot,
   dryRun: boolean,
 ) {
@@ -376,7 +384,7 @@ async function main() {
   const dryRun = args.includes("--dry-run");
   const collectionsArg = args.find((a) => a.startsWith("--collections="));
   const collections = collectionsArg
-    ? (collectionsArg.split("=")[1].split(",") as CollectionName[])
+    ? collectionsArg.split("=")[1].split(",")
     : DEFAULT_CONFIG.collections;
 
   console.log("🚀 Starting Firestore → MySQL migration");
