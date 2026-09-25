@@ -29,7 +29,9 @@ interface VideoThumbnailProps {
 
 // Helper: Check if video is new (uploaded within 7 days)
 const isNewVideo = (createdAt: string | Date): boolean => {
+    if (!createdAt) return false;
     const uploadDate = new Date(createdAt);
+    if (isNaN(uploadDate.getTime())) return false;
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - uploadDate.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -38,7 +40,9 @@ const isNewVideo = (createdAt: string | Date): boolean => {
 
 // Helper: Format date
 const formatDate = (date: string | Date): string => {
+    if (!date) return "";
     const d = new Date(date);
+    if (isNaN(d.getTime())) return "";
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - d.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));

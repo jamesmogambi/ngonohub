@@ -15,6 +15,7 @@
         "transfer:mysql": "node --env-file=.env.development scripts/migrate-firestore-to-mysql.mjs",
         "migrate:firestore": "npx ts-node --project tsconfig.json scripts/migrate-firestore-to-mysql.ts",
         "migrate:local-cpanel": "npx ts-node --project tsconfig.json scripts/migrate-local-to-cpanel.ts",
+        "test:db-production": "node --env-file=.env.production scripts/test-production-db-connection.mjs",
         "dump:complete": "npx ts-node --project tsconfig.json --require dotenv/config scripts/generate-complete-dump.ts"
     },
     "dependencies": {

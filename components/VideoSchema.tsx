@@ -1,10 +1,10 @@
 import { Video } from "@/types/video";
+import { safeDateISO } from "@/lib/utils";
 
 export default function VideoSchema({ video }: { video: Video }) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kenyantapes.com";
 
-    // Standardize dates
-    const uploadDate = new Date(video.updatedAt || video.createdAt).toISOString();
+    const uploadDate = safeDateISO(video.updatedAt || video.createdAt) || new Date().toISOString();
 
     // Create slug (matching app/sitemap.ts and page.tsx)
     const slug = encodeURIComponent(video.title);

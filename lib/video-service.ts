@@ -3,6 +3,12 @@ import { sql } from "./db";
 import { SearchService } from "./search-service";
 import { Video, VideoInput } from "@/types/video";
 
+function safeDateParse(dateString: string | undefined): number {
+    if (!dateString) return Date.now();
+    const d = new Date(dateString);
+    return isNaN(d.getTime()) ? Date.now() : d.getTime();
+}
+
 export interface PaginatedPageResult<T> {
     data: T[];
     total: number;
@@ -284,7 +290,7 @@ export class VideoService {
                 if (byScore !== 0) return byScore;
                 const byViews = (b.views ?? 0) - (a.views ?? 0);
                 if (byViews !== 0) return byViews;
-                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                return safeDateParse(b.createdAt) - safeDateParse(a.createdAt);
             })
             .slice(0, limit);
     }
@@ -479,7 +485,7 @@ export class VideoService {
                 if (byScore !== 0) return byScore;
                 const byViews = (b.views ?? 0) - (a.views ?? 0);
                 if (byViews !== 0) return byViews;
-                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                return safeDateParse(b.createdAt) - safeDateParse(a.createdAt);
             });
 
         const total = matches.length;

@@ -125,6 +125,13 @@ export function formatViewCount(views: number): string {
     return `${(views / 1_000_000_000).toFixed(1)}B `;
 }
 
+export function safeDateISO(date: any): string | null {
+    if (!date) return null;
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return null;
+    return d.toISOString();
+}
+
 export const scrollToTop = () => {
     if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
