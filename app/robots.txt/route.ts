@@ -97,6 +97,36 @@ export async function GET(request: Request) {
                 crawlDelay: 1,
             },
             {
+                userAgent: "ClaudeBot",
+                allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
+                disallow: [
+                    "/api/",
+                    "/_next/",
+                    "/auth/",
+                    "/signup",
+                    "/login",
+                    "/admin/",
+                    "/dashboard/",
+                ],
+                crawlDelay: 1,
+            },
+            {
+                userAgent: "GPTBot",
+                disallow: ["/", "/_next/", "/api/"],
+            },
+            {
+                userAgent: "CCBot",
+                disallow: ["/", "/_next/", "/api/"],
+            },
+            {
+                userAgent: "Bytespider",
+                disallow: ["/", "/_next/", "/api/"],
+            },
+            {
+                userAgent: "Amazonbot",
+                disallow: ["/", "/_next/", "/api/"],
+            },
+            {
                 userAgent: "Google-Extended",
                 allow: ["/", "/video/*", "/videos/*", "/categories/*", "/search/*", "/tags/*"],
                 disallow: [

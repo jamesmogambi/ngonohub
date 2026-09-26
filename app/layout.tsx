@@ -180,6 +180,41 @@ export default function RootLayout({
                         dangerouslySetInnerHTML={{
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
+                                "@type": "Organization",
+                                name: "Kenya Desires XXX",
+                                url: "https://xxx.kenyadesires.xyz",
+                                logo: "https://xxx.kenyadesires.xyz/logo.png",
+                                description:
+                                    "Premium Kenyan free porn videos and local XXX content from Kenya, Tanzania, Uganda, South Africa, India, USA and Brazil.",
+                                sameAs: [
+                                    "https://xxx.kenyadesires.xyz",
+                                ],
+                                contactPoint: [
+                                    {
+                                        "@type": "ContactPoint",
+                                        contactType: "customer service",
+                                        email: "support@kenyadesires.xyz",
+                                        availableLanguage: ["English", "Swahili"],
+                                    },
+                                ],
+                                areaServed: [
+                                    { "@type": "Country", name: "Kenya" },
+                                    { "@type": "Country", name: "Tanzania" },
+                                    { "@type": "Country", name: "Uganda" },
+                                    { "@type": "Country", name: "South Africa" },
+                                    { "@type": "Country", name: "India" },
+                                    { "@type": "Country", name: "United States" },
+                                    { "@type": "Country", name: "Brazil" },
+                                ],
+                            }),
+                        }}
+
+                    />
+                    <script
+                        type="application/ld+json"
+                        dangerouslySetInnerHTML={{
+                            __html: JSON.stringify({
+                                "@context": "https://schema.org",
                                 "@type": "WebSite",
                                 name: "Kenya Desires XXX",
                                 url: "https://xxx.kenyadesires.xyz",
