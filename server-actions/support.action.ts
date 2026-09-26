@@ -7,7 +7,6 @@ import fs from "fs";
 import path from "path";
 import { revalidatePath } from "next/cache";
 import { revalidateTag } from "next/cache";
-import { unstable_cache } from "next/cache";
 
 const transporter = nodemailer.createTransport({
     service: "gmail",

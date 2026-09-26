@@ -3,46 +3,41 @@
 
 import { sql } from "@/lib/db";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { unstable_cache } from "next/cache";
 
 // ==========================================
-// READ OPERATIONS - Cached
+// READ OPERATIONS
 // ==========================================
 
-export const getComments = unstable_cache(
-    async (videoId: string) => {
-        try {
-            const rows = await sql`
-                SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt"
-                FROM comments
-                WHERE video_id = ${videoId}
-                ORDER BY created_at DESC
-            `;
+export async function getComments(videoId: string) {
+    try {
+        const rows = await sql`
+            SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt"
+            FROM comments
+            WHERE video_id = ${videoId}
+            ORDER BY created_at DESC
+        `;
 
-            const comments = rows.map((row) => ({
-                _id: row.id,
-                id: row.id,
-                userId: row.userId,
-                videoId: row.videoId,
-                text: row.text,
-                likes: row.likes || [],
-                dislikes: row.dislikes || [],
-                createdAt: row.createdAt,
-                updatedAt: row.updatedAt,
-            }));
+        const comments = rows.map((row) => ({
+            _id: row.id,
+            id: row.id,
+            userId: row.userId,
+            videoId: row.videoId,
+            text: row.text,
+            likes: row.likes || [],
+            dislikes: row.dislikes || [],
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
+        }));
 
-            return { success: true, comments };
-        } catch (error: any) {
-            console.error("Error getting comments:", error);
-            return {
-                success: false,
-                error: error.message || "Failed to fetch comments",
-            };
-        }
-    },
-    ["video-comments"],
-    { revalidate: 604800 },
-);
+        return { success: true, comments };
+    } catch (error: any) {
+        console.error("Error getting comments:", error);
+        return {
+            success: false,
+            error: error.message || "Failed to fetch comments",
+        };
+    }
+}
 
 // ==========================================
 // WRITE OPERATIONS - Never cached

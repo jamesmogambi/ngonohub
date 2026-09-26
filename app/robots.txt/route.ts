@@ -1,8 +1,6 @@
 import { MetadataRoute } from "next";
 import { NextResponse } from "next/server";
 
-export const revalidate = 86400;
-
 export async function GET(request: Request) {
     const url = new URL(request.url);
     const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
@@ -306,7 +304,7 @@ export async function GET(request: Request) {
     return new NextResponse(body, {
         headers: {
             "Content-Type": "text/plain",
-            "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+            "Cache-Control": "no-store, max-age=0, must-revalidate",
         },
     });
 }

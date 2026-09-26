@@ -5,8 +5,6 @@ import { VideoService } from "@/lib/video-service";
 import { getAllCategories } from "@/server-actions/category.action";
 import { SearchService } from "@/lib/search-service";
 
-export const revalidate = 86400;
-
 export async function GET(request: Request) {
     const url = new URL(request.url);
     const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
@@ -101,7 +99,7 @@ ${sitemap.map((item) => `  <url>
     return new NextResponse(xml, {
         headers: {
             "Content-Type": "application/xml",
-            "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+            "Cache-Control": "no-store, max-age=0, must-revalidate",
         },
     });
 }

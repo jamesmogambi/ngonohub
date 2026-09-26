@@ -3,7 +3,6 @@
 
 import { sql } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { unstable_cache } from "next/cache";
 
 export interface Playlist {
     id: string;
@@ -46,39 +45,35 @@ export async function createPlaylist({
     }
 }
 
-export const getPlaylistsByUserId = unstable_cache(
-    async (userId: string) => {
-        try {
-            if (!userId) {
-                return { success: false, error: "Missing userId" };
-            }
-
-            const rows = await sql`
-                SELECT id, title, description, user_id AS "userId", videos, created_at AS "createdAt", updated_at AS "updatedAt"
-                FROM playlists
-                WHERE user_id = ${userId}
-                ORDER BY created_at DESC
-            `;
-
-            const playlists = rows.map((row) => ({
-                id: row.id,
-                title: row.title,
-                description: row.description,
-                userId: row.userId,
-                videos: row.videos || [],
-                createdAt: row.createdAt,
-                updatedAt: row.updatedAt,
-            }));
-
-            return { success: true, playlists };
-        } catch (error: any) {
-            console.error("Error fetching playlists:", error);
-            return { success: false, error: error.message || "Failed to fetch playlists" };
+export async function getPlaylistsByUserId(userId: string) {
+    try {
+        if (!userId) {
+            return { success: false, error: "Missing userId" };
         }
-    },
-    ["playlists-by-user"],
-    { revalidate: 604800 },
-);
+
+        const rows = await sql`
+            SELECT id, title, description, user_id AS "userId", videos, created_at AS "createdAt", updated_at AS "updatedAt"
+            FROM playlists
+            WHERE user_id = ${userId}
+            ORDER BY created_at DESC
+        `;
+
+        const playlists = rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            description: row.description,
+            userId: row.userId,
+            videos: row.videos || [],
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
+        }));
+
+        return { success: true, playlists };
+    } catch (error: any) {
+        console.error("Error fetching playlists:", error);
+        return { success: false, error: error.message || "Failed to fetch playlists" };
+    }
+}
 
 export async function addVideoToPlaylist({
     playlistId,

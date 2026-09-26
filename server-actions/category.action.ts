@@ -3,7 +3,6 @@
 
 import { sql } from "@/lib/db";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { unstable_cache } from "next/cache";
 import { Category, CategoryResponse, CategoryInput } from "@/types/category";
 
 function serializeCategory(row: any): Category {
@@ -16,49 +15,41 @@ function serializeCategory(row: any): Category {
     };
 }
 
-export const getAllCategories = unstable_cache(
-    async (): Promise<CategoryResponse> => {
-        try {
-            const rows = await sql`SELECT id, name, thumbnail, created_at AS "createdAt", updated_at AS "updatedAt" FROM categories ORDER BY created_at DESC`;
-            const categories: Category[] = rows.map(serializeCategory);
-            return { success: true, data: categories };
-        } catch (error) {
-            console.error("Error fetching categories from MySQL:", error);
-            return {
-                success: false,
-                error: error instanceof Error ? error.message : "Unknown error",
-            };
-        }
-    },
-    ["all-categories"],
-    { revalidate: 604800 },
-);
+export async function getAllCategories(): Promise<CategoryResponse> {
+    try {
+        const rows = await sql`SELECT id, name, thumbnail, created_at AS "createdAt", updated_at AS "updatedAt" FROM categories ORDER BY created_at DESC`;
+        const categories: Category[] = rows.map(serializeCategory);
+        return { success: true, data: categories };
+    } catch (error) {
+        console.error("Error fetching categories from MySQL:", error);
+        return {
+            success: false,
+            error: error instanceof Error ? error.message : "Unknown error",
+        };
+    }
+}
 
-export const getCategoryById = unstable_cache(
-    async (id: string): Promise<CategoryResponse> => {
-        try {
-            const rows = await sql`
+export async function getCategoryById(id: string): Promise<CategoryResponse> {
+    try {
+        const rows = await sql`
                 SELECT id, name, thumbnail, created_at AS "createdAt", updated_at AS "updatedAt"
                 FROM categories WHERE id = ${id}
             `;
 
-            if (rows.length === 0) {
-                return { success: false, error: "Category not found" };
-            }
-
-            const category = serializeCategory(rows[0]);
-            return { success: true, data: category };
-        } catch (error) {
-            console.error("Error fetching category from MySQL:", error);
-            return {
-                success: false,
-                error: error instanceof Error ? error.message : "Unknown error",
-            };
+        if (rows.length === 0) {
+            return { success: false, error: "Category not found" };
         }
-    },
-    ["category-by-id"],
-    { revalidate: 604800 },
-);
+
+        const category = serializeCategory(rows[0]);
+        return { success: true, data: category };
+    } catch (error) {
+        console.error("Error fetching category from MySQL:", error);
+        return {
+            success: false,
+            error: error instanceof Error ? error.message : "Unknown error",
+        };
+    }
+}
 
 export async function createCategories(
     categoriesInput: CategoryInput[],

@@ -2,8 +2,6 @@
 import { VideoService } from "@/lib/video-service";
 import { NextResponse } from "next/server";
 
-export const revalidate = 86400; // 24 hours
-
 export async function GET(request: Request) {
     const url = new URL(request.url);
     const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
@@ -21,7 +19,7 @@ export async function GET(request: Request) {
                 {
                     headers: {
                         "Content-Type": "application/xml",
-                        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+                        "Cache-Control": "no-store, max-age=0, must-revalidate",
                     },
                 },
             );
@@ -38,7 +36,7 @@ export async function GET(request: Request) {
                 {
                     headers: {
                         "Content-Type": "application/xml",
-                        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+                        "Cache-Control": "no-store, max-age=0, must-revalidate",
                     },
                 },
             );
@@ -94,7 +92,7 @@ ${urlElements}
             {
                 headers: {
                     "Content-Type": "application/xml",
-                    "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+                    "Cache-Control": "no-store, max-age=0, must-revalidate",
                 },
             },
         );
