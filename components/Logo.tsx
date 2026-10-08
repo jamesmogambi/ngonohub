@@ -39,11 +39,11 @@ const Logo = ({ countryCode = "KE" }: { countryCode?: string }) => {
             </div>
             <Link href="/" className="md:flex tracking-tight uppercase text-lg hidden">
                 <div className="text-primary border-r-0 pr-0.5 p-2 border-[5px] border-primary bg-transparent">
-                    <span className="font-black text-xl">xxx</span>
+                    <span className="font-black text-xl">ngono</span>
                 </div>
                 <div className="text-white pl-0.5 border-l-0 p-2 border-[5px] border-white bg-transparent">
                     {/* <span className="font-bold text-lg">{countryName}</span> */}
-                    <span className="font-black text-xl">African</span>
+                    <span className="font-black text-xl">hub</span>
                 </div>
             </Link>
         </div>
