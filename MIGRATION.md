@@ -82,10 +82,10 @@ CPANEL_MYSQL_DATABASE=your_cpanel_db_name
 npm run migrate:firestore
 
 # 2. Generate complete dump (schema + data in one file)
-npm run dump:complete -- --output=./kenyadesires-complete-dump.sql
+npm run dump:complete -- --output=./ngonohub-complete-dump.sql
 
 # 3. Import on cPanel (via phpMyAdmin, MySQL CLI, or cPanel terminal)
-# mysql -h CPANEL_HOST -u CPANEL_USER -p CPANEL_DB < kenyadesires-complete-dump.sql
+# mysql -h CPANEL_HOST -u CPANEL_USER -p CPANEL_DB < ngonohub-complete-dump.sql
 ```
 
 ### Option B: Step-by-Step Migration

@@ -199,7 +199,7 @@ const SupportContactForm = () => {
                             href="mailto:mugambijames96@gmail.com"
                             className="text-[#f43f5e] hover:underline"
                         >
-                            support@kenyadesires.com
+                            support@ngonohub.2bd.net
                         </a>
                     </p>
                 </div>

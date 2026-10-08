@@ -28,25 +28,25 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
     title: {
         default:
-            "Kenya Desires XXX | Best Free HD Porn Videos & Local XXX Content From Kenya, Tanzania, Uganda, South Africa, India, USA, Brazil",
-        template: "%s | Kenya Desires XXX",
+            "NgonoHub | Best Free HD Porn Videos & Local XXX Content From Kenya, Tanzania, Uganda, South Africa, India, USA, Brazil",
+        template: "%s | NgonoHub",
     },
     description: getGlobalDescription(),
-    metadataBase: new URL("https://xxx.kenyadesires.xyz"),
+    metadataBase: new URL("https://ngonohub.2bd.net"),
     alternates: {
         canonical: "/",
     },
     openGraph: {
-        title: "Kenya Desires XXX - Best Free Porn Videos & Local Content",
+        title: "NgonoHub - Best Free Porn Videos & Local Content",
         description: getGlobalOgDescription(),
-        url: "https://xxx.kenyadesires.xyz",
-        siteName: "Kenya Desires XXX",
+        url: "https://ngonohub.2bd.net",
+        siteName: "NgonoHub",
         images: [
             {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Kenya Desires XXX - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil",
+                alt: "NgonoHub - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil",
                 type: "image/jpeg",
             },
         ],
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
         type: "website",
         videos: [
             {
-                url: "https://xxx.kenyadesires.xyz/og-video.mp4",
+                url: "https://ngonohub.2bd.net/og-video.mp4",
                 width: 1280,
                 height: 720,
             },
@@ -62,13 +62,13 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        site: "@kenyadesires",
-        creator: "@kenyadesires",
-        title: "Kenya Desires XXX - Best Free Porn Videos & Local Content",
+        site: "@NgonoHub",
+        creator: "@NgonoHub",
+        title: "NgonoHub - Best Free Porn Videos & Local Content",
         description: getGlobalOgDescription(),
         images: {
             url: "/opengraph-image.jpg",
-            alt: "Kenya Desires XXX - Premium Free Porn Videos",
+            alt: "NgonoHub - Premium Free Porn Videos",
         },
     },
     robots: {
@@ -91,13 +91,13 @@ export const metadata: Metadata = {
     },
     keywords: getAllKeywords(),
     category: "free porn entertainment",
-    authors: [{ name: "KenyaDesires" }],
-    creator: "Kenya Desires",
-    publisher: "Kenya Desires",
+    authors: [{ name: "NgonoHub" }],
+    creator: "NgonoHub",
+    publisher: "NgonoHub",
     // themeColor: "#ff0000",
     appleWebApp: {
         capable: true,
-        title: "Kenya Desires XXX",
+        title: "NgonoHub",
         statusBarStyle: "black-translucent",
     },
     manifest: "/manifest.json",
@@ -175,25 +175,25 @@ export default function RootLayout({
                     {/* ============================================
                         JSON-LD SCHEMA - Critical for AI understanding
                         ============================================ */}
-                    <script
+<script
                         type="application/ld+json"
                         dangerouslySetInnerHTML={{
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "Organization",
-                                name: "Kenya Desires XXX",
-                                url: "https://xxx.kenyadesires.xyz",
-                                logo: "https://xxx.kenyadesires.xyz/logo.png",
+                                name: "NgonoHub",
+                                url: "https://ngonohub.2bd.net",
+                                logo: "https://ngonohub.2bd.net/logo.png",
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content from Kenya, Tanzania, Uganda, South Africa, India, USA and Brazil.",
                                 sameAs: [
-                                    "https://xxx.kenyadesires.xyz",
+                                    "https://ngonohub.2bd.net",
                                 ],
                                 contactPoint: [
                                     {
                                         "@type": "ContactPoint",
                                         contactType: "customer service",
-                                        email: "support@kenyadesires.xyz",
+                                        email: "support@ngonohub.2bd.net",
                                         availableLanguage: ["English", "Swahili"],
                                     },
                                 ],
@@ -208,7 +208,6 @@ export default function RootLayout({
                                 ],
                             }),
                         }}
-
                     />
                     <script
                         type="application/ld+json"
@@ -216,13 +215,13 @@ export default function RootLayout({
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "WebSite",
-                                name: "Kenya Desires XXX",
-                                url: "https://xxx.kenyadesires.xyz",
+                                name: "NgonoHub",
+                                url: "https://ngonohub.2bd.net",
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content",
                                 potentialAction: {
                                     "@type": "SearchAction",
-                                    target: "https://xxx.kenyadesires.xyz/search?q={search_term_string}",
+                                    target: "https://ngonohub.2bd.net/search?q={search_term_string}",
                                     "query-input": "required name=search_term_string",
                                 },
                                 isFamilyFriendly: true,
@@ -232,7 +231,7 @@ export default function RootLayout({
                                 },
                                 inLanguage: "en",
                                 sameAs: [
-                                    "https://twitter.com/kenyadesires",
+                                    "https://twitter.com/NgonoHub",
                                     // Add your social media URLs here
                                 ],
                             }),
@@ -246,7 +245,7 @@ export default function RootLayout({
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "CollectionPage",
-                                name: "Kenya Desires XXX Video Collection",
+                                name: "NgonoHub Video Collection",
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content",
                                 about: {
@@ -258,8 +257,8 @@ export default function RootLayout({
                                     name: "Kenyan Free Porn Videos",
                                     description: "Exclusive Kenyan free porn content in HD",
                                     thumbnailUrl:
-                                        "https://xxx.kenyadesires.xyz/opengraph-image.jpg",
-                                    contentUrl: "https://xxx.kenyadesires.xyz",
+                                        "https://ngonohub.2bd.net/opengraph-image.jpg",
+                                    contentUrl: "https://ngonohub.2bd.net",
                                     uploadDate: new Date().toISOString(),
                                     duration: "PT10M",
                                 },

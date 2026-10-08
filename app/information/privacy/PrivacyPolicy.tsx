@@ -81,7 +81,7 @@ const PrivacyPolicy = () => {
                         <span className="text-primary">
                             <Link href="/">
                                 {" "}
-                                {"  "}kenyantapes.com{"   "}
+                                {"  "}ngonohub.2bd.net{"   "}
                             </Link>
                         </span>
                         (hereinafter “Website”) and is the controller of the information collected
@@ -342,7 +342,7 @@ const PrivacyPolicy = () => {
                     </li>
                     <li>
                         If you have questions about our data retentions, please send us an e-mail at{" "}
-                        <span className="text-primary">support@kenyadesires.com</span>
+                        <span className="text-primary">support@ngonohub.2bd.net</span>
                     </li>
                     <li>
                         The period for which we keep your Personal Data that is necessary for
@@ -443,7 +443,7 @@ const PrivacyPolicy = () => {
                 </p>
                 <p className="mt-2">
                     You may, at any time, send us an e-mail at{" "}
-                    <span className="text-primary">support@kenyadesires.com</span> to find out your
+                    <span className="text-primary">support@ngonohub.2bd.net</span> to find out your
                     above rights in accordance with the applicable legal requirements and
                     limitations. If you are located in the EU, you have a right to submit a
                     complaint with your local data protection authority.
@@ -461,7 +461,7 @@ const PrivacyPolicy = () => {
                 <p>
                     We regularly review our compliance with this privacy policy. Please feel free to
                     send any questions regarding this privacy policy by contacting us through this
-                    Website at <span className="text-primary">support@kenyadesires.com</span> . When
+                    Website at <span className="text-primary">support@ngonohub.2bd.net</span> . When
                     we receive a formal written complaint, it is our policy to contact the
                     complaining party. We will cooperate with the appropriate regulatory
                     authorities, including local data protection authorities, to resolve any
@@ -485,7 +485,7 @@ const PrivacyPolicy = () => {
                     Our Website is not directed to persons under the age of 18 and we do not
                     knowingly collect Personal Information from minors. If you become aware that
                     your child has provided us with Personal Information, please contact us at{" "}
-                    <span className="text-primary">support@kenyadesires.com</span> . If we become
+                    <span className="text-primary">support@ngonohub.2bd.net</span> . If we become
                     aware that a minor has provided us with Personal Information, we remove such
                     information and terminate that person’s account.
                 </p>
@@ -504,7 +504,7 @@ const PrivacyPolicy = () => {
                 <h6 className="my-4 text-white text-base font-medium">Contact Information</h6>
                 <p>
                     If you have any questions about this privacy policy, please contact us at{" "}
-                    <span className="text-primary">support@kenyadesires.com</span> .
+                    <span className="text-primary">support@ngonohub.2bd.net</span> .
                 </p>
             </section>
         </article>

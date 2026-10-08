@@ -44,7 +44,7 @@ async function generateSchemaAndData(outputFile: string) {
 
   // 1. Add header
   sql += `-- ================================================================\n`;
-  sql += `-- Complete MySQL Dump: Schema + Data for kenyadesires\n`;
+  sql += `-- Complete MySQL Dump: Schema + Data for ngonohub\n`;
   sql += `-- Generated: ${new Date().toISOString()}\n`;
   sql += `-- Source: Local MySQL (${process.env.MYSQL_DATABASE})\n`;
   sql += `-- Target: cPanel MySQL\n`;
@@ -123,7 +123,7 @@ async function main() {
   const args = process.argv.slice(2);
   const outputFile = args.find((a) => a.startsWith("--output="))
     ? args.find((a) => a.startsWith("--output="))!.split("=")[1]
-    : "./kenyadesires-complete-dump.sql";
+    : "./ngonohub-complete-dump.sql";
 
   await generateSchemaAndData(outputFile);
 }

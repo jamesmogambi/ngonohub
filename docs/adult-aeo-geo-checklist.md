@@ -1,7 +1,7 @@
 # AEO / GEO Checklist — Adult Site
 
-Project: Kenya Desires XXX
-Domain: https://xxx.kenyadesires.xyz
+Project: NgonoHub
+Domain: https://ngonohub.2bd.net
 Content type: Video tube (free porn videos, local African content)
 Tech stack: Next.js 15.2.8 + MySQL
 
@@ -20,8 +20,8 @@ Tech stack: Next.js 15.2.8 + MySQL
 - [x] **Bytespider** blocked (training-only)
 - [x] **Amazonbot** blocked (training-only)
 - [x] Age gate does NOT block Googlebot (verified in production)
-- [ ] TODO: `curl -A "Googlebot" https://xxx.kenyadesires.xyz/ -I` (verify noindex absent)
-- [ ] TODO: `curl -A "PerplexityBot" https://xxx.kenyadesires.xyz/ -I` (verify 200 OK)
+- [ ] TODO: `curl -A "Googlebot" https://ngonohub.2bd.net/ -I` (verify noindex absent)
+- [ ] TODO: `curl -A "PerplexityBot" https://ngonohub.2bd.net/ -I` (verify 200 OK)
 
 ## Phase 2 — Technical Foundation
 - [x] **VideoObject schema** — implemented in `components/VideoSchema.tsx` for all video pages
@@ -40,7 +40,7 @@ Tech stack: Next.js 15.2.8 + MySQL
 - [ ] TODO: Verify no `noindex` tags on video/category pages (curl check)
 
 ## Phase 3 — On-Page AEO (Adult-Specific)
-- [x] Title tags include content type + category + brand (e.g., "X Porn Videos | Kenya Desires XXX")
+- [x] Title tags include content type + category + brand (e.g., "X Porn Videos | NgonoHub")
 - [x] Meta descriptions set expectations accurately
 - [x] H1 tags match search intent on video/categories pages
 - [ ] TODO: Verify internal linking: Category → Tag → Video (deep linking)

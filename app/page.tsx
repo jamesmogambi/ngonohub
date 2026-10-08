@@ -7,20 +7,20 @@ import { Flame, Clock, TrendingUp, Sparkles } from "lucide-react";
 import { getAllKeywords, getGlobalDescription, getGlobalOgDescription } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-    title: "Kenya Desires XXX - Best Free Porn Videos & Local XXX Content",
+    title: "NgonoHub - Best Free Porn Videos & Local XXX Content",
     description: getGlobalDescription(),
     keywords: getAllKeywords(),
     openGraph: {
-        title: "Kenya Desires XXX - Free Porn Videos & Local XXX Content",
+        title: "NgonoHub - Free Porn Videos & Local XXX Content",
         description: getGlobalOgDescription(),
-        url: "https://xxx.kenyadesires.com",
-        siteName: "Kenya Desires XXX",
+        url: "https://ngonohub.2bd.net",
+        siteName: "NgonoHub",
         images: [
             {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Kenya Desires XXX - Free Porn Videos & Local XXX Content",
+                alt: "NgonoHub - Free Porn Videos & Local XXX Content",
             },
         ],
         locale: "en_US",
@@ -28,10 +28,10 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "Kenya Desires XXX - Free Porn Videos & Local XXX Content",
+        title: "NgonoHub - Free Porn Videos & Local XXX Content",
         description: getGlobalOgDescription(),
         images: ["/opengraph-image.jpg"],
-        creator: "@kenyadesires",
+        creator: "@NgonoHub",
     },
 };
 
@@ -42,7 +42,7 @@ export default function Home() {
             {/* <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary/20 via-purple-900/30 to-primary/20 p-8 border border-primary/20">
                 <div className="relative z-10">
                     <h1 className="text-2xl md:text-3xl font-medium text-white mb-2">
-                        Welcome to <span className="text-primary">Kenya Desires XXX</span>
+                        Welcome to <span className="text-primary">NgonoHub</span>
                     </h1>
                     <p className="text-gray-300 text-sm md:text-base max-w-2xl">
                         Discover the best Kenyan Porn videos, exclusive local content, and premium

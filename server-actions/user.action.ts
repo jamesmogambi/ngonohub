@@ -28,7 +28,7 @@ async function sendWelcomeEmail(username: string, email: string): Promise<void> 
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: email,
-            subject: "Welcome to Kenya Desires XXX!",
+            subject: "Welcome to NgonoHub!",
             html: template,
         };
 

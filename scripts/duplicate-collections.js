@@ -55,7 +55,7 @@ function normalizePrivateKey(key) {
     return key.replace(/\\n/g, "\n").replace(/"/g, "");
 }
 
-// firebase-adminsdk-fbsvc@xxx-kenyadesires.iam.gserviceaccount.com  ->  xxx-kenyadesires
+// firebase-adminsdk-fbsvc@ngonohub.iam.gserviceaccount.com  ->  ngonohub
 function projectFromClientEmail(clientEmail) {
     const after = clientEmail && clientEmail.split("@")[1];
     return after ? after.split(".")[0] : undefined;

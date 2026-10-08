@@ -56,7 +56,7 @@ export async function GET(request: Request) {
                         ? `https://stream.mux.com/${video.muxPlaybackId}.m3u8`
                         : "";
 
-                    const description = `Watch ${video.title} - Exclusive Kenyan adult content on Kenya Desires XXX.`;
+                    const description = `Watch ${video.title} - Exclusive Kenyan adult content on NgonoHub.`;
 
                     return `  <url>
     <loc>${escapeXml(videoUrl)}</loc>
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
       <video:requires_subscription>no</video:requires_subscription>
       <video:tag>Kenyan adult videos</video:tag>
       <video:tag>Kenya XXX</video:tag>
-      <video:uploader>Kenya Desires XXX</video:uploader>
+      <video:uploader>NgonoHub</video:uploader>
       <video:live>no</video:live>
     </video:video>
   </url>`;
