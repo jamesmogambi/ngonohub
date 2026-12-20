@@ -92,6 +92,24 @@ NgonoHub is a Next.js application using **shadcn/ui** (New York style) with **Ta
 - Base layer applies `border-border` and `outline-ring/50` to all elements; `body` uses `bg-background text-foreground`.
 - Logo branding uses `text-primary` with `border-[5px] border-primary` outlines and `font-black` weight.
 
+## Branding Assets
+
+New branding files live in `public/branding/` and are copied to `public/` root for conventional serving:
+
+| Asset | Path |
+|-------|------|
+| Favicon (ICO) | `/favicon.ico` |
+| Favicon 16x16 | `/favicon-16x16.png` |
+| Favicon 32x32 | `/favicon-32x32.png` |
+| Apple touch icon | `/apple-touch-icon.png` |
+| Logo (PNG) | `/logo.png` |
+| Logo (SVG) | `/logo.svg` |
+| Logo on purple (PNG) | `/logo-on-purple.png` |
+| Logo on purple (SVG) | `/logo-on-purple.svg` |
+| Icon (SVG) | `/icon.svg` |
+
+The `Logo` component (`components/Logo.tsx`) renders `/logo.svg`. The root layout (`app/layout.tsx`) references the favicon and apple-touch-icon at their standard root paths. The JSON-LD Organization schema points `logo` to `/logo.png`.
+
 ## File Locations
 
 - Theme tokens: `app/globals.css`
@@ -100,3 +118,4 @@ NgonoHub is a Next.js application using **shadcn/ui** (New York style) with **Ta
 - Utility helpers: `lib/utils.ts`
 - UI components: `components/ui/`
 - App layout: `app/layout.tsx`
+- Logo component: `components/Logo.tsx`
