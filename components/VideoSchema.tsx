@@ -1,5 +1,5 @@
 import { Video } from "@/types/video";
-import { safeDateISO } from "@/lib/utils";
+import { safeDateISO, formatVideoSlug } from "@/lib/utils";
 import { getBaseUrl } from "@/lib/metadata";
 
 export default function VideoSchema({ video }: { video: Video }) {
@@ -7,8 +7,8 @@ export default function VideoSchema({ video }: { video: Video }) {
 
     const uploadDate = safeDateISO(video.updatedAt || video.createdAt) || new Date().toISOString();
 
-    // Create slug (matching app/sitemap.ts and page.tsx)
-    const slug = encodeURIComponent(video.title);
+    // Create slug (matching the canonical page URL used by links)
+    const slug = formatVideoSlug(video.title);
     const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
 
     // Mux playback URL

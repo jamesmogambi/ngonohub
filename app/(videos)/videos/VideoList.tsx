@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import VideoThumbnail from "./VideoThumbnail";
 import EmptyList from "@/components/EmptyList";
 import { Video } from "@/types/video";
+import { formatVideoSlug } from "@/lib/utils";
 
 interface Prop {
     videos: Video[];
@@ -29,7 +30,7 @@ const VideoList = ({ videos }: Prop) => {
                         itemListElement: videos.map((video, index) => ({
                             "@type": "ListItem",
                             position: index,
-                            url: `https://ngonohub.site/video/${video.videoId}/${encodeURIComponent(video.title)}`,
+                            url: `https://ngonohub.site/video/${video.videoId}/${formatVideoSlug(video.title)}`,
                             name: video.title,
                         })),
                     }),

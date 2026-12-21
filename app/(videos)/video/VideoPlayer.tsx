@@ -250,7 +250,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
         () =>
             tags?.map((tag: string, i: number) => (
                 <Link
-                    href={`/tag/${convertToHyphenated(tag)}`}
+                    href={`/tags/${convertToHyphenated(tag)}`}
                     className="bg-purple-dark text-[14px] px-3 py-1.5 text-light hover:bg-primary hover:text-white transition-colors duration-200"
                     key={i}
                     prefetch={false}

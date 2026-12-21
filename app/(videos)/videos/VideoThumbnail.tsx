@@ -2,8 +2,7 @@
 import {
     capitalizeFirstLetter,
     cn,
-    convertToHyphenated,
-    formatMetaDataTitle,
+    formatVideoSlug,
     formatSlugToTitle,
     formatViewCount,
     getLikePercentage,
@@ -62,9 +61,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     index = 0,
 }) => {
     const { duration, title, views, likes, dislikes, muxPlaybackId, videoId, createdAt } = video;
-
     const { user } = useUser();
-    const slugName = convertToHyphenated(title);
     const [isHovered, setIsHovered] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
     const [imageError, setImageError] = useState(false);
@@ -115,8 +112,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     );
 
     const videoUrl = useMemo(
-        () => `/video/${videoId}/${formatMetaDataTitle(slugName)}/`,
-        [videoId, slugName],
+        () => `/video/${videoId}/${formatVideoSlug(title)}`,
+        [videoId, title],
     );
 
     // Check if video is new

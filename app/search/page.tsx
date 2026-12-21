@@ -3,6 +3,7 @@ import { searchVideosByPage } from "@/server-actions/video.action";
 import VideoList from "../(videos)/videos/VideoList";
 import Paginator from "@/components/Paginator";
 import { Metadata } from "next";
+import { SITE_NAME } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,15 @@ export async function generateMetadata({ searchParams }: Prop): Promise<Metadata
     const params = await searchParams;
     const query = params?.q || "";
     return {
-        title: query ? `${query} - Search Results | NgonoHub` : "Search | NgonoHub",
+        title: query ? `${query} - Search Results | ${SITE_NAME}` : `Search | ${SITE_NAME}`,
         description: query
-            ? `Search results for "${query}" - Watch the best Kenyan porn videos matching your query on NgonoHub.`
-            : "Search for Kenyan porn videos and local XXX content on NgonoHub.",
+            ? `Search results for "${query}" - Watch the best Kenyan porn videos matching your query on ${SITE_NAME}.`
+            : `Search for Kenyan porn videos and local XXX content on ${SITE_NAME}.`,
+        // Search result pages are parameter-based and should not be indexed
+        robots: {
+            index: false,
+            follow: false,
+        },
     };
 }
 

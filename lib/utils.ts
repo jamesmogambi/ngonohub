@@ -21,6 +21,13 @@ export function formatSlugToTitle(slug: string) {
 // formatSlugToTitle('big-ass-porn') => "Big Ass Porn"
 // formatSlugToTitle('african porn videos') => "African Porn Videos"
 
+export function formatVideoSlug(title: string): string {
+    return formatMetaDataTitle(convertToHyphenated(title || ""));
+}
+
+// Example usage:
+// formatVideoSlug("My Video _HD.mp4") -> "my-video-(hd)"
+
 export function getFirstLetterUppercase(text: string): string {
     if (!text) return "";
     return text.charAt(0).toUpperCase();

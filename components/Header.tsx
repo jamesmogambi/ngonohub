@@ -91,7 +91,7 @@ const Header = () => {
     return (
         <>
             <header className="w-full hidden lg:flex items-center justify-between">
-                <Logo countryCode={userCountry}/>
+                <Logo />
 
                 <div className="flex items-center gap-3">
                     <DropdownMenu>

@@ -1,6 +1,7 @@
 // app/sitemap-video.xml/route.ts
 import { VideoService } from "@/lib/video-service";
 import { NextResponse } from "next/server";
+import { formatVideoSlug } from "@/lib/utils";
 
 export async function GET(request: Request) {
     const url = new URL(request.url);
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
                 try {
                     const publishDate = safeDateISO(video.updatedAt || video.createdAt || new Date());
                     const durationInSeconds = Math.floor(video.muxDuration || 0);
-                    const slug = encodeURIComponent(video.title);
+                    const slug = formatVideoSlug(video.title);
                     const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
                     const thumbnailUrl = video.muxPlaybackId
                         ? `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?width=640&height=360&fit_mode=smartcrop`
