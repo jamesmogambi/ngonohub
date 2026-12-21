@@ -103,7 +103,7 @@ const StatButton = React.memo(
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild={asChild}>{content}</TooltipTrigger>
-                    <TooltipContent className="bg-primary text-white border-primary">
+                    <TooltipContent>
                         <p>{tooltip}</p>
                     </TooltipContent>
                 </Tooltip>
@@ -115,7 +115,7 @@ const StatButton = React.memo(
 StatButton.displayName = "StatButton";
 
 const VideoPlayer = ({ className, children, video }: Prop) => {
-    const { id, views, tags, likes, dislikes, title, createdAt } = video;
+    const { id, tags, categories, duration, likes, dislikes, title, createdAt } = video;
 
     const { userId } = useAuth();
     const [loading, setLoading] = useState(false);
@@ -124,7 +124,6 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
     const router = useRouter();
 
     // Memoize formatted values
-    const formattedViews = useMemo(() => formatLargeNumber(views), [views]);
     const formattedLikes = useMemo(() => formatLargeNumber(likes), [likes]);
     const formattedDislikes = useMemo(() => formatLargeNumber(dislikes), [dislikes]);
     const formattedTimeAgo = useMemo(() => timeAgo(createdAt.toString()), [createdAt]);
@@ -251,7 +250,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
         () =>
             tags?.map((tag: string, i: number) => (
                 <Link
-                    href={`/tag/${convertToHyphenated(tag)}`}
+                    href={`/tags/${convertToHyphenated(tag)}`}
                     className="bg-purple-dark text-[14px] px-3 py-1.5 text-light hover:bg-primary hover:text-white transition-colors duration-200"
                     key={i}
                     prefetch={false}
@@ -260,6 +259,22 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                 </Link>
             )),
         [tags],
+    );
+
+    // Memoize categories
+    const categoryElements = useMemo(
+        () =>
+            categories?.map((category: string, i: number) => (
+                <Link
+                    href={`/categories/${convertToHyphenated(category)}`}
+                    className="bg-purple-dark text-clip overflow-hidden whitespace-nowrap text-[14px] p-3 py-2 text-light hover:bg-primary hover:text-white transition-colors duration-200"
+                    key={i}
+                    prefetch={false}
+                >
+                    {formatSlugToTitle(category)}
+                </Link>
+            )),
+        [categories],
     );
 
     if (!video) return null;
@@ -273,10 +288,10 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                 {/* Video Info Section */}
                 <div className="flex mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
                     <div>
-                        <h2 className="text-lg">{metaTitle}</h2>
+                        <h1 className="lg:text-lg  line-clamp-2 ">{metaTitle}</h1>
                         <div className="flex text-light">
                             <span className="flex text-sm items-center">
-                                <span className="text-[12px]">{formattedViews} Views</span>
+                                <span className="text-[12px]">{duration || "—"}</span>
                                 <Dot className="h-7 w-7" />
                             </span>
                             <span className="flex text-sm items-center">
@@ -317,7 +332,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                                                 </div>
                                             </DialogTrigger>
                                         </TooltipTrigger>
-                                        <TooltipContent className="bg-primary text-white border-primary">
+                                        <TooltipContent>
                                             <p>Add To</p>
                                         </TooltipContent>
                                     </Tooltip>
@@ -373,6 +388,14 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                         </div>
                     </div>
                 </div>
+
+                {/* Categories Section */}
+                {categoryElements && categoryElements.length > 0 && (
+                    <div className="w-full md:max-w-2/3 p-3 flex -mt-3 flex-row flex-wrap items-center gap-3">
+                        {/* <span className="text-[13px] text-light font-semibold">Categories:</span> */}
+                        {categoryElements}
+                    </div>
+                )}
 
                 {/* Tags Section */}
                 <div className="flex py-5 w-full p-3 flex-row flex-wrap gap-3">{tagElements}</div>

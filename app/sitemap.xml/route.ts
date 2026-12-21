@@ -1,19 +1,17 @@
-export const revalidate = 86400; // regenerate once per day
 import { MetadataRoute } from "next";
-import { convertToHyphenated } from "@/lib/utils";
+import { NextResponse } from "next/server";
+import { convertToHyphenated, safeDateISO, formatVideoSlug } from "@/lib/utils";
 import { VideoService } from "@/lib/video-service";
 import { getAllCategories } from "@/server-actions/category.action";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl =
-        process.env.NODE_ENV === "development"
-            ? "http://localhost:3000"
-            : "https://xxx.kenyadesires.com";
+export async function GET(request: Request) {
+    const url = new URL(request.url);
+    const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
+    const proto = request.headers.get("x-forwarded-proto") || url.protocol.replace(/:$/, "");
+    const baseUrl = `${proto}://${host}`;
 
-    // Fetch all videos from Firestore
     const videos = await VideoService.getAllVideosForSitemap();
 
-    // Static URLs
     const staticUrls: MetadataRoute.Sitemap = [
         {
             url: baseUrl,
@@ -47,42 +45,61 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ];
 
-    // Video URLs - properly sanitized
     const videoUrls: MetadataRoute.Sitemap = videos.map((video: any) => {
-        // Create a URL-safe slug from the title
-        const slug = encodeURIComponent(video.title);
-
+        const slug = formatVideoSlug(video.title);
         return {
             url: `${baseUrl}/video/${video.videoId}/${slug}`,
-            lastModified: new Date(video.updatedAt || video.createdAt),
+            lastModified: safeDateISO(video.updatedAt || video.createdAt) || new Date().toISOString(),
             changeFrequency: "daily",
             priority: 0.8,
         };
     });
 
-    // Fetch all categories from Firestore
     const categoriesRes = await getAllCategories();
     const categories = categoriesRes.success ? categoriesRes.data || [] : [];
 
-    // Category URLs - Main category pages
     const categoryUrls: MetadataRoute.Sitemap = (
         Array.isArray(categories) ? categories : [categories]
     ).map((category: any) => {
-        // Create a URL-safe slug from the category name
         const categorySlug = encodeURIComponent(convertToHyphenated(category.name));
-
         return {
             url: `${baseUrl}/categories/${categorySlug}`,
-            lastModified: new Date(category.updatedAt || category.createdAt),
+            lastModified: safeDateISO(category.updatedAt || category.createdAt) || new Date().toISOString(),
             changeFrequency: "weekly",
             priority: 0.7,
         };
     });
 
-    return [
+    const sitemap = [
         ...staticUrls,
         ...videoUrls,
         ...categoryUrls,
-        // ...categoryPaginatedUrls,
     ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map((item) => `  <url>
+    <loc>${escapeXml(item.url)}</loc>
+    <lastmod>${safeDateISO(item.lastModified) || new Date().toISOString()}</lastmod>
+    <changefreq>${item.changeFrequency}</changefreq>
+    <priority>${item.priority}</priority>
+  </url>`).join("\n")}
+</urlset>`;
+
+    return new NextResponse(xml, {
+        headers: {
+            "Content-Type": "application/xml",
+            "Cache-Control": "no-store, max-age=0, must-revalidate",
+        },
+    });
+}
+
+function escapeXml(unsafe: string): string {
+    if (!unsafe) return "";
+    return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
 }

@@ -12,10 +12,9 @@ interface Prop {
         name: string;
     };
     className?: string;
-    key?: string;
 }
 
-const CategoryItem = ({ category, className, key }: Prop) => {
+const CategoryItem = ({ category, className }: Prop) => {
     const { name, thumbnail } = category;
     console.log("category thumbnail", thumbnail);
 

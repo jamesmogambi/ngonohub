@@ -10,6 +10,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import React, { Suspense } from "react";
 import ScrollToTop from "@/components/ScrollToTop";
+import { getAllKeywords, getGlobalDescription, getGlobalOgDescription, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -26,27 +27,25 @@ const geistMono = Geist_Mono({
 // ============================================
 export const metadata: Metadata = {
     title: {
-        default: "Kenya Desires XXX | Best Kenyan Free Porn Videos & Local XXX Content",
-        template: "%s | Kenya Desires XXX",
+        default: `${SITE_NAME} | Best Free HD Porn Videos & Local XXX Content From Kenya, Tanzania, Uganda, South Africa, India, USA, Brazil`,
+        template: "%s | " + SITE_NAME,
     },
-    description:
-        "Watch the best Kenyan free porn videos, exclusive local XXX content, and premium African porn. High-quality HD videos from Kenya and across East Africa. Updated daily.",
-    metadataBase: new URL("https://xxx.kenyadesires.com"),
+    description: getGlobalDescription(),
+    metadataBase: new URL(getBaseUrl()),
     alternates: {
         canonical: "/",
     },
     openGraph: {
-        title: "Kenya Desires XXX - Best Kenyan Free Porn Videos & Local Content",
-        description:
-            "Watch exclusive Kenyan free porn content, local XXX videos, and premium African porn in HD quality. Updated daily with fresh content.",
-        url: "https://xxx.kenyadesires.com",
-        siteName: "Kenya Desires XXX",
+        title: `${SITE_NAME} - Best Free Porn Videos & Local Content`,
+        description: getGlobalOgDescription(),
+        url: getBaseUrl(),
+        siteName: SITE_NAME,
         images: [
             {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Kenya Desires XXX - Premium Kenyan Free Porn Videos",
+                alt: `${SITE_NAME} - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil`,
                 type: "image/jpeg",
             },
         ],
@@ -54,7 +53,7 @@ export const metadata: Metadata = {
         type: "website",
         videos: [
             {
-                url: "https://xxx.kenyadesires.com/og-video.mp4",
+                url: `${getBaseUrl()}/og-video.mp4`,
                 width: 1280,
                 height: 720,
             },
@@ -62,14 +61,13 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        site: "@kenyadesires",
-        creator: "@kenyadesires",
-        title: "Kenya Desires XXX - Best Kenyan Free Porn Videos & Local Content",
-        description:
-            "Watch exclusive Kenyan free porn content, local XXX videos, and premium African porn in HD quality.",
+        site: "@" + SITE_NAME,
+        creator: "@" + SITE_NAME,
+        title: `${SITE_NAME} - Best Free Porn Videos & Local Content`,
+        description: getGlobalOgDescription(),
         images: {
             url: "/opengraph-image.jpg",
-            alt: "Kenya Desires XXX - Premium Kenyan Free Porn Videos",
+            alt: `${SITE_NAME} - Premium Free Porn Videos`,
         },
     },
     robots: {
@@ -90,31 +88,15 @@ export const metadata: Metadata = {
     verification: {
         google: "google-site-verification-placeholder",
     },
-    keywords: [
-        "Kenyan porn",
-        "Kenya free porn videos",
-        "African XXX",
-        "local Kenyan content",
-        "Kenya desires",
-        "African porn videos",
-        "Kenyan sex videos",
-        "East African free porn content",
-        "Kenya leaks",
-        "Nairobi free porn videos",
-        "Mombasa XXX",
-        "Kenyan amateur porn",
-        "African free porn entertainment",
-        "Kenya HD videos",
-        "local Kenyan sex videos",
-    ],
+    keywords: getAllKeywords(),
     category: "free porn entertainment",
-    authors: [{ name: "Kenya Desires" }],
-    creator: "Kenya Desires",
-    publisher: "Kenya Desires",
+    authors: [{ name: SITE_NAME }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
     // themeColor: "#ff0000",
     appleWebApp: {
         capable: true,
-        title: "Kenya Desires XXX",
+        title: "NgonoHub",
         statusBarStyle: "black-translucent",
     },
     manifest: "/manifest.json",
@@ -125,7 +107,6 @@ export const metadata: Metadata = {
         "AI-Crawler-Access": "allow",
         "Content-Type": "video platform",
         "free-porn-content": "true",
-        rating: "R-18",
     },
 };
 
@@ -150,14 +131,16 @@ export default function RootLayout({
                     <link rel="dns-prefetch" href="https://cdn.sanity.io" />
 
                     {/* ============================================
-                        DYNAMIC FAVICON - Next.js will use app/icon.tsx
+                        FAVICON
+                        Static /favicon.ico + PNGs (reliable + legacy browsers).
+                        app/icon.tsx also provides a dynamic fallback link.
                         ============================================ */}
-                    {/* Next.js automatically handles /icon.tsx for modern browsers */}
-                    {/* Fallback for older browsers */}
                     <link rel="icon" href="/favicon.ico" sizes="any" />
+                    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+                    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
 
                     {/* Apple Touch Icon - iOS devices */}
-                    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+                    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
                     {/* Android Chrome - uses manifest.json */}
                     <link rel="manifest" href="/manifest.json" />
@@ -165,8 +148,7 @@ export default function RootLayout({
                     {/* ============================================
                         ADDITIONAL META TAGS - AI & Search
                         ============================================ */}
-                    {/* Content rating for AI categorization */}
-                    <meta name="rating" content="free porn" />
+                    {/* Content distribution */}
                     <meta name="distribution" content="global" />
                     <meta
                         name="robots"
@@ -192,31 +174,62 @@ export default function RootLayout({
                     {/* ============================================
                         JSON-LD SCHEMA - Critical for AI understanding
                         ============================================ */}
+<script
+                        type="application/ld+json"
+                        dangerouslySetInnerHTML={{
+                            __html: JSON.stringify({
+                                "@context": "https://schema.org",
+                                "@type": "Organization",
+                                name: SITE_NAME,
+                                url: getBaseUrl(),
+                                logo: `${getBaseUrl()}/logo.png`,
+                                description:
+                                    "Premium Kenyan free porn videos and local XXX content from Kenya, Tanzania, Uganda, South Africa, India, USA and Brazil.",
+                                sameAs: [
+                                    `${getBaseUrl()}`,
+                                ],
+                                contactPoint: [
+                                    {
+                                        "@type": "ContactPoint",
+                                        contactType: "customer service",
+                                        email: "support@ngonohub.site",
+                                        availableLanguage: ["English", "Swahili"],
+                                    },
+                                ],
+                                areaServed: [
+                                    { "@type": "Country", name: "Kenya" },
+                                    { "@type": "Country", name: "Tanzania" },
+                                    { "@type": "Country", name: "Uganda" },
+                                    { "@type": "Country", name: "South Africa" },
+                                    { "@type": "Country", name: "India" },
+                                    { "@type": "Country", name: "United States" },
+                                    { "@type": "Country", name: "Brazil" },
+                                ],
+                            }),
+                        }}
+                    />
                     <script
                         type="application/ld+json"
                         dangerouslySetInnerHTML={{
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "WebSite",
-                                name: "Kenya Desires XXX",
-                                url: "https://xxx.kenyadesires.com",
+                                name: SITE_NAME,
+                                url: getBaseUrl(),
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content",
                                 potentialAction: {
                                     "@type": "SearchAction",
-                                    target: "https://xxx.kenyadesires.com/search?q={search_term_string}",
+                                    target: `${getBaseUrl()}/search?q={search_term_string}`,
                                     "query-input": "required name=search_term_string",
                                 },
-                                isFamilyFriendly: false,
-                                contentRating: "R-18",
                                 audience: {
                                     "@type": "Audience",
-                                    audienceType: "free porn viewers",
+                                    audienceType: "adult viewers",
                                 },
                                 inLanguage: "en",
                                 sameAs: [
-                                    "https://twitter.com/kenyadesires",
-                                    // Add your social media URLs here
+                                    `${getBaseUrl()}`,
                                 ],
                             }),
                         }}
@@ -229,7 +242,7 @@ export default function RootLayout({
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "CollectionPage",
-                                name: "Kenya Desires XXX Video Collection",
+                                name: "NgonoHub Video Collection",
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content",
                                 about: {
@@ -240,12 +253,11 @@ export default function RootLayout({
                                     "@type": "VideoObject",
                                     name: "Kenyan Free Porn Videos",
                                     description: "Exclusive Kenyan free porn content in HD",
-                                    thumbnailUrl:
-                                        "https://xxx.kenyadesires.com/opengraph-image.jpg",
-                                    contentUrl: "https://xxx.kenyadesires.com",
+                                thumbnailUrl:
+                                    `${getBaseUrl()}/opengraph-image.jpg`,
+                                    contentUrl: `${getBaseUrl()}`,
                                     uploadDate: new Date().toISOString(),
                                     duration: "PT10M",
-                                    contentRating: "R-18",
                                 },
                             }),
                         }}
@@ -257,7 +269,7 @@ export default function RootLayout({
                     <main id="page-top" className="flex-1 overflow-y-auto">
                         <div className="p-6 px-8 flex-1">
                             <Header />
-                            <CategoryList className="mt-4 mb-2" />
+                            <CategoryList className="mt-8 mb-6" />
                             <div className="">
                                 <Suspense fallback={null}>
                                     <ScrollToTop />

@@ -1,7 +1,4 @@
 // types/video.ts
-import { Timestamp } from "firebase-admin/firestore";
-
-// types/video.ts
 export interface Video {
     id?: string;
     videoId: string;
@@ -20,10 +17,8 @@ export interface Video {
     userLikes: string[];
     userDislikes: string[];
     comments: any[];
-    // These are now ISO strings, not Timestamp objects
     createdAt: string;
     updatedAt: string;
-    // Mux fields
     muxAssetId: string;
     muxPlaybackId: string;
     muxDuration: number;

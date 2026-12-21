@@ -2,8 +2,7 @@
 import {
     capitalizeFirstLetter,
     cn,
-    convertToHyphenated,
-    formatMetaDataTitle,
+    formatVideoSlug,
     formatSlugToTitle,
     formatViewCount,
     getLikePercentage,
@@ -29,7 +28,9 @@ interface VideoThumbnailProps {
 
 // Helper: Check if video is new (uploaded within 7 days)
 const isNewVideo = (createdAt: string | Date): boolean => {
+    if (!createdAt) return false;
     const uploadDate = new Date(createdAt);
+    if (isNaN(uploadDate.getTime())) return false;
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - uploadDate.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -38,7 +39,9 @@ const isNewVideo = (createdAt: string | Date): boolean => {
 
 // Helper: Format date
 const formatDate = (date: string | Date): string => {
+    if (!date) return "";
     const d = new Date(date);
+    if (isNaN(d.getTime())) return "";
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - d.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -58,9 +61,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     index = 0,
 }) => {
     const { duration, title, views, likes, dislikes, muxPlaybackId, videoId, createdAt } = video;
-
     const { user } = useUser();
-    const slugName = convertToHyphenated(title);
     const [isHovered, setIsHovered] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
     const [imageError, setImageError] = useState(false);
@@ -111,8 +112,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
     );
 
     const videoUrl = useMemo(
-        () => `/video/${videoId}/${formatMetaDataTitle(slugName)}/`,
-        [videoId, slugName],
+        () => `/video/${videoId}/${formatVideoSlug(title)}`,
+        [videoId, title],
     );
 
     // Check if video is new
@@ -196,11 +197,7 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
                         >
                             <Clock className="text-primary h-4 w-4" />
                         </TooltipTrigger>
-                        <TooltipContent
-                            side="top"
-                            sideOffset={3}
-                            className="bg-primary text-white border-none"
-                        >
+                        <TooltipContent side="top" sideOffset={3}>
                             <span>Watch Later</span>
                         </TooltipContent>
                     </Tooltip>
@@ -223,14 +220,14 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
             {/* Video Info Section */}
             <div className="mt-2 px-0.5">
                 <h3
-                    className="text-white text-[16px] line-clamp-2 leading-tight hover:text-primary/80 transition-colors"
+                    className="text-white mr-2 text-[16px] line-clamp-1 text-clip overflow-hidden whitespace-nowrap leading-tight hover:text-primary/80 transition-colors"
                     title={formatSlugToTitle(title)}
                 >
                     {formatSlugToTitle(title)}
                 </h3>
 
                 {/* NEW: Better metrics for new site */}
-                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4 flex-wrap">
+                <div className="flex mt-1.5 text-[12px] text-[#a5a1ad] gap-4 overflow-hidden">
                     {/* Option A: Show "NEW" badge for fresh content */}
                     {isNew && (
                         <div className="flex gap-1.5 items-center text-green-400 font-semibold">
@@ -241,8 +238,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
                     {/* Option B: Show upload date (always) */}
                     {createdAt && (
-                        <div className="flex gap-1.5 items-center">
-                            <Calendar className="h-3.5 w-3.5" />
+                        <div className="flex gap-1.5 items-center whitespace-nowrap">
+                            <Calendar className="h-3.5 w-3.5 shrink-0" />
                             <span>{formatDate(createdAt)}</span>
                         </div>
                     )}
@@ -271,8 +268,8 @@ const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
                     {/* Optional: Show duration */}
                     {duration && (
-                        <div className="flex gap-1.5 items-center">
-                            <Clock className="h-3.5 w-3.5" />
+                        <div className="flex gap-1.5 items-center whitespace-nowrap">
+                            <Clock className="h-3.5 w-3.5 shrink-0" />
                             <span>{duration}</span>
                         </div>
                     )}

@@ -48,20 +48,7 @@ export default function AppleIcon() {
                     gap: 0,
                 }}
             >
-                <span>PN</span>
-                {/* Optional subtitle for larger icon */}
-                <span
-                    style={{
-                        fontSize: 20,
-                        fontWeight: 600,
-                        color: "rgba(255, 255, 255, 0.6)",
-                        letterSpacing: "2px",
-                        textTransform: "uppercase",
-                        marginTop: -5,
-                    }}
-                >
-                    XXX
-                </span>
+                <span>NH</span>
             </div>
         </div>,
         {

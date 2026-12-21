@@ -117,7 +117,7 @@ const CommentItem = ({comment}: Props) => {
                                 <span className="text-[16px]">{likeCount}</span>
                             </span>
                         </TooltipTrigger>
-                        <TooltipContent className={'bg-primary text-white'}>
+                        <TooltipContent>
                             <p>Upvote</p>
                         </TooltipContent>
                     </Tooltip>
@@ -142,7 +142,7 @@ const CommentItem = ({comment}: Props) => {
                                 <span className="text-[16px]">{dislikeCount}</span>
                             </span>
                         </TooltipTrigger>
-                        <TooltipContent className={'bg-primary text-white'}>
+                        <TooltipContent>
                             <p>Downvote</p>
                         </TooltipContent>
                     </Tooltip>

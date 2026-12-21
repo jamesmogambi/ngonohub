@@ -4,35 +4,26 @@ import { getFeaturedVideos, getReadyVideos } from "@/server-actions/video.action
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { Flame, Clock, TrendingUp, Sparkles } from "lucide-react";
+import { getAllKeywords, getGlobalDescription, getGlobalOgDescription, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-    title: "Kenya Desires XXX - Best Kenyan Adult Videos & Local XXX Content",
-    description:
-        "Watch exclusive Kenyan porn videos, local XXX content, and the best African porn. High-quality HD videos from Kenya and across East Africa.",
-    keywords: [
-        "Kenyan porn",
-        "Kenya adult videos",
-        "African XXX",
-        "local Kenyan content",
-        "Kenya desires",
-        "African porn videos",
-        "Kenyan sex videos",
-        "East African adult content",
-        "Kenya tube",
-        "Kenyan xxx videos",
-    ],
+    title: `${SITE_NAME} - Best Free Porn Videos & Local XXX Content`,
+    description: getGlobalDescription(),
+    keywords: getAllKeywords(),
+    alternates: {
+        canonical: "/",
+    },
     openGraph: {
-        title: "Kenya Desires XXX - Kenyan Adult Videos",
-        description:
-            "Watch exclusive Kenyan adult content, local XXX videos, and the best African porn in HD quality.",
-        url: "https://xxx.kenyadesires.com",
-        siteName: "Kenya Desires XXX",
+        title: `${SITE_NAME} - Free Porn Videos & Local XXX Content`,
+        description: getGlobalOgDescription(),
+        url: getBaseUrl(),
+        siteName: SITE_NAME,
         images: [
             {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Kenya Desires XXX - Kenyan Adult Videos",
+                alt: `${SITE_NAME} - Free Porn Videos & Local XXX Content`,
             },
         ],
         locale: "en_US",
@@ -40,44 +31,19 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "Kenya Desires XXX - Kenyan Adult Videos",
-        description:
-            "Watch exclusive Kenyan adult content, local XXX videos, and the best African porn.",
+        title: `${SITE_NAME} - Free Porn Videos & Local XXX Content`,
+        description: getGlobalOgDescription(),
         images: ["/opengraph-image.jpg"],
-        creator: "@kenyadesires",
+        creator: "@" + SITE_NAME,
     },
 };
 
 export default function Home() {
     return (
         <div className="space-y-8">
-            {/* Hero Section - Brand Welcome */}
-            <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary/20 via-purple-900/30 to-primary/20 p-8 border border-primary/20">
-                <div className="relative z-10">
-                    <h1 className="text-2xl md:text-3xl font-medium text-white mb-2">
-                        Welcome to <span className="text-primary">Kenya Desires XXX</span>
-                    </h1>
-                    <p className="text-gray-300 text-sm md:text-base max-w-2xl">
-                        Discover the best Kenyan adult videos, exclusive local content, and premium
-                        XXX videos from across Africa. Updated daily with fresh content.
-                    </p>
-                    <div className="flex gap-4 mt-4 text-xs text-gray-400">
-                        <span className="flex items-center gap-1">
-                            <Sparkles className="h-3 w-3 text-primary" />
-                            HD Quality
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3 text-primary" />
-                            Daily Updates
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <TrendingUp className="h-3 w-3 text-primary" />
-                            Trending Now
-                        </span>
-                    </div>
-                </div>
-            </div>
-
+            <h1 className="sr-only">
+                NgonoHub - Best Free HD Porn Videos & Local XXX Content From Kenya
+            </h1>
             <main className="min-screen space-y-12">
                 <Suspense fallback={<VideoListSkeleton />}>
                     <FeaturedList />

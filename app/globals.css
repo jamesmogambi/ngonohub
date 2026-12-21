@@ -138,19 +138,5 @@ h1 {
     }
 }
 
-mux-player::part(center play button) {
-    /* display: none; */
-    /* background-color: rgba(248, 250, 252, 0.2);
-  transition: background-color 0.3s ease; */
-}
 
-mux-player::part(center play button) {
-    /* opacity: 0.8; */
-    /* dispslay: none; */
-    /* background-color: green; */
-}
 
-/* mux-player::part(center-play-button):hover {
-  background-color: pink;
-  opacity: 1;
-} */

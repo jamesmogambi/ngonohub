@@ -1,24 +1,12 @@
 // lib/video-service.ts
-import {adminDb} from "./firebase-admin";
-import {FieldValue} from "firebase-admin/firestore";
-import {Video, VideoInput} from "@/types/video";
-import {serializeFirestoreData} from "@/lib/firebase-serializer";
-import {SearchService} from "./search-service";
+import { sql } from "./db";
+import { SearchService } from "./search-service";
+import { Video, VideoInput } from "@/types/video";
 
-const videosCollection = adminDb.collection("videos");
-
-// Helper function to serialize a single document
-function serializeVideoDoc(doc: any): Video {
-    const data = doc.data();
-    return serializeFirestoreData({
-        id: doc.id,
-        ...data,
-    });
-}
-
-// Helper function to serialize multiple documents
-function serializeVideoDocs(docs: any[]): Video[] {
-    return docs.map((doc) => serializeVideoDoc(doc));
+function safeDateParse(dateString: string | undefined): number {
+    if (!dateString) return Date.now();
+    const d = new Date(dateString);
+    return isNaN(d.getTime()) ? Date.now() : d.getTime();
 }
 
 export interface PaginatedPageResult<T> {
@@ -32,131 +20,108 @@ export interface PaginatedPageResult<T> {
     searchTime?: number;
 }
 
+function serializeVideoRow(row: any): Video {
+    return {
+        id: row.id,
+        videoId: row.video_id,
+        title: row.title,
+        sourceUrl: row.source_url,
+        thumbnail: row.thumbnail ?? null,
+        views: Number(row.views ?? 0),
+        likes: Number(row.likes ?? 0),
+        dislikes: Number(row.dislikes ?? 0),
+        duration: row.duration ?? null,
+        videoQuality: row.video_quality ?? null,
+        uploader: row.uploader ?? null,
+        categories: row.categories || [],
+        pornstars: row.pornstars || [],
+        tags: row.tags || [],
+        userLikes: row.user_likes || [],
+        userDislikes: row.user_dislikes || [],
+        comments: row.comments || [],
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        muxAssetId: row.mux_asset_id ?? null,
+        muxPlaybackId: row.mux_playback_id ?? null,
+        muxDuration: row.mux_duration ?? null,
+        muxStatus: row.mux_status ?? null,
+        muxAspectRatio: row.mux_aspect_ratio ?? null,
+        muxResolution: row.mux_resolution ?? null,
+    };
+}
+
+function serializeVideoRows(rows: any[]): Video[] {
+    return rows.map(serializeVideoRow);
+}
+
 export class VideoService {
-    // Create new video
     static async create(videoData: any): Promise<Video> {
-        const docRef = await videosCollection.add(videoData);
-        const doc = await docRef.get();
-        return serializeVideoDoc(doc);
+        const id = crypto.randomUUID();
+        const now = new Date().toISOString();
+
+        await sql`
+            INSERT INTO videos (id, video_id, title, source_url, thumbnail, views, likes, dislikes, duration, video_quality, uploader, categories, pornstars, tags, user_likes, user_dislikes, comments, created_at, updated_at, mux_asset_id, mux_playback_id, mux_duration, mux_status, mux_aspect_ratio, mux_resolution)
+            VALUES (${id}, ${videoData.videoId}, ${videoData.title}, ${videoData.sourceUrl}, ${videoData.thumbnail ?? null}, ${videoData.views ?? 0}, ${videoData.likes ?? 0}, ${videoData.dislikes ?? 0}, ${videoData.duration ?? null}, ${videoData.videoQuality ?? null}, ${videoData.uploader ?? null}, ${videoData.categories || []}, ${videoData.pornstars || []}, ${videoData.tags || []}, ${videoData.userLikes || []}, ${videoData.userDislikes || []}, ${videoData.comments || []}, ${now}, ${now}, ${videoData.muxAssetId ?? null}, ${videoData.muxPlaybackId ?? null}, ${videoData.muxDuration ?? null}, ${videoData.muxStatus ?? null}, ${videoData.muxAspectRatio ?? null}, ${videoData.muxResolution ?? null})
+        `;
+
+        return serializeVideoRow({ ...videoData, id, video_id: videoData.videoId, created_at: now, updated_at: now });
     }
 
-    // Find video by videoId
     static async findByVideoId(videoId: string): Promise<Video | null> {
-        const snapshot = await videosCollection.where("videoId", "==", videoId).limit(1).get();
-
-        if (snapshot.empty) return null;
-
-        return serializeVideoDoc(snapshot.docs[0]);
+        const rows = await sql`SELECT * FROM videos WHERE video_id = ${videoId} LIMIT 1`;
+        if (rows.length === 0) return null;
+        return serializeVideoRow(rows[0]);
     }
 
-    // Find by Mux Asset ID
     static async findByMuxAssetId(muxAssetId: string): Promise<Video | null> {
-        const snapshot = await videosCollection
-            .where("muxAssetId", "==", muxAssetId)
-            .limit(1)
-            .get();
-
-        if (snapshot.empty) return null;
-
-        return serializeVideoDoc(snapshot.docs[0]);
+        const rows = await sql`SELECT * FROM videos WHERE mux_asset_id = ${muxAssetId} LIMIT 1`;
+        if (rows.length === 0) return null;
+        return serializeVideoRow(rows[0]);
     }
 
-    // Get all videos
     static async getAllVideos(limit = 50): Promise<Video[]> {
-        const snapshot = await videosCollection.orderBy("createdAt", "desc").limit(limit).get();
-
-        return serializeVideoDocs(snapshot.docs);
+        const rows = await sql`SELECT * FROM videos ORDER BY created_at DESC LIMIT ${limit}`;
+        return serializeVideoRows(rows);
     }
 
-    // Get only READY videos (processed by Mux)
     static async getReadyVideos(limit = 50): Promise<Video[]> {
-        const snapshot = await videosCollection
-            .where("muxStatus", "==", "ready")
-            .orderBy("createdAt", "desc")
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY created_at DESC LIMIT ${limit}`;
+        return serializeVideoRows(rows);
     }
 
-    // Get all videos for sitemap (no limit)
     static async getAllVideosForSitemap(): Promise<Video[]> {
-        const snapshot = await videosCollection
-            .where("muxStatus", "==", "ready")
-            .orderBy("createdAt", "desc")
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY created_at DESC`;
+        return serializeVideoRows(rows);
     }
 
-    // Get videos by category with pagination and sorting
     static async getVideosByCategory(params: {
         category: string;
         page?: number;
         pageSize?: number;
-        sortBy?:
-            | "createdAt"
-            | "views"
-            | "likes"
-            | "title"
-            | "muxDuration"
-            | "commentCount"
-            | "rating"
-            | "popularity";
+        sortBy?: "createdAt" | "views" | "likes" | "title" | "muxDuration" | "commentCount" | "rating" | "popularity";
         sortOrder?: "asc" | "desc";
     }): Promise<PaginatedPageResult<Video>> {
-        const {
-            category,
-            page = 1,
-            pageSize = 20,
-            sortBy = "createdAt",
-            sortOrder = "desc",
-        } = params;
+        const { category, page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
-        // Get total count for this category
-        const countSnapshot = await videosCollection
-            .where("categories", "array-contains", category)
-            .where("muxStatus", "==", "ready")
-            .count()
-            .get();
-        const total = countSnapshot.data().count;
+        const countRows = await sql`SELECT COUNT(*) as count FROM videos WHERE JSON_CONTAINS(categories, ${JSON.stringify(category)}) AND mux_status = 'ready'`;
+        const total = Number(countRows[0].count);
         const totalPages = Math.ceil(total / pageSize);
-
-        // Build query
-        let query = videosCollection
-            .where("categories", "array-contains", category)
-            .where("muxStatus", "==", "ready");
-
-        // Map internal sortBy to Firestore field if necessary
-        let firestoreSortBy: string = sortBy;
-        if (sortBy === "rating") {
-            firestoreSortBy = "likes";
-        } else if (sortBy === "popularity") {
-            firestoreSortBy = "views";
-        }
-
-        query = query.orderBy(firestoreSortBy, sortOrder).limit(pageSize);
-
-        // Apply pagination
         const offset = (page - 1) * pageSize;
-        if (offset > 0) {
-            const previousPageQuery = await videosCollection
-                .where("categories", "array-contains", category)
-                .where("muxStatus", "==", "ready")
-                .orderBy(firestoreSortBy, sortOrder)
-                .limit(offset)
-                .get();
 
-            const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
-            if (lastDoc) {
-                query = query.startAfter(lastDoc);
-            }
-        }
+        let orderByCol = "created_at";
+        if (sortBy === "likes") orderByCol = "likes";
+        else if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
 
-        const snapshot = await query.get();
+        const safeCol = ["created_at", "views", "likes", "title", "mux_duration", "mux_asset_id"].includes(orderByCol) ? orderByCol : "created_at";
+        const safeDir = sortOrder === "asc" ? "ASC" : "DESC";
+
+        const rows = await sql.query(
+            `SELECT * FROM videos WHERE JSON_CONTAINS(categories, $1) AND mux_status = 'ready' ORDER BY ${safeCol} ${safeDir} LIMIT $2 OFFSET $3`,
+            [JSON.stringify(category), pageSize, offset],
+        );
 
         return {
-            data: serializeVideoDocs(snapshot.docs),
+            data: serializeVideoRows(rows),
             total,
             totalPages,
             currentPage: page,
@@ -166,41 +131,26 @@ export class VideoService {
         };
     }
 
-    // Get featured videos (most viewed)
     static async getFeaturedVideos(limit = 10): Promise<Video[]> {
-        const snapshot = await videosCollection
-            .where("muxStatus", "==", "ready")
-            .orderBy("views", "desc")
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY views DESC LIMIT ${limit}`;
+        return serializeVideoRows(rows);
     }
 
-    // Get popular videos (most liked)
     static async getPopularVideos(limit = 10): Promise<Video[]> {
-        const snapshot = await videosCollection
-            .where("muxStatus", "==", "ready")
-            .orderBy("likes", "desc")
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY likes DESC LIMIT ${limit}`;
+        return serializeVideoRows(rows);
     }
 
-    // Get videos by pornstar
     static async getVideosByPornstar(pornstar: string, limit = 20): Promise<Video[]> {
-        const snapshot = await videosCollection
-            .where("pornstars", "array-contains", pornstar)
-            .where("muxStatus", "==", "ready")
-            .orderBy("createdAt", "desc")
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        const rows = await sql`
+            SELECT * FROM videos
+            WHERE JSON_CONTAINS(pornstars, ${JSON.stringify(pornstar)}) AND mux_status = 'ready'
+            ORDER BY created_at DESC
+            LIMIT ${limit}
+        `;
+        return serializeVideoRows(rows);
     }
 
-    // Update Mux data
     static async updateMuxData(
         videoId: string,
         muxData: {
@@ -211,14 +161,6 @@ export class VideoService {
             muxAspectRatio?: string;
             muxDuration?: number;
             thumbnail?: string;
-            muxMaxFrameRate?: string;
-            muxVideoCodec?: string;
-            muxAudioCodec?: string;
-            muxAudioChannels?: number;
-            muxVideoBitrate?: number;
-            muxAudioBitrate?: number;
-            muxFileSize?: number;
-            muxError?: string;
         },
     ): Promise<void> {
         const video = await this.findByVideoId(videoId);
@@ -226,47 +168,37 @@ export class VideoService {
             throw new Error(`Video not found: ${videoId}`);
         }
 
-        const updateData: any = {
-            updatedAt: FieldValue.serverTimestamp(),
-        };
+        const setParts: string[] = [];
+        const values: any[] = [];
+        let paramIdx = 1;
 
-        // Add all provided fields
-        if (muxData.muxAssetId !== undefined) updateData.muxAssetId = muxData.muxAssetId;
-        if (muxData.muxPlaybackId !== undefined) updateData.muxPlaybackId = muxData.muxPlaybackId;
-        if (muxData.muxStatus !== undefined) updateData.muxStatus = muxData.muxStatus;
-        if (muxData.muxResolution !== undefined) updateData.muxResolution = muxData.muxResolution;
-        if (muxData.muxAspectRatio !== undefined)
-            updateData.muxAspectRatio = muxData.muxAspectRatio;
-        if (muxData.muxDuration !== undefined) updateData.muxDuration = muxData.muxDuration;
-        if (muxData.thumbnail !== undefined) updateData.thumbnail = muxData.thumbnail;
-        if (muxData.muxMaxFrameRate !== undefined)
-            updateData.muxMaxFrameRate = muxData.muxMaxFrameRate;
-        if (muxData.muxVideoCodec !== undefined) updateData.muxVideoCodec = muxData.muxVideoCodec;
-        if (muxData.muxAudioCodec !== undefined) updateData.muxAudioCodec = muxData.muxAudioCodec;
-        if (muxData.muxAudioChannels !== undefined)
-            updateData.muxAudioChannels = muxData.muxAudioChannels;
-        if (muxData.muxVideoBitrate !== undefined)
-            updateData.muxVideoBitrate = muxData.muxVideoBitrate;
-        if (muxData.muxAudioBitrate !== undefined)
-            updateData.muxAudioBitrate = muxData.muxAudioBitrate;
-        if (muxData.muxFileSize !== undefined) updateData.muxFileSize = muxData.muxFileSize;
-        if (muxData.muxError !== undefined) updateData.muxError = muxData.muxError;
+        for (const [key, value] of Object.entries(muxData)) {
+            if (value !== undefined) {
+                const colName = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+                setParts.push(`${colName} = ?`);
+                values.push(value);
+                paramIdx++;
+            }
+        }
 
-        await videosCollection.doc(video.id).update(updateData);
+        setParts.push("updated_at = NOW()");
+
+        if (setParts.length > 0) {
+            values.push(video.id);
+            await sql.query(
+                `UPDATE videos SET ${setParts.join(", ")} WHERE id = ?`,
+                values,
+            );
+        }
     }
 
-    // Update video views
     static async incrementViews(videoId: string): Promise<void> {
-        const video = await this.findByVideoId(videoId);
-        if (!video || !video.id) return;
-
-        await videosCollection.doc(video.id).update({
-            views: FieldValue.increment(1),
-            updatedAt: FieldValue.serverTimestamp(),
-        });
+        await sql`
+            UPDATE videos SET views = views + 1, updated_at = NOW()
+            WHERE video_id = ${videoId}
+        `;
     }
 
-    // Update video likes and dislikes
     static async handleLikeOrDislike(videoId: string, userId: string, action: "like" | "dislike"): Promise<{
         success: boolean;
         message: string;
@@ -275,301 +207,247 @@ export class VideoService {
     }> {
         const video = await this.findByVideoId(videoId);
         if (!video || !video.id) {
-            return {success: false, message: "Video not found", likes: 0, dislikes: 0};
+            return { success: false, message: "Video not found", likes: 0, dislikes: 0 };
         }
 
-        const userLikes = video.userLikes || [];
-        const userDislikes = video.userDislikes || [];
-
-        const hasLiked = userLikes.includes(userId);
-        const hasDisliked = userDislikes.includes(userId);
+        const hasLiked = (video.userLikes || []).includes(userId);
+        const hasDisliked = (video.userDislikes || []).includes(userId);
 
         let likesDelta = 0;
         let dislikesDelta = 0;
-        let updateData: any = {
-            updatedAt: FieldValue.serverTimestamp(),
-        };
 
         if (action === "like") {
             if (hasLiked) {
-                // Unlike
+                await sql`UPDATE videos SET user_likes = JSON_REMOVE(user_likes, JSON_UNQUOTE(JSON_SEARCH(user_likes, 'one', ${userId}))), likes = likes - 1, updated_at = NOW() WHERE id = ${video.id}`;
                 likesDelta = -1;
-                updateData.userLikes = FieldValue.arrayRemove(userId);
             } else {
-                // Like
+                await sql`UPDATE videos SET user_likes = JSON_ARRAY_APPEND(user_likes, '$', ${userId}), likes = likes + 1, updated_at = NOW() WHERE id = ${video.id}`;
                 likesDelta = 1;
-                updateData.userLikes = FieldValue.arrayUnion(userId);
                 if (hasDisliked) {
-                    // Remove dislike if it exists
+                    await sql`UPDATE videos SET user_dislikes = JSON_REMOVE(user_dislikes, JSON_UNQUOTE(JSON_SEARCH(user_dislikes, 'one', ${userId}))), dislikes = dislikes - 1, updated_at = NOW() WHERE id = ${video.id}`;
                     dislikesDelta = -1;
-                    updateData.userDislikes = FieldValue.arrayRemove(userId);
                 }
             }
         } else if (action === "dislike") {
             if (hasDisliked) {
-                // Undislike
+                await sql`UPDATE videos SET user_dislikes = JSON_REMOVE(user_dislikes, JSON_UNQUOTE(JSON_SEARCH(user_dislikes, 'one', ${userId}))), dislikes = dislikes - 1, updated_at = NOW() WHERE id = ${video.id}`;
                 dislikesDelta = -1;
-                updateData.userDislikes = FieldValue.arrayRemove(userId);
             } else {
-                // Dislike
+                await sql`UPDATE videos SET user_dislikes = JSON_ARRAY_APPEND(user_dislikes, '$', ${userId}), dislikes = dislikes + 1, updated_at = NOW() WHERE id = ${video.id}`;
                 dislikesDelta = 1;
-                updateData.userDislikes = FieldValue.arrayUnion(userId);
                 if (hasLiked) {
-                    // Remove like if it exists
+                    await sql`UPDATE videos SET user_likes = JSON_REMOVE(user_likes, JSON_UNQUOTE(JSON_SEARCH(user_likes, 'one', ${userId}))), likes = likes - 1, updated_at = NOW() WHERE id = ${video.id}`;
                     likesDelta = -1;
-                    updateData.userLikes = FieldValue.arrayRemove(userId);
                 }
             }
         }
 
-        if (likesDelta !== 0) {
-            updateData.likes = FieldValue.increment(likesDelta);
-        }
-        if (dislikesDelta !== 0) {
-            updateData.dislikes = FieldValue.increment(dislikesDelta);
-        }
+        const updated = await this.findByVideoId(videoId);
 
-        await videosCollection.doc(video.id).update(updateData);
-
-        // Fetch updated counts (approximately, since increment is pending in firestore but we can estimate)
-        // Better to return the new state
         return {
             success: true,
             message: `Video ${action}d successfully`,
-            likes: (video.likes || 0) + likesDelta,
-            dislikes: (video.dislikes || 0) + dislikesDelta,
+            likes: updated?.likes ?? (video.likes ?? 0) + likesDelta,
+            dislikes: updated?.dislikes ?? (video.dislikes ?? 0) + dislikesDelta,
         };
     }
 
-    // Get video by Firestore document ID
     static async getVideoById(id: string): Promise<Video | null> {
-        const doc = await videosCollection.doc(id).get();
-        if (!doc.exists) return null;
-
-        return serializeVideoDoc(doc);
+        const rows = await sql`SELECT * FROM videos WHERE id = ${id} LIMIT 1`;
+        if (rows.length === 0) return null;
+        return serializeVideoRow(rows[0]);
     }
 
-    // Delete video
     static async deleteVideo(videoId: string): Promise<boolean> {
         const video = await this.findByVideoId(videoId);
         if (!video || !video.id) return false;
-
-        await videosCollection.doc(video.id).delete();
+        await sql`DELETE FROM videos WHERE id = ${video.id}`;
         return true;
     }
 
-    // Get video count
     static async getVideoCount(): Promise<number> {
-        const snapshot = await videosCollection.where("muxStatus", "==", "ready").count().get();
-        return snapshot.data().count;
+        const rows = await sql`SELECT COUNT(*) as count FROM videos WHERE mux_status = 'ready'`;
+        return Number(rows[0].count);
     }
 
-    // Search videos by title
+    private static getSearchScore(video: Video, term: string): number {
+        let score = 0;
+        if ((video.title || "").toLowerCase().includes(term)) score += 100;
+        if (video.tags?.some((t) => t.toLowerCase().includes(term))) score += 10;
+        if (video.categories?.some((c) => c.toLowerCase().includes(term))) score += 10;
+        if (video.pornstars?.some((p) => p.toLowerCase().includes(term))) score += 10;
+        return score;
+    }
+
     static async searchVideos(searchTerm: string, limit = 20): Promise<Video[]> {
-        const endTerm = searchTerm + "\uf8ff";
-
-        const snapshot = await videosCollection
-            .where("title", ">=", searchTerm)
-            .where("title", "<=", endTerm)
-            .where("muxStatus", "==", "ready")
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        if (!searchTerm || searchTerm.trim() === "") return [];
+        const term = searchTerm.toLowerCase();
+        const candidates = await this.getAllVideosForSitemap();
+        return candidates
+            .filter((v) => this.getSearchScore(v, term) > 0)
+            .sort((a, b) => {
+                const byScore = this.getSearchScore(b, term) - this.getSearchScore(a, term);
+                if (byScore !== 0) return byScore;
+                const byViews = (b.views ?? 0) - (a.views ?? 0);
+                if (byViews !== 0) return byViews;
+                return safeDateParse(b.createdAt) - safeDateParse(a.createdAt);
+            })
+            .slice(0, limit);
     }
 
-    // Get related videos based on current video
     static async getRelatedVideos(currentVideoId: string, limit = 10): Promise<Video[]> {
-        // First, get the current video to extract categories and pornstars
         const currentVideo = await this.findByVideoId(currentVideoId);
-
-        if (!currentVideo) {
-            return [];
-        }
-
-        // Build query for related videos
-        // Strategy: Find videos that share categories OR pornstars with the current video
-        // Exclude the current video itself
+        if (!currentVideo) return [];
 
         const relatedVideosMap = new Map<string, { video: Video; score: number }>();
 
-        // Query 1: Videos with same categories
         if (currentVideo.categories && currentVideo.categories.length > 0) {
-            for (const category of currentVideo.categories.slice(0, 3)) {
-                // Limit to first 3 categories
-                const categoryVideos = await videosCollection
-                    .where("categories", "array-contains", category)
-                    .where("muxStatus", "==", "ready")
-                    .where("videoId", "!=", currentVideoId)
-                    .limit(limit)
-                    .get();
-
-                for (const doc of categoryVideos.docs) {
-                    const video = serializeVideoDoc(doc);
+                for (const category of currentVideo.categories.slice(0, 3)) {
+                const rows = await sql`
+                    SELECT * FROM videos
+                    WHERE JSON_CONTAINS(categories, ${JSON.stringify(category)}) AND mux_status = 'ready' AND video_id != ${currentVideoId}
+                    LIMIT ${limit}
+                `;
+                for (const row of rows) {
+                    const video = serializeVideoRow(row);
                     const existing = relatedVideosMap.get(video.videoId);
                     if (existing) {
-                        existing.score += 2; // Higher score for category match
+                        existing.score += 2;
                     } else {
-                        relatedVideosMap.set(video.videoId, {video, score: 2});
+                        relatedVideosMap.set(video.videoId, { video, score: 2 });
                     }
                 }
             }
         }
 
-        // Query 2: Videos with same pornstars
         if (currentVideo.pornstars && currentVideo.pornstars.length > 0) {
-            for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
-                const pornstarVideos = await videosCollection
-                    .where("pornstars", "array-contains", pornstar)
-                    .where("muxStatus", "==", "ready")
-                    .where("videoId", "!=", currentVideoId)
-                    .limit(limit)
-                    .get();
-
-                for (const doc of pornstarVideos.docs) {
-                    const video = serializeVideoDoc(doc);
+                for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
+                const rows = await sql`
+                    SELECT * FROM videos
+                    WHERE JSON_CONTAINS(pornstars, ${JSON.stringify(pornstar)}) AND mux_status = 'ready' AND video_id != ${currentVideoId}
+                    LIMIT ${limit}
+                `;
+                for (const row of rows) {
+                    const video = serializeVideoRow(row);
                     const existing = relatedVideosMap.get(video.videoId);
                     if (existing) {
-                        existing.score += 3; // Higher score for pornstar match
+                        existing.score += 3;
                     } else {
-                        relatedVideosMap.set(video.videoId, {video, score: 3});
+                        relatedVideosMap.set(video.videoId, { video, score: 3 });
                     }
                 }
             }
         }
 
-        // Query 3: Fallback - Get recent videos if not enough related videos
         if (relatedVideosMap.size < limit) {
             const remainingCount = limit - relatedVideosMap.size;
             const recentVideos = await this.getReadyVideos(remainingCount + 5);
-
             for (const video of recentVideos) {
                 if (video.videoId !== currentVideoId && !relatedVideosMap.has(video.videoId)) {
-                    relatedVideosMap.set(video.videoId, {video, score: 1});
+                    relatedVideosMap.set(video.videoId, { video, score: 1 });
                 }
             }
         }
 
-        // Convert map to array, sort by score, and return top results
-        const relatedVideos = Array.from(relatedVideosMap.values())
+        return Array.from(relatedVideosMap.values())
             .sort((a, b) => b.score - a.score)
             .slice(0, limit)
             .map((item) => item.video);
-
-        return relatedVideos;
     }
 
-    // Simplified: Get videos by same categories
     static async getVideosBySameCategories(
         categories: string[],
         excludeVideoId: string,
         limit = 10,
     ): Promise<Video[]> {
-        if (!categories || categories.length === 0) {
-            return [];
-        }
-
-        // Use the first category for the query
-        const snapshot = await videosCollection
-            .where("categories", "array-contains", categories[0])
-            .where("muxStatus", "==", "ready")
-            .where("videoId", "!=", excludeVideoId)
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        if (!categories || categories.length === 0) return [];
+        const rows = await sql`
+            SELECT * FROM videos
+            WHERE JSON_CONTAINS(categories, ${JSON.stringify(categories[0])}) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
+            LIMIT ${limit}
+        `;
+        return serializeVideoRows(rows);
     }
 
-    // Get videos by same pornstar
     static async getVideosBySamePornstar(
         pornstars: string[],
         excludeVideoId: string,
         limit = 10,
     ): Promise<Video[]> {
-        if (!pornstars || pornstars.length === 0) {
-            return [];
-        }
-
-        const snapshot = await videosCollection
-            .where("pornstars", "array-contains", pornstars[0])
-            .where("muxStatus", "==", "ready")
-            .where("videoId", "!=", excludeVideoId)
-            .limit(limit)
-            .get();
-
-        return serializeVideoDocs(snapshot.docs);
+        if (!pornstars || pornstars.length === 0) return [];
+        const rows = await sql`
+            SELECT * FROM videos
+            WHERE JSON_CONTAINS(pornstars, ${JSON.stringify(pornstars[0])}) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
+            LIMIT ${limit}
+        `;
+        return serializeVideoRows(rows);
     }
 
-    // Get recommended videos based on user's watch history
-    static async getRecommendedVideos(userId: string, limit = 10): Promise<Video[]> {
-        // This would require user watch history in Firestore
-        // For now, fallback to featured videos
-        return this.getFeaturedVideos(limit);
-    }
+    static async bulkUpdateVideoCategories(): Promise<{ updated: number; errors: number }> {
+        const rows = await sql`SELECT id, categories FROM videos`;
+        let updated = 0;
+        let errors = 0;
 
-    // Get videos with pagination and sorting
-    static async getVideos({
-                               params,
-                           }: {
-        params: {
-            page?: number;
-            pageSize?: number;
-            sortBy?:
-                | "createdAt"
-                | "views"
-                | "likes"
-                | "title"
-                | "muxDuration"
-                | "commentCount"
-                | "rating"
-                | "popularity";
-            sortOrder?: "asc" | "desc";
-        };
-    }): Promise<PaginatedPageResult<Video>> {
-        const {page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc"} = params;
-
-        // Get total count
-        const countSnapshot = await videosCollection
-            .where("muxStatus", "==", "ready")
-            .count()
-            .get();
-        const total = countSnapshot.data().count;
-        const totalPages = Math.ceil(total / pageSize);
-
-        // Build query
-        let query = videosCollection.where("muxStatus", "==", "ready");
-
-        // Map internal sortBy to Firestore field if necessary
-        let firestoreSortBy: string = sortBy;
-        if (sortBy === "rating") {
-            // In Firestore, we sort by 'likes' as the representative for rating
-            firestoreSortBy = "likes";
-        } else if (sortBy === "popularity") {
-            // Popularity maps to views
-            firestoreSortBy = "views";
-        }
-
-        query = query.orderBy(firestoreSortBy, sortOrder).limit(pageSize);
-
-        // Apply pagination
-        const offset = (page - 1) * pageSize;
-        if (offset > 0) {
-            const previousPageQuery = await videosCollection
-                .where("muxStatus", "==", "ready")
-                .orderBy(firestoreSortBy, sortOrder)
-                .limit(offset)
-                .get();
-
-            const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
-            if (lastDoc) {
-                query = query.startAfter(lastDoc);
+        for (let i = 0; i < rows.length; i += 500) {
+            const chunk = rows.slice(i, i + 500);
+            try {
+                for (const row of chunk) {
+                    const currentCategories: string[] = row.categories || [];
+                    const newCategories = [...new Set([...currentCategories, "African"])];
+                    if (currentCategories.includes("Ebony")) {
+                        newCategories.push("Kenyan");
+                    }
+                    await sql`
+                        UPDATE videos
+                        SET categories = ${[...new Set(newCategories)]}, updated_at = NOW()
+                        WHERE id = ${row.id}
+                    `;
+                    updated++;
+                }
+            } catch (err) {
+                console.error("Error committing batch starting at index", i, err);
+                errors += chunk.length;
             }
         }
 
-        const snapshot = await query.get();
+        return { updated, errors };
+    }
+
+    static async getRecommendedVideos(userId: string, limit = 10): Promise<Video[]> {
+        return this.getFeaturedVideos(limit);
+    }
+
+    static async getVideos({
+        params,
+    }: {
+        params: {
+            page?: number;
+            pageSize?: number;
+            sortBy?: "createdAt" | "views" | "likes" | "title" | "muxDuration" | "commentCount" | "rating" | "popularity";
+            sortOrder?: "asc" | "desc";
+        };
+    }): Promise<PaginatedPageResult<Video>> {
+        const { page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
+
+        const countRows = await sql`SELECT COUNT(*) as count FROM videos WHERE mux_status = 'ready'`;
+        const total = Number(countRows[0].count);
+        const totalPages = Math.ceil(total / pageSize);
+        const offset = (page - 1) * pageSize;
+
+        let orderByCol = "created_at";
+        if (sortBy === "likes") orderByCol = "likes";
+        else if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
+
+        const safeCol = ["created_at", "views", "likes", "title", "mux_duration"].includes(orderByCol) ? orderByCol : "created_at";
+        const safeDir = sortOrder === "asc" ? "ASC" : "DESC";
+
+        const rows = await sql.query(
+            `SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY ${safeCol} ${safeDir} LIMIT $1 OFFSET $2`,
+            [pageSize, offset],
+        );
 
         return {
-            data: serializeVideoDocs(snapshot.docs),
+            data: serializeVideoRows(rows),
             total,
             totalPages,
             currentPage: page,
@@ -594,54 +472,27 @@ export class VideoService {
                 pageSize,
                 hasNext: false,
                 hasPrev: false,
+                searchTime: 0,
             };
         }
 
-        const endTerm = searchTerm + "\uf8ff";
+        const term = searchTerm.toLowerCase();
+        const candidates = await this.getAllVideosForSitemap();
+        const matches = candidates
+            .filter((v) => this.getSearchScore(v, term) > 0)
+            .sort((a, b) => {
+                const byScore = this.getSearchScore(b, term) - this.getSearchScore(a, term);
+                if (byScore !== 0) return byScore;
+                const byViews = (b.views ?? 0) - (a.views ?? 0);
+                if (byViews !== 0) return byViews;
+                return safeDateParse(b.createdAt) - safeDateParse(a.createdAt);
+            });
 
-        // Get total count first
-        const countSnapshot = await videosCollection
-            .where("title", ">=", searchTerm)
-            .where("title", "<=", endTerm)
-            .where("muxStatus", "==", "ready")
-            .count()
-            .get();
-
-        const total = countSnapshot.data().count;
-        const totalPages = Math.ceil(total / pageSize);
-
-        // Calculate offset
+        const total = matches.length;
+        const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
+        const results = matches.slice(offset, offset + pageSize);
 
-        // Build query with pagination
-        let query = videosCollection
-            .where("title", ">=", searchTerm)
-            .where("title", "<=", endTerm)
-            .where("muxStatus", "==", "ready")
-            .orderBy("title")
-            .limit(pageSize);
-
-        // Firestore doesn't support skip/offset directly, so we need to use startAfter
-        if (offset > 0) {
-            // Get the last document of the previous page
-            const previousPageQuery = await videosCollection
-                .where("title", ">=", searchTerm)
-                .where("title", "<=", endTerm)
-                .where("muxStatus", "==", "ready")
-                .orderBy("title")
-                .limit(offset)
-                .get();
-
-            const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
-            if (lastDoc) {
-                query = query.startAfter(lastDoc);
-            }
-        }
-
-        const snapshot = await query.get();
-        const endTime = Date.now();
-
-        // Track search term (fire and forget)
         if (page === 1) {
             SearchService.trackSearchTerm(searchTerm).catch((err) =>
                 console.error("Error tracking search term:", err),
@@ -649,36 +500,27 @@ export class VideoService {
         }
 
         return {
-            data: serializeVideoDocs(snapshot.docs),
+            data: results,
             total,
             totalPages,
             currentPage: page,
             pageSize,
             hasNext: page < totalPages,
             hasPrev: page > 1,
-            searchTime: (endTime - startTime) / 1000,
+            searchTime: (Date.now() - startTime) / 1000,
         };
     }
 
-    // Advanced search with page-based pagination
     static async advancedSearchByPage(params: {
         query: string;
         category?: string;
         pornstar?: string;
-        sortBy?:
-            | "relevance"
-            | "views"
-            | "likes"
-            | "recent"
-            | "duration"
-            | "comments"
-            | "rating"
-            | "popularity";
+        sortBy?: "relevance" | "views" | "likes" | "recent" | "duration" | "comments" | "rating" | "popularity";
         page?: number;
         pageSize?: number;
     }): Promise<PaginatedPageResult<Video>> {
         const startTime = Date.now();
-        const {query, category, pornstar, sortBy = "relevance", page = 1, pageSize = 20} = params;
+        const { query, category, pornstar, sortBy = "relevance", page = 1, pageSize = 20 } = params;
 
         if (!query || query.trim() === "") {
             return {
@@ -692,77 +534,48 @@ export class VideoService {
             };
         }
 
-        // Build base query for count
-        let countQuery: any = videosCollection;
-        let dataQuery: any = videosCollection;
+        const whereParts: string[] = [];
+        const values: any[] = [];
+        let paramIdx = 1;
 
         if (category) {
-            countQuery = countQuery.where("categories", "array-contains", category);
-            dataQuery = dataQuery.where("categories", "array-contains", category);
+            whereParts.push(`JSON_CONTAINS(categories, ?)`);
+            values.push(JSON.stringify(category));
+            paramIdx++;
         }
-
         if (pornstar) {
-            countQuery = countQuery.where("pornstars", "array-contains", pornstar);
-            dataQuery = dataQuery.where("pornstars", "array-contains", pornstar);
+            whereParts.push(`JSON_CONTAINS(pornstars, ?)`);
+            values.push(JSON.stringify(pornstar));
+            paramIdx++;
         }
+        whereParts.push(`mux_status = 'ready'`);
 
-        countQuery = countQuery.where("muxStatus", "==", "ready");
-        dataQuery = dataQuery.where("muxStatus", "==", "ready");
+        const whereClause = whereParts.length > 0 ? `WHERE ${whereParts.join(" AND ")}` : "";
 
-        // Add text search
-        const endTerm = query + "\uf8ff";
-        countQuery = countQuery.where("title", ">=", query).where("title", "<=", endTerm);
-
-        dataQuery = dataQuery.where("title", ">=", query).where("title", "<=", endTerm);
-
-        // Get total count
-        const countSnapshot = await countQuery.count().get();
-        const total = countSnapshot.data().count;
+        const countRows = await sql.query(
+            `SELECT COUNT(*) as count FROM videos ${whereClause}`,
+            values,
+        );
+        const total = Number(countRows[0].count);
         const totalPages = Math.ceil(total / pageSize);
 
-        // Apply sorting
-        if (sortBy === "views" || sortBy === "popularity") {
-            dataQuery = dataQuery.orderBy("views", "desc");
-        } else if (sortBy === "likes") {
-            dataQuery = dataQuery.orderBy("likes", "desc");
-        } else if (sortBy === "recent") {
-            dataQuery = dataQuery.orderBy("createdAt", "desc");
-        } else if (sortBy === "duration") {
-            dataQuery = dataQuery.orderBy("muxDuration", "desc");
-        } else if (sortBy === "comments") {
-            dataQuery = dataQuery.orderBy("commentCount", "desc");
-        } else if (sortBy === "rating") {
-            // Use 'likes' as the metric for rating since Firestore doesn't support complex sorting on calculated fields
-            dataQuery = dataQuery.orderBy("likes", "desc");
-        } else {
-            dataQuery = dataQuery.orderBy("title");
-        }
+        let orderByCol = "created_at";
+        if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
+        else if (sortBy === "likes" || sortBy === "rating") orderByCol = "likes";
+        else if (sortBy === "recent") orderByCol = "created_at";
+        else if (sortBy === "duration") orderByCol = "mux_duration";
 
-        // Apply pagination
         const offset = (page - 1) * pageSize;
-        dataQuery = dataQuery.limit(pageSize);
 
-        if (offset > 0) {
-            const previousPageQuery = await dataQuery.limit(offset).get();
-            const lastDoc = previousPageQuery.docs[previousPageQuery.docs.length - 1];
-            if (lastDoc) {
-                dataQuery = dataQuery.startAfter(lastDoc);
-            }
-        }
+        const safeCol = ["created_at", "views", "likes", "title", "mux_duration"].includes(orderByCol) ? orderByCol : "created_at";
 
-        const snapshot = await dataQuery.get();
-        const endTime = Date.now();
+        const dataRows = await sql.query(
+            `SELECT * FROM videos ${whereClause} ORDER BY ${safeCol} DESC LIMIT ? OFFSET ?`,
+            [...values, pageSize, offset],
+        );
 
-        // Track search term (fire and forget)
-        if (page === 1) {
-            SearchService.trackSearchTerm(query).catch((err) =>
-                console.error("Error tracking search term:", err),
-            );
-        }
+        let results = serializeVideoRows(dataRows);
 
-        let results = serializeVideoDocs(snapshot.docs);
-
-        // For relevance sorting on first page
         if (sortBy === "relevance" && page === 1) {
             results.sort((a, b) => {
                 const aExact = a.title.toLowerCase() === query.toLowerCase() ? 1 : 0;
@@ -780,7 +593,7 @@ export class VideoService {
             pageSize,
             hasNext: page < totalPages,
             hasPrev: page > 1,
-            searchTime: (endTime - startTime) / 1000,
+            searchTime: (Date.now() - startTime) / 1000,
         };
     }
 }

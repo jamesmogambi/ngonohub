@@ -1,14 +1,13 @@
 // app/sitemap-video.xml/route.ts
 import { VideoService } from "@/lib/video-service";
 import { NextResponse } from "next/server";
+import { formatVideoSlug } from "@/lib/utils";
 
-export const revalidate = 86400; // 24 hours
-
-export async function GET() {
-    const baseUrl =
-        process.env.NODE_ENV === "development"
-            ? "http://localhost:3000"
-            : "https://xxx.kenyadesires.com";
+export async function GET(request: Request) {
+    const url = new URL(request.url);
+    const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
+    const proto = request.headers.get("x-forwarded-proto") || url.protocol.replace(/:$/, "");
+    const baseUrl = `${proto}://${host}`;
     try {
         const videos = await VideoService.getAllVideosForSitemap();
 
@@ -21,7 +20,7 @@ export async function GET() {
                 {
                     headers: {
                         "Content-Type": "application/xml",
-                        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+                        "Cache-Control": "no-store, max-age=0, must-revalidate",
                     },
                 },
             );
@@ -38,7 +37,7 @@ export async function GET() {
                 {
                     headers: {
                         "Content-Type": "application/xml",
-                        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+                        "Cache-Control": "no-store, max-age=0, must-revalidate",
                     },
                 },
             );
@@ -47,11 +46,9 @@ export async function GET() {
         const urlElements = validVideos
             .map((video) => {
                 try {
-                    const publishDate = new Date(
-                        video.updatedAt || video.createdAt || new Date(),
-                    ).toISOString();
+                    const publishDate = safeDateISO(video.updatedAt || video.createdAt || new Date());
                     const durationInSeconds = Math.floor(video.muxDuration || 0);
-                    const slug = encodeURIComponent(video.title);
+                    const slug = formatVideoSlug(video.title);
                     const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
                     const thumbnailUrl = video.muxPlaybackId
                         ? `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?width=640&height=360&fit_mode=smartcrop`
@@ -60,7 +57,7 @@ export async function GET() {
                         ? `https://stream.mux.com/${video.muxPlaybackId}.m3u8`
                         : "";
 
-                    const description = `Watch ${video.title} - Exclusive Kenyan adult content on Kenya Desires XXX.`;
+                    const description = `Watch ${video.title} - Exclusive Kenyan adult content on NgonoHub.`;
 
                     return `  <url>
     <loc>${escapeXml(videoUrl)}</loc>
@@ -75,7 +72,7 @@ export async function GET() {
       <video:requires_subscription>no</video:requires_subscription>
       <video:tag>Kenyan adult videos</video:tag>
       <video:tag>Kenya XXX</video:tag>
-      <video:uploader>Kenya Desires XXX</video:uploader>
+      <video:uploader>NgonoHub</video:uploader>
       <video:live>no</video:live>
     </video:video>
   </url>`;
@@ -96,7 +93,7 @@ ${urlElements}
             {
                 headers: {
                     "Content-Type": "application/xml",
-                    "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600",
+                    "Cache-Control": "no-store, max-age=0, must-revalidate",
                 },
             },
         );
@@ -119,4 +116,11 @@ function escapeXml(unsafe: string): string {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&apos;");
+}
+
+function safeDateISO(date: any): string {
+    if (!date) return new Date().toISOString();
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date().toISOString();
+    return d.toISOString();
 }

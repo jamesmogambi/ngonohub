@@ -1,13 +1,14 @@
 import { Video } from "@/types/video";
+import { safeDateISO, formatVideoSlug } from "@/lib/utils";
+import { getBaseUrl } from "@/lib/metadata";
 
 export default function VideoSchema({ video }: { video: Video }) {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kenyantapes.com";
+    const baseUrl = getBaseUrl();
 
-    // Standardize dates
-    const uploadDate = new Date(video.updatedAt || video.createdAt).toISOString();
+    const uploadDate = safeDateISO(video.updatedAt || video.createdAt) || new Date().toISOString();
 
-    // Create slug (matching app/sitemap.ts and page.tsx)
-    const slug = encodeURIComponent(video.title);
+    // Create slug (matching the canonical page URL used by links)
+    const slug = formatVideoSlug(video.title);
     const videoUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
 
     // Mux playback URL
@@ -17,7 +18,7 @@ export default function VideoSchema({ video }: { video: Video }) {
         "@context": "https://schema.org",
         "@type": "VideoObject",
         name: video.title,
-        description: `Watch ${video.title} on Kenyan Tapes. High-quality local adult content.`,
+        description: `Watch ${video.title} on Ngonohub. High-quality local adult content.`,
         thumbnailUrl: [video.thumbnail],
         uploadDate: uploadDate,
         duration: video.muxDuration

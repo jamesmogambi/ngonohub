@@ -171,6 +171,8 @@ const CustomVideoPlayer = ({
             <MuxPlayer
                 ref={playerRef}
                 playbackId={muxPlaybackId}
+                primaryColor="#fff"
+                secondaryColor="transparent"
                 accentColor="#e93458"
                 muted={autoPlay}
                 autoPlay={autoPlay}
@@ -180,7 +182,7 @@ const CustomVideoPlayer = ({
                 metadata={{
                     video_id: id,
                     video_title: title,
-                    player_name: "Kenyan Tapes",
+                    player_name: "Ngonohub",
                     viewer_user_id: userId || undefined,
                 }}
                 preload={autoPlay ? "auto" : "metadata"}
@@ -190,8 +192,6 @@ const CustomVideoPlayer = ({
                 onPause={handlePause}
                 onError={handleError}
                 onLoadedData={handleLoadedData}
-                // Performance optimizations
-                preferPlayback="native"
             />
         </div>
     );

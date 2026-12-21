@@ -21,7 +21,7 @@ export async function GET() {
 
         return new Response(
             JSON.stringify({
-                name: "Kenya Desires XXX",
+                name: "NgonoHub",
                 description: "Best Kenyan Porn Site | Kenyan Leaks | Latest HD Porn",
                 content: {
                     categories,
@@ -40,7 +40,7 @@ export async function GET() {
         console.error("Error in AI API route:", error);
         return new Response(
             JSON.stringify({
-                name: "Kenya Desires XXX",
+                name: "NgonoHub",
                 description: "Best Kenyan Porn Site | Kenyan Leaks | Latest Porn",
                 content: {
                     categories: [],

@@ -6,7 +6,7 @@ const page = () => {
         <>
             <div className={"min-h-screen py-6 p-3"}>
                 <section>
-                    <h4 className={"text-center font-extrabold text-4xl"}>ADVERTISING</h4>
+                    <h1 className={"text-center font-extrabold text-4xl"}>ADVERTISING</h1>
                     <p className={"text-center text-lg mx-auto align-middle my-6 max-w-5xl"}>
                         Supercharge Your Advertising Campaigns with Our Program! Gain access to our
                         high-traffic sites and experience an exceptional Click-Through Rate (CTR)
@@ -34,9 +34,9 @@ const page = () => {
                     ></div>
 
                     <div className="relative z-10">
-                        <h4 className={"text-center font-extrabold uppercase text-4xl"}>
+                        <h2 className={"text-center font-extrabold uppercase text-4xl"}>
                             Buy ad spots for exclusive
-                        </h4>
+                        </h2>
                         <div className={"flex flex-wrap items-center gap-4  justify-center my-4"}>
                             <Link
                                 href={"mailto:mugambijames96@gmail.com"}

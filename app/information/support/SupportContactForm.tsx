@@ -1,24 +1,29 @@
 "use client";
-import React, {useState} from "react";
-import {useForm} from "react-hook-form";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import MyTextInput from "@/app/(auth)/MyTextInput";
 import MyButton from "@/app/(auth)/MyButton";
 import MyTextArea from "@/app/members/MyTextArea";
-import {cn} from "@/lib/utils";
-import {submitSupportForm} from "@/server-actions/support.action";
+import { cn } from "@/lib/utils";
+import { submitSupportForm } from "@/server-actions/support.action";
 
 const schema = z.object({
     subject: z.enum(
-        ["DMCA / Copyright Infringement", "Technical problems", "Inappropriate content", "Support request"],
+        [
+            "DMCA / Copyright Infringement",
+            "Technical problems",
+            "Inappropriate content",
+            "Support request",
+        ],
         {
             required_error: "Please select a subject",
         },
     ),
-    email: z.string({required_error: "Please enter your email"}).email("Invalid email address"),
+    email: z.string({ required_error: "Please enter your email" }).email("Invalid email address"),
     message: z
-        .string({required_error: "Please enter your message"})
+        .string({ required_error: "Please enter your message" })
         .min(10, "Message must be at least 10 characters"),
     file: z.any().optional(),
 });
@@ -31,7 +36,7 @@ const SupportContactForm = () => {
         handleSubmit,
         watch,
         setValue,
-        formState: {errors},
+        formState: { errors },
         reset,
     } = useForm<FormData>({
         resolver: zodResolver(schema),
@@ -114,8 +119,7 @@ const SupportContactForm = () => {
                                             {...register("subject")}
                                             className="peer appearance-none bg-purple-darker w-6 h-6 rounded-full  border-gray-600 checked:border-[#f43f5e] transition-all"
                                         />
-                                        <div
-                                            className="absolute w-3 h-3 rounded-full bg-[#f43f5e] opacity-0 peer-checked:opacity-100 transition-opacity"/>
+                                        <div className="absolute w-3 h-3 rounded-full bg-[#f43f5e] opacity-0 peer-checked:opacity-100 transition-opacity" />
                                     </div>
                                     <span
                                         className={cn(
@@ -195,7 +199,7 @@ const SupportContactForm = () => {
                             href="mailto:mugambijames96@gmail.com"
                             className="text-[#f43f5e] hover:underline"
                         >
-                            support@kenyantapes.com
+                            support@ngonohub.site
                         </a>
                     </p>
                 </div>

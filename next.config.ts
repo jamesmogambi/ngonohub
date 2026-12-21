@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
     /* config options here */
+
+    // ✅ CRITICAL: Add standalone output for cPanel deployment
+    output: "standalone",
     images: {
         remotePatterns: [
             {
@@ -46,7 +49,6 @@ const nextConfig: NextConfig = {
                 protocol: "https",
                 hostname: "stream.mux.com",
             },
-
             {
                 protocol: "https",
                 hostname: "firebasestorage.googleapis.com",

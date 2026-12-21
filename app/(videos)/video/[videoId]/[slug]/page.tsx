@@ -9,6 +9,7 @@ import { formatMetaDataTitle } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { getRelatedVideos, getVideoById } from "@/server-actions/video.action";
 import { Video } from "@/types/video";
+import { getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 type Props = {
     params: Promise<{ slug: string; videoId: string }>;
@@ -16,29 +17,72 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { videoId } = await params;
+    const { videoId, slug } = await params;
     const video = await getVideoById(videoId);
 
     if (!video) {
         return {
-            title: "Video Not Found - Kenyan Tapes",
+            title: `Video Not Found | ${SITE_NAME}`,
         };
     }
 
+    const baseUrl = getBaseUrl();
+    const canonicalUrl = `${baseUrl}/video/${video.videoId}/${slug}`;
+    const categoryList = (video.categories || []).join(", ");
+    const tagList = (video.tags || []).join(", ");
+    const keywordSet = new Set<string>([
+        ...(video.tags || []),
+        ...(video.categories || []),
+        "free porn",
+        "xxx videos",
+        "HD porn",
+    ]);
+    const keywords = Array.from(keywordSet);
+
     return {
-        title: video.title,
-        description: `Watch ${video.title} on Kenyan Tapes. The best local Kenyan adult content and home-made tapes.`,
+        title: `${formatMetaDataTitle(video.title)} | ${SITE_NAME}`,
+        description: `Watch ${formatMetaDataTitle(video.title)} on ${SITE_NAME}. ${categoryList ? `Category: ${categoryList}. ` : ""}High-quality local adult content and home-made tapes in HD. ${video.views ? `Over ${video.views} views.` : ""}`,
+        keywords,
+        alternates: {
+            canonical: canonicalUrl,
+        },
         openGraph: {
-            title: video.title,
-            description: `Watch ${video.title} on Kenyan Tapes.`,
-            images: [video.thumbnail],
-            type: "video.other",
+            title: formatMetaDataTitle(video.title),
+            description: `Watch ${formatMetaDataTitle(video.title)} on ${SITE_NAME}. ${tagList ? `Tags: ${tagList}. ` : ""}Free HD local adult content.`,
+            url: canonicalUrl,
+            siteName: SITE_NAME,
+            type: "video.movie",
+            images: [
+                {
+                    url: video.thumbnail,
+                    width: 1200,
+                    height: 630,
+                    alt: formatMetaDataTitle(video.title),
+                },
+            ],
+            videos: [
+                {
+                    url: canonicalUrl,
+                    type: "video/mp4",
+                    width: 1280,
+                    height: 720,
+                },
+            ],
+            releaseDate: video.createdAt || undefined,
         },
         twitter: {
             card: "summary_large_image",
-            title: video.title,
-            description: `Watch ${video.title} on Kenyan Tapes.`,
+            title: formatMetaDataTitle(video.title),
+            description: `Watch ${formatMetaDataTitle(video.title)} on ${SITE_NAME}.`,
             images: [video.thumbnail],
+            creator: "@" + SITE_NAME,
+        },
+        robots: {
+            index: true,
+            follow: true,
+            "max-snippet": 50,
+            "max-image-preview": "large",
+            "max-video-preview": -1,
         },
     };
 }
@@ -66,6 +110,9 @@ const VideoPage = async ({ params }: PageProps) => {
         <div className="text-3xl">
             <VideoSchema video={video} />
             <VideoPlayer video={video} />
+            {/* <h1 className="text-2xl md:text-3xl font-black text-primary mb-4">
+                {video.title}
+            </h1> */}
             <RelatedVideos className="mb-4" videos={relatedVideos} />
             <div className="my-8">
                 <Comments videoId={video.videoId} comments={video?.comments} />

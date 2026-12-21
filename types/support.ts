@@ -5,6 +5,6 @@ export interface SupportTicket {
     message: string;
     fileUrl?: string;
     fileName?: string;
-    createdAt: any; // Firestore Timestamp
+    createdAt: string;
     status: "new" | "pending" | "resolved";
 }

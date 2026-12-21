@@ -4,6 +4,8 @@ import VideoList from "./(videos)/videos/VideoList";
 import { ArrowRight, SquareTerminal } from "lucide-react";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 const NotFound = async () => {
     const res = await getVideos({ pageSize: 20 });
     return (

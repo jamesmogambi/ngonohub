@@ -21,6 +21,13 @@ export function formatSlugToTitle(slug: string) {
 // formatSlugToTitle('big-ass-porn') => "Big Ass Porn"
 // formatSlugToTitle('african porn videos') => "African Porn Videos"
 
+export function formatVideoSlug(title: string): string {
+    return formatMetaDataTitle(convertToHyphenated(title || ""));
+}
+
+// Example usage:
+// formatVideoSlug("My Video _HD.mp4") -> "my-video-(hd)"
+
 export function getFirstLetterUppercase(text: string): string {
     if (!text) return "";
     return text.charAt(0).toUpperCase();
@@ -123,6 +130,13 @@ export function formatViewCount(views: number): string {
     if (views < 1_000_000_000) return `${(views / 1_000_000).toFixed(1)}M `;
 
     return `${(views / 1_000_000_000).toFixed(1)}B `;
+}
+
+export function safeDateISO(date: any): string | null {
+    if (!date) return null;
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return null;
+    return d.toISOString();
 }
 
 export const scrollToTop = () => {

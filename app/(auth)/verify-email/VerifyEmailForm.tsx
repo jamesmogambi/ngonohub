@@ -190,7 +190,7 @@ const VerifyEmailForm = () => {
                     throw new Error("Username is required");
                 }
 
-                const userResponse = await createUser({ uid: createdUserId, username });
+                const userResponse = await createUser({ uid: createdUserId, username, email: signUp.emailAddress || "" });
                 if (!userResponse.success) {
                     throw new Error(userResponse.error || "User creation failed");
                 }

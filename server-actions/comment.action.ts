@@ -1,55 +1,48 @@
 // server-actions/comment.action.ts
 "use server";
 
-import { adminDb } from "@/lib/firebase-admin";
-import { FieldValue } from "firebase-admin/firestore";
+import { sql } from "@/lib/db";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { unstable_cache } from "next/cache";
 
 // ==========================================
-// READ OPERATIONS - Cached
+// READ OPERATIONS
 // ==========================================
 
-// Get comments for a video - Cache for 7 days
-export const getComments = unstable_cache(
-    async (videoId: string) => {
-        try {
-            const snapshot = await adminDb
-                .collection("comments")
-                .where("videoId", "==", videoId)
-                .orderBy("createdAt", "desc")
-                .get();
+export async function getComments(videoId: string) {
+    try {
+        const rows = await sql`
+            SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt"
+            FROM comments
+            WHERE video_id = ${videoId}
+            ORDER BY created_at DESC
+        `;
 
-            const comments = snapshot.docs.map((doc) => {
-                const data = doc.data();
-                return {
-                    _id: doc.id,
-                    ...data,
-                    createdAt:
-                        data.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-                    updatedAt:
-                        data.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-                };
-            }) as IComment[];
+        const comments = rows.map((row) => ({
+            _id: row.id,
+            id: row.id,
+            userId: row.userId,
+            videoId: row.videoId,
+            text: row.text,
+            likes: row.likes || [],
+            dislikes: row.dislikes || [],
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
+        }));
 
-            return { success: true, comments };
-        } catch (error: any) {
-            console.error("Error getting comments:", error);
-            return {
-                success: false,
-                error: error.message || "Failed to fetch comments",
-            };
-        }
-    },
-    ["video-comments"],
-    { revalidate: 604800 }, // 7 days
-);
+        return { success: true, comments };
+    } catch (error: any) {
+        console.error("Error getting comments:", error);
+        return {
+            success: false,
+            error: error.message || "Failed to fetch comments",
+        };
+    }
+}
 
 // ==========================================
 // WRITE OPERATIONS - Never cached
 // ==========================================
 
-// Add comment - Invalidates comments cache
 export async function addComment({
     videoId,
     userId,
@@ -64,34 +57,14 @@ export async function addComment({
             return { success: false, error: "Missing required fields" };
         }
 
-        const commentData = {
-            videoId,
-            userId,
-            text: comment,
-            likes: [],
-            dislikes: [],
-            createdAt: FieldValue.serverTimestamp(),
-            updatedAt: FieldValue.serverTimestamp(),
-        };
+        const id = crypto.randomUUID();
+        const now = new Date().toISOString();
 
-        // Add to comments collection
-        const commentRef = await adminDb.collection("comments").add(commentData);
+        await sql`
+            INSERT INTO comments (id, user_id, video_id, text, likes, dislikes, created_at, updated_at)
+            VALUES (${id}, ${userId}, ${videoId}, ${comment}, '[]', '[]', ${now}, ${now})
+        `;
 
-        // Update video document with comment ID
-        const videoSnapshot = await adminDb
-            .collection("videos")
-            .where("videoId", "==", videoId)
-            .limit(1)
-            .get();
-
-        if (!videoSnapshot.empty) {
-            const videoDoc = videoSnapshot.docs[0];
-            await videoDoc.ref.update({
-                comments: FieldValue.arrayUnion(commentRef.id),
-            });
-        }
-
-        // Invalidate caches
         revalidateTag("video-comments");
         revalidateTag("video-by-id");
         revalidatePath(`/video/${videoId}`);
@@ -103,7 +76,6 @@ export async function addComment({
     }
 }
 
-// Add like/dislike to comment - Invalidates comments cache
 export async function addLikeOrDislikeToComment({
     commentId,
     userId,
@@ -118,81 +90,56 @@ export async function addLikeOrDislikeToComment({
             return { success: false, error: "Missing required fields" };
         }
 
-        const commentRef = adminDb.collection("comments").doc(commentId);
-        const commentDoc = await commentRef.get();
+        const result = await sql`SELECT likes, dislikes, video_id AS "videoId" FROM comments WHERE id = ${commentId}`;
 
-        if (!commentDoc.exists) {
+        if (result.length === 0) {
             return { success: false, error: "Comment not found" };
         }
 
-        const data = commentDoc.data();
-        if (!data) return { success: false, error: "Comment data is empty" };
-
-        const likes = data.likes || [];
-        const dislikes = data.dislikes || [];
+        const comment = result[0];
+        const likes: string[] = comment.likes || [];
+        const dislikes: string[] = comment.dislikes || [];
+        const videoId = comment.videoId;
 
         const hasLiked = likes.includes(userId);
         const hasDisliked = dislikes.includes(userId);
 
         if (action === "like") {
             if (hasLiked) {
-                // If already liked, remove like (toggle off)
-                await commentRef.update({
-                    likes: FieldValue.arrayRemove(userId),
-                });
+                await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
             } else {
-                // If disliked, remove dislike first
                 if (hasDisliked) {
-                    await commentRef.update({
-                        dislikes: FieldValue.arrayRemove(userId),
-                    });
+                    await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
                 }
-                // Add like
-                await commentRef.update({
-                    likes: FieldValue.arrayUnion(userId),
-                });
+                await sql`UPDATE comments SET likes = JSON_ARRAY_APPEND(likes, '$', ${userId}) WHERE id = ${commentId}`;
             }
         } else if (action === "dislike") {
             if (hasDisliked) {
-                // If already disliked, remove dislike (toggle off)
-                await commentRef.update({
-                    dislikes: FieldValue.arrayRemove(userId),
-                });
+                await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
             } else {
-                // If liked, remove like first
                 if (hasLiked) {
-                    await commentRef.update({
-                        likes: FieldValue.arrayRemove(userId),
-                    });
+                    await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
                 }
-                // Add dislike
-                await commentRef.update({
-                    dislikes: FieldValue.arrayUnion(userId),
-                });
+                await sql`UPDATE comments SET dislikes = JSON_ARRAY_APPEND(dislikes, '$', ${userId}) WHERE id = ${commentId}`;
             }
         }
 
-        const updatedDoc = await commentRef.get();
-        const updatedData = updatedDoc.data()!;
-
-        // Invalidate comments cache to reflect like/dislike changes
-        const videoId = updatedData.videoId;
         if (videoId) {
             revalidateTag("video-comments");
             revalidatePath(`/video/${videoId}`);
         }
 
+        const updated = await sql`SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt" FROM comments WHERE id = ${commentId}`;
+        const updatedComment = updated[0];
+
         return {
             success: true,
             updatedComment: {
-                ...updatedData,
-                _id: updatedDoc.id,
-                likes: updatedData.likes || [],
-                dislikes: updatedData.dislikes || [],
-                createdAt:
-                    updatedData.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-                updatedAt:
-                    updatedData.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+                ...updatedComment,
+                likes: updatedComment.likes || [],
+                dislikes: updatedComment.dislikes || [],
+                createdAt: updatedComment.createdAt,
+                updatedAt: updatedComment.updatedAt,
             },
         };
     } catch (error: any) {
@@ -204,7 +151,6 @@ export async function addLikeOrDislikeToComment({
     }
 }
 
-// Optional: Bulk invalidate all caches
 export async function revalidateCommentCaches(videoId?: string) {
     revalidateTag("video-comments");
     if (videoId) {

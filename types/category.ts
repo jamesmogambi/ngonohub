@@ -3,8 +3,8 @@ export interface Category {
     id: string;
     name: string;
     thumbnail: string;
-    createdAt: string; // Changed from Timestamp to string (ISO format)
-    updatedAt: string; // Changed from Timestamp to string (ISO format)
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface CategoryInput {
@@ -20,12 +20,4 @@ export interface CategoryResponse {
     errors?: Array<{ index: number; name: string; error: string }>;
     succeeded?: number;
     failed?: number;
-}
-
-// This type is for internal Firestore use only
-export interface CategoryFirestoreData {
-    name: string;
-    thumbnail: string;
-    createdAt: FirebaseFirestore.FieldValue;
-    updatedAt: FirebaseFirestore.FieldValue;
 }

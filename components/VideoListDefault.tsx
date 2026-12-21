@@ -1,9 +1,8 @@
 import VideoThumbnail from "@/app/(videos)/videos/VideoThumbnail";
 import { ArrowRight } from "lucide-react";
 import React from "react";
-import { Tooltip, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import Link from "next/link";
-import { TooltipContent } from "@radix-ui/react-tooltip";
 import { cn } from "@/lib/utils";
 import { Video } from "@/types/video";
 
@@ -25,7 +24,7 @@ const VideoListDefault = ({
     return (
         <div className={cn("", className)}>
             <div className="inline-flex items-center gap-3">
-                <span className="text-[20px]">{title}</span>
+                <h1 className="text-[20px]">{title}</h1>
 
                 <TooltipProvider>
                     <Tooltip>
@@ -39,7 +38,7 @@ const VideoListDefault = ({
                                 <ArrowRight className="text-primary h-5 w-5" />
                             </Link>
                         </TooltipTrigger>
-                        <TooltipContent className={"bg-primary p-2 rounded-md"}>
+                        <TooltipContent>
                             <p className={"text-sm "}>Load More</p>
                         </TooltipContent>
                     </Tooltip>

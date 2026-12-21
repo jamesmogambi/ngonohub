@@ -1,9 +1,12 @@
+// server-actions/support.action.ts
 "use server";
 
-import {supportTicketsCollection, bucket} from "@/lib/firebase-admin";
-import {FieldValue} from "firebase-admin/firestore";
+import { sql } from "@/lib/db";
 import nodemailer from "nodemailer";
-import {SupportTicket} from "@/types/support";
+import fs from "fs";
+import path from "path";
+import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -13,9 +16,62 @@ const transporter = nodemailer.createTransport({
     },
 });
 
+async function sendSupportConfirmationEmail(
+    userEmail: string,
+    subject: string,
+    message: string,
+): Promise<void> {
+    try {
+        const templatePath = path.join(
+            process.cwd(),
+            "email-templates",
+            "support-confirmation.html",
+        );
+        let template = fs.readFileSync(templatePath, "utf-8");
+        template = template.replace(/{{username}}/g, userEmail.split("@")[0]);
+        template = template.replace(/{{subject}}/g, subject);
+        template = template.replace(/{{message}}/g, message);
+        template = template.replace(/{{email}}/g, userEmail);
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: userEmail,
+            subject: "Your Support Request Has Been Received",
+            html: template,
+        };
+
+        await transporter.sendMail(mailOptions);
+    } catch (error) {
+        console.error("Error sending support confirmation email:", error);
+    }
+}
+
+async function saveFileLocally(file: File, fileName: string): Promise<{ fileUrl: string; filePath: string } | null> {
+    try {
+        const uploadDir = path.join(process.cwd(), "public", "uploads", "support");
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+
+        const timestamp = Date.now();
+        const sanitizedName = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");
+        const storedFileName = `${timestamp}_${sanitizedName}`;
+        const filePath = path.join(uploadDir, storedFileName);
+
+        const buffer = Buffer.from(await file.arrayBuffer());
+        fs.writeFileSync(filePath, buffer);
+
+        const fileUrl = `/uploads/support/${storedFileName}`;
+        return { fileUrl, filePath };
+    } catch (error) {
+        console.error("Error saving file locally:", error);
+        return null;
+    }
+}
+
 export async function submitSupportForm(formData: FormData) {
     try {
-        const subject = formData.get("subject") as SupportTicket["subject"];
+        const subject = formData.get("subject") as string;
         const email = formData.get("email") as string;
         const message = formData.get("message") as string;
         const file = formData.get("file") as File | null;
@@ -26,39 +82,22 @@ export async function submitSupportForm(formData: FormData) {
 
         if (file && file.size > 0) {
             fileName = file.name;
-            const buffer = Buffer.from(await file.arrayBuffer());
-            const fileRef = bucket.file(`support/${Date.now()}_${fileName}`);
-
-            await fileRef.save(buffer, {
-                contentType: file.type,
-                public: true,
-            });
-
-            fileUrl = `https://storage.googleapis.com/${bucket.name}/${fileRef.name}`;
-
-            attachments.push({
-                filename: fileName,
-                content: buffer,
-            });
+            const saved = await saveFileLocally(file, fileName);
+            if (saved) {
+                fileUrl = saved.fileUrl;
+                const buffer = Buffer.from(await file.arrayBuffer());
+                attachments.push({ filename: fileName, content: buffer });
+            }
         }
 
-        // 1. Store in Firestore
-        const ticketData: SupportTicket = {
-            subject,
-            email,
-            message,
-            fileUrl,
-            fileName,
-            createdAt: FieldValue.serverTimestamp(),
-            status: "new",
-        };
+        await sql`
+            INSERT INTO support_tickets (id, subject, email, message, file_url, file_name, created_at, status)
+            VALUES (${crypto.randomUUID()}, ${subject}, ${email}, ${message}, ${fileUrl || null}, ${fileName || null}, NOW(), 'new')
+        `;
 
-        await supportTicketsCollection.add(ticketData);
-
-        // 2. Send Email
         const mailOptions = {
             from: process.env.EMAIL_USER,
-            to: "mugambijames96@gmail.com", // As specified in the issue description and footer
+            to: "support@ngonohub.site",
             subject: `New Support Request: ${subject}`,
             text: `
                 Subject: ${subject}
@@ -70,10 +109,11 @@ export async function submitSupportForm(formData: FormData) {
         };
 
         await transporter.sendMail(mailOptions);
+        await sendSupportConfirmationEmail(email, subject, message);
 
-        return {success: true};
+        return { success: true };
     } catch (error: any) {
         console.error("Error submitting support form:", error);
-        return {success: false, error: error.message || "Failed to submit support form"};
+        return { success: false, error: error.message || "Failed to submit support form" };
     }
 }
