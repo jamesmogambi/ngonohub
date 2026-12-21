@@ -104,7 +104,7 @@ export class VideoService {
         const { category, page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
         const countRows = await sql`SELECT COUNT(*) as count FROM videos WHERE JSON_CONTAINS(categories, ${JSON.stringify(category)}) AND mux_status = 'ready'`;
-        const total = Number(countRows[0].count);
+        const total = Number(countRows[0]?.count ?? 0);
         const totalPages = Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
 
@@ -267,7 +267,7 @@ export class VideoService {
 
     static async getVideoCount(): Promise<number> {
         const rows = await sql`SELECT COUNT(*) as count FROM videos WHERE mux_status = 'ready'`;
-        return Number(rows[0].count);
+        return Number(rows[0]?.count ?? 0);
     }
 
     private static getSearchScore(video: Video, term: string): number {
@@ -430,7 +430,7 @@ export class VideoService {
         const { page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
         const countRows = await sql`SELECT COUNT(*) as count FROM videos WHERE mux_status = 'ready'`;
-        const total = Number(countRows[0].count);
+        const total = Number(countRows[0]?.count ?? 0);
         const totalPages = Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
 
@@ -556,7 +556,7 @@ export class VideoService {
             `SELECT COUNT(*) as count FROM videos ${whereClause}`,
             values,
         );
-        const total = Number(countRows[0].count);
+        const total = Number(countRows[0]?.count ?? 0);
         const totalPages = Math.ceil(total / pageSize);
 
         let orderByCol = "created_at";
