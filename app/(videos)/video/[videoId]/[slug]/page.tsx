@@ -64,11 +64,11 @@ const VideoPage = async ({ params }: PageProps) => {
 
     return (
         <div className="text-3xl">
-            <h1 className="text-2xl md:text-3xl font-black text-primary mb-4">
-                {video.title}
-            </h1>
             <VideoSchema video={video} />
             <VideoPlayer video={video} />
+            {/* <h1 className="text-2xl md:text-3xl font-black text-primary mb-4">
+                {video.title}
+            </h1> */}
             <RelatedVideos className="mb-4" videos={relatedVideos} />
             <div className="my-8">
                 <Comments videoId={video.videoId} comments={video?.comments} />

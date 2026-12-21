@@ -38,14 +38,9 @@ export const metadata: Metadata = {
 export default function Home() {
     return (
         <div className="space-y-8">
-            <h1 className="text-2xl md:text-3xl font-black text-primary tracking-tight">
+            <h1 className="sr-only">
                 NgonoHub - Best Free HD Porn Videos & Local XXX Content From Kenya
             </h1>
-            <p className="text-gray-300 text-sm md:text-base max-w-2xl">
-                Discover the best Kenyan Porn videos, exclusive local content, and premium XXX videos
-                from across Africa. Updated daily with fresh content.
-            </p>
-
             <main className="min-screen space-y-12">
                 <Suspense fallback={<VideoListSkeleton />}>
                     <FeaturedList />

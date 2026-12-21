@@ -100,7 +100,7 @@ export const navItems = [
     {
         id: 698989,
         name: "Kenya Escorts",
-        path: "https://ngonohub.2bd.net/",
+        path: "https://kenyadesires.xyz/",
         icon: {
             name: "tag",
             classes: "h-5 w-5",

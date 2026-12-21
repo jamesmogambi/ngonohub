@@ -288,7 +288,7 @@ const VideoPlayer = ({ className, children, video }: Prop) => {
                 {/* Video Info Section */}
                 <div className="flex mt-4 px-5 pb-8 flex-col md:flex-row gap-3 justify-between">
                     <div>
-                        <h2 className="lg:text-lg  line-clamp-2 ">{metaTitle}</h2>
+                        <h1 className="lg:text-lg  line-clamp-2 ">{metaTitle}</h1>
                         <div className="flex text-light">
                             <span className="flex text-sm items-center">
                                 <span className="text-[12px]">{duration || "—"}</span>

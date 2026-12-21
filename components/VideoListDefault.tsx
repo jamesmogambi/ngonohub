@@ -24,7 +24,7 @@ const VideoListDefault = ({
     return (
         <div className={cn("", className)}>
             <div className="inline-flex items-center gap-3">
-                <span className="text-[20px]">{title}</span>
+                <h1 className="text-[20px]">{title}</h1>
 
                 <TooltipProvider>
                     <Tooltip>

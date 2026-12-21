@@ -22,12 +22,12 @@ const page = async () => {
 
     return (
         <div>
-            <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
+            {/* <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
                 Porn Categories on NgonoHub
             </h1>
             <p className="text-muted-foreground mb-8">
                 Browse {categories?.length || 0} adult video categories
-            </p>
+            </p> */}
 
             <List categories={categories} />
         </div>
