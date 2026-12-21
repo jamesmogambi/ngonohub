@@ -1,7 +1,7 @@
 # AEO / GEO Checklist — Adult Site
 
 Project: NgonoHub
-Domain: https://ngonohub.2bd.net
+Domain: https://ngonohub.site
 Content type: Video tube (free porn videos, local African content)
 Tech stack: Next.js 15.2.8 + MySQL
 

@@ -29,7 +29,7 @@ const VideoList = ({ videos }: Prop) => {
                         itemListElement: videos.map((video, index) => ({
                             "@type": "ListItem",
                             position: index,
-                            url: `https://ngonohub.2bd.net/video/${video.videoId}/${encodeURIComponent(video.title)}`,
+                            url: `https://ngonohub.site/video/${video.videoId}/${encodeURIComponent(video.title)}`,
                             name: video.title,
                         })),
                     }),

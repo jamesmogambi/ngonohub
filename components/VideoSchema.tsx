@@ -1,8 +1,9 @@
 import { Video } from "@/types/video";
 import { safeDateISO } from "@/lib/utils";
+import { getBaseUrl } from "@/lib/metadata";
 
 export default function VideoSchema({ video }: { video: Video }) {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kenyantapes.com";
+    const baseUrl = getBaseUrl();
 
     const uploadDate = safeDateISO(video.updatedAt || video.createdAt) || new Date().toISOString();
 
@@ -17,7 +18,7 @@ export default function VideoSchema({ video }: { video: Video }) {
         "@context": "https://schema.org",
         "@type": "VideoObject",
         name: video.title,
-        description: `Watch ${video.title} on Kenyan Tapes. High-quality local adult content.`,
+        description: `Watch ${video.title} on Ngonohub. High-quality local adult content.`,
         thumbnailUrl: [video.thumbnail],
         uploadDate: uploadDate,
         duration: video.muxDuration

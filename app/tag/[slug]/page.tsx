@@ -3,6 +3,7 @@ import Paginator from "@/components/Paginator";
 import { cn, formatSlugToTitle } from "@/lib/utils";
 import React from "react";
 import { Metadata } from "next";
+import { getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 // fetch all videos belonging to a given tag
 
@@ -18,12 +19,19 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const title = formatSlugToTitle(slug);
+    const baseUrl = getBaseUrl();
     return {
-        title: `${title} Tags`,
-        description: `Watch the best ${title} tagged porn videos from Kenya. High-quality local adult content on KenyaTapes.com`,
+        title: `${title} Tags | ${SITE_NAME}`,
+        description: `Watch the best ${title} tagged porn videos from Kenya. High-quality local adult content on ${SITE_NAME}.`,
+        keywords: [title, `${title} porn`, "kenyan porn", "free porn", "xxx videos", "tags"],
+        alternates: {
+            canonical: `${baseUrl}/tag/${slug}`,
+        },
         openGraph: {
             title: `${title} Tags`,
             description: `Watch the best ${title} tagged porn videos from Kenya.`,
+            url: `${baseUrl}/tag/${slug}`,
+            siteName: SITE_NAME,
         },
     };
 }

@@ -10,7 +10,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import React, { Suspense } from "react";
 import ScrollToTop from "@/components/ScrollToTop";
-import { getAllKeywords, getGlobalDescription, getGlobalOgDescription } from "@/lib/metadata";
+import { getAllKeywords, getGlobalDescription, getGlobalOgDescription, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -27,26 +27,25 @@ const geistMono = Geist_Mono({
 // ============================================
 export const metadata: Metadata = {
     title: {
-        default:
-            "NgonoHub | Best Free HD Porn Videos & Local XXX Content From Kenya, Tanzania, Uganda, South Africa, India, USA, Brazil",
-        template: "%s | NgonoHub",
+        default: `${SITE_NAME} | Best Free HD Porn Videos & Local XXX Content From Kenya, Tanzania, Uganda, South Africa, India, USA, Brazil`,
+        template: "%s | " + SITE_NAME,
     },
     description: getGlobalDescription(),
-    metadataBase: new URL("https://ngonohub.2bd.net"),
+    metadataBase: new URL(getBaseUrl()),
     alternates: {
         canonical: "/",
     },
     openGraph: {
-        title: "NgonoHub - Best Free Porn Videos & Local Content",
+        title: `${SITE_NAME} - Best Free Porn Videos & Local Content`,
         description: getGlobalOgDescription(),
-        url: "https://ngonohub.2bd.net",
-        siteName: "NgonoHub",
+        url: getBaseUrl(),
+        siteName: SITE_NAME,
         images: [
             {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "NgonoHub - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil",
+                alt: `${SITE_NAME} - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil`,
                 type: "image/jpeg",
             },
         ],
@@ -54,7 +53,7 @@ export const metadata: Metadata = {
         type: "website",
         videos: [
             {
-                url: "https://ngonohub.2bd.net/og-video.mp4",
+                url: `${getBaseUrl()}/og-video.mp4`,
                 width: 1280,
                 height: 720,
             },
@@ -62,13 +61,13 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        site: "@NgonoHub",
-        creator: "@NgonoHub",
-        title: "NgonoHub - Best Free Porn Videos & Local Content",
+        site: "@" + SITE_NAME,
+        creator: "@" + SITE_NAME,
+        title: `${SITE_NAME} - Best Free Porn Videos & Local Content`,
         description: getGlobalOgDescription(),
         images: {
             url: "/opengraph-image.jpg",
-            alt: "NgonoHub - Premium Free Porn Videos",
+            alt: `${SITE_NAME} - Premium Free Porn Videos`,
         },
     },
     robots: {
@@ -91,9 +90,9 @@ export const metadata: Metadata = {
     },
     keywords: getAllKeywords(),
     category: "free porn entertainment",
-    authors: [{ name: "NgonoHub" }],
-    creator: "NgonoHub",
-    publisher: "NgonoHub",
+    authors: [{ name: SITE_NAME }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
     // themeColor: "#ff0000",
     appleWebApp: {
         capable: true,
@@ -181,19 +180,19 @@ export default function RootLayout({
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "Organization",
-                                name: "NgonoHub",
-                                url: "https://ngonohub.2bd.net",
-                                logo: "https://ngonohub.2bd.net/logo.png",
+                                name: SITE_NAME,
+                                url: getBaseUrl(),
+                                logo: `${getBaseUrl()}/logo.png`,
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content from Kenya, Tanzania, Uganda, South Africa, India, USA and Brazil.",
                                 sameAs: [
-                                    "https://ngonohub.2bd.net",
+                                    `${getBaseUrl()}`,
                                 ],
                                 contactPoint: [
                                     {
                                         "@type": "ContactPoint",
                                         contactType: "customer service",
-                                        email: "support@ngonohub.2bd.net",
+                                        email: "support@ngonohub.site",
                                         availableLanguage: ["English", "Swahili"],
                                     },
                                 ],
@@ -215,24 +214,22 @@ export default function RootLayout({
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "WebSite",
-                                name: "NgonoHub",
-                                url: "https://ngonohub.2bd.net",
+                                name: SITE_NAME,
+                                url: getBaseUrl(),
                                 description:
                                     "Premium Kenyan free porn videos and local XXX content",
                                 potentialAction: {
                                     "@type": "SearchAction",
-                                    target: "https://ngonohub.2bd.net/search?q={search_term_string}",
+                                    target: `${getBaseUrl()}/search?q={search_term_string}`,
                                     "query-input": "required name=search_term_string",
                                 },
-                                isFamilyFriendly: true,
                                 audience: {
                                     "@type": "Audience",
-                                    audienceType: "free porn viewers",
+                                    audienceType: "adult viewers",
                                 },
                                 inLanguage: "en",
                                 sameAs: [
-                                    "https://twitter.com/NgonoHub",
-                                    // Add your social media URLs here
+                                    `${getBaseUrl()}`,
                                 ],
                             }),
                         }}
@@ -256,9 +253,9 @@ export default function RootLayout({
                                     "@type": "VideoObject",
                                     name: "Kenyan Free Porn Videos",
                                     description: "Exclusive Kenyan free porn content in HD",
-                                    thumbnailUrl:
-                                        "https://ngonohub.2bd.net/opengraph-image.jpg",
-                                    contentUrl: "https://ngonohub.2bd.net",
+                                thumbnailUrl:
+                                    `${getBaseUrl()}/opengraph-image.jpg`,
+                                    contentUrl: `${getBaseUrl()}`,
                                     uploadDate: new Date().toISOString(),
                                     duration: "PT10M",
                                 },

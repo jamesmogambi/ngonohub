@@ -3,10 +3,15 @@ import React from "react";
 import PlayList from "../members/PlayList";
 import PublicPlayList from "./PublicPlaylist";
 import { Metadata } from "next";
+import { getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-    title: "Porn Playlists - Kenyan Adult Video Collections",
-    description: "Browse public porn playlists and video collections from Kenya on NgonoHub.",
+    title: `Porn Playlists - ${SITE_NAME} Adult Video Collections`,
+    description: `Browse public porn playlists and video collections from Kenya on ${SITE_NAME}.`,
+    keywords: ["porn playlists", "kenyan porn", "xxx videos", "adult collections"],
+    alternates: {
+        canonical: "/playlists",
+    },
 };
 
 const page = async ({

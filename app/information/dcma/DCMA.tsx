@@ -15,7 +15,7 @@ const DCMA = () => {
                     <p className="mt-4">
                         Notifications should be e-mailed to with{" "}
                         <span className="text-primary cursor-pointer">
-                            support@ngonohub.2bd.net
+                            support@ngonohub.site
                         </span>{" "}
                         or use{" "}
                         <span className="text-primary">

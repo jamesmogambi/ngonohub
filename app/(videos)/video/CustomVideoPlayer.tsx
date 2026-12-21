@@ -182,7 +182,7 @@ const CustomVideoPlayer = ({
                 metadata={{
                     video_id: id,
                     video_title: title,
-                    player_name: "Kenyan Tapes",
+                    player_name: "Ngonohub",
                     viewer_user_id: userId || undefined,
                 }}
                 preload={autoPlay ? "auto" : "metadata"}

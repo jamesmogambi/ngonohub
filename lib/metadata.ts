@@ -1,6 +1,13 @@
 // lib/metadata.ts
-// Centralized country metadata for SEO / AI discoverability.
+// Centralized site + country metadata for SEO / AI discoverability.
 // Covers East African countries, South Africa, India, USA, and Brazil.
+
+export const SITE_NAME = "Ngonohub";
+export const BASE_URL = "https://ngonohub.site";
+
+export function getBaseUrl(): string {
+    return process.env.NEXT_PUBLIC_BASE_URL || BASE_URL;
+}
 
 export type CountryMeta = {
     name: string;
@@ -370,9 +377,9 @@ export const getCountryMeta = (countryName: string): CountryMeta | undefined => 
 
 export const getGlobalDescription = (): string => {
     const eaList = EAST_AFRICAN_COUNTRIES.map((c) => c.name).join(", ");
-    return `Watch the best free porn videos from ${eaList}, South Africa, India, USA and Brazil. Premium African XXX content, local porn videos and leaked sex tapes in HD. Updated daily.`;
+    return `Watch the best free porn videos from ${eaList}, South Africa, India, USA and Brazil on ${SITE_NAME}. Premium African XXX content, local porn videos and leaked sex tapes in HD. Updated daily.`;
 };
 
 export const getGlobalOgDescription = (): string => {
-    return `Best porn site for Kenya, Uganda, Tanzania, Somalia, South Africa, India, USA and Brazil. Free HD porn videos and local XXX content. Updated daily.`;
+    return `Best porn site for Kenya, Uganda, Tanzania, Somalia, South Africa, India, USA and Brazil. Free HD porn videos and local XXX content on ${SITE_NAME}. Updated daily.`;
 };

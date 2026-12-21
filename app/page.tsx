@@ -4,23 +4,26 @@ import { getFeaturedVideos, getReadyVideos } from "@/server-actions/video.action
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { Flame, Clock, TrendingUp, Sparkles } from "lucide-react";
-import { getAllKeywords, getGlobalDescription, getGlobalOgDescription } from "@/lib/metadata";
+import { getAllKeywords, getGlobalDescription, getGlobalOgDescription, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-    title: "NgonoHub - Best Free Porn Videos & Local XXX Content",
+    title: `${SITE_NAME} - Best Free Porn Videos & Local XXX Content`,
     description: getGlobalDescription(),
     keywords: getAllKeywords(),
+    alternates: {
+        canonical: "/",
+    },
     openGraph: {
-        title: "NgonoHub - Free Porn Videos & Local XXX Content",
+        title: `${SITE_NAME} - Free Porn Videos & Local XXX Content`,
         description: getGlobalOgDescription(),
-        url: "https://ngonohub.2bd.net",
-        siteName: "NgonoHub",
+        url: getBaseUrl(),
+        siteName: SITE_NAME,
         images: [
             {
                 url: "/opengraph-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "NgonoHub - Free Porn Videos & Local XXX Content",
+                alt: `${SITE_NAME} - Free Porn Videos & Local XXX Content`,
             },
         ],
         locale: "en_US",
@@ -28,10 +31,10 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "NgonoHub - Free Porn Videos & Local XXX Content",
+        title: `${SITE_NAME} - Free Porn Videos & Local XXX Content`,
         description: getGlobalOgDescription(),
         images: ["/opengraph-image.jpg"],
-        creator: "@NgonoHub",
+        creator: "@" + SITE_NAME,
     },
 };
 

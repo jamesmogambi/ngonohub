@@ -4,11 +4,16 @@ import { Metadata } from "next";
 import { getAllCategories } from "@/server-actions/category.action";
 import { Category, CategoryResponse } from "@/types/category";
 import { notFound } from "next/navigation";
+import { getAllKeywords, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-    title: "Kenyan Porn Categories - Browse Local Adult Content",
+    title: `Kenyan Porn Categories - Browse Local Adult Content | ${SITE_NAME}`,
     description:
-        "Explore a wide range of Kenyan porn categories, including amateur tapes, local girls, and more on KenyaTapes.com",
+        "Explore a wide range of Kenyan porn categories, including amateur tapes, local girls, and more on " + SITE_NAME + ".",
+    keywords: [...getAllKeywords(), "porn categories", "kenyan categories", "adult categories"],
+    alternates: {
+        canonical: "/categories",
+    },
 };
 
 const page = async () => {
