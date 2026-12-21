@@ -42,6 +42,12 @@ const page = async ({ params, searchParams }: Props) => {
 
     return (
         <>
+            <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
+                {tag} Tags
+            </h1>
+            <p className="text-muted-foreground mb-8">
+                Watch the best {tag} tagged porn videos from Kenya.
+            </p>
             <VideoList videos={res.videos} />
             <Paginator
                 className={cn(res.totalPages < 2 && "hidden", res.videos.length === 0 && "hidden")}

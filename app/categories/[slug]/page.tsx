@@ -51,6 +51,12 @@ const page = async ({ params, searchParams }: Props) => {
 
     return (
         <div className="min-h-screen">
+            <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
+                {category} Porn Videos
+            </h1>
+            <p className="text-muted-foreground mb-8">
+                Watch the best {category} porn videos from Kenya.
+            </p>
             <VideoList videos={res.data} />
             <Paginator totalPages={res.totalPages} />
         </div>

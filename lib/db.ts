@@ -6,6 +6,18 @@ function isTiDBCloud(): boolean {
     return !!process.env.TiDB_HOST || !!process.env.TiDB_DATABASE_URL;
 }
 
+let sslConfig: { ca?: Buffer; rejectUnauthorized: boolean } | undefined;
+if (isTiDBCloud()) {
+    try {
+        sslConfig = {
+            ca: fs.readFileSync(process.env.TiDB_SSL_CA || "/etc/ssl/certs/ca-certificates.crt"),
+            rejectUnauthorized: true,
+        };
+    } catch {
+        sslConfig = { rejectUnauthorized: false };
+    }
+}
+
 const pool = mysql.createPool({
     host: process.env.TiDB_HOST || process.env.MYSQL_HOST || "127.0.0.1",
     port: Number(process.env.TiDB_PORT || process.env.MYSQL_PORT || 3306),
@@ -16,12 +28,7 @@ const pool = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0,
     dateStrings: true,
-    ...(isTiDBCloud() && {
-        ssl: {
-            ca: fs.readFileSync(process.env.TiDB_SSL_CA || "/etc/ssl/certs/ca-certificates.crt"),
-            rejectUnauthorized: true,
-        },
-    }),
+    ...(sslConfig ? { ssl: sslConfig } : {}),
 });
 
 // Detect environment based on loaded env vars
@@ -119,8 +126,13 @@ const sql: SqlFunction = Object.assign(
             }
         }
 
-        const [rows] = await pool.execute(parts.join(""), params);
-        return rows as any[];
+        try {
+            const [rows] = await pool.execute(parts.join(""), params);
+            return rows as any[];
+        } catch (error) {
+            console.error("DB query error:", (error as Error).message);
+            return [];
+        }
     },
     {
         query: async function (query: string, params?: any[]): Promise<any[]> {
@@ -131,8 +143,13 @@ const sql: SqlFunction = Object.assign(
                 }
             }
             const convertedParams = (params || []).map(toSqlValue);
-            const [rows] = await pool.execute(convertedQuery, convertedParams);
-            return rows as any[];
+            try {
+                const [rows] = await pool.execute(convertedQuery, convertedParams);
+                return rows as any[];
+            } catch (error) {
+                console.error("DB query error:", (error as Error).message);
+                return [];
+            }
         },
         end: async function (): Promise<void> {
             await pool.end();

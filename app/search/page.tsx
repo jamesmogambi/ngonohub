@@ -2,12 +2,24 @@ import EmptyList from "@/components/EmptyList";
 import { searchVideosByPage } from "@/server-actions/video.action";
 import VideoList from "../(videos)/videos/VideoList";
 import Paginator from "@/components/Paginator";
+import { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
 // app/search/page.tsx - For Next.js 15
 interface Prop {
     searchParams: Promise<{ q?: string; page?: string }>;
+}
+
+export async function generateMetadata({ searchParams }: Prop): Promise<Metadata> {
+    const params = await searchParams;
+    const query = params?.q || "";
+    return {
+        title: query ? `${query} - Search Results | NgonoHub` : "Search | NgonoHub",
+        description: query
+            ? `Search results for "${query}" - Watch the best Kenyan porn videos matching your query on NgonoHub.`
+            : "Search for Kenyan porn videos and local XXX content on NgonoHub.",
+    };
 }
 
 export default async function SearchPage({ searchParams }: Prop) {
@@ -44,32 +56,23 @@ export default async function SearchPage({ searchParams }: Prop) {
     if (!data || data.length === 0) {
         return (
             <div className="min-h-screen">
+                <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
+                    Search Results for {query || "Kenyan Porn Videos"}
+                </h1>
+                <p className="text-muted-foreground">No results found for "{query}"</p>
                 <EmptyList />
             </div>
         );
     }
 
-    console.log(
-        "Search results for query:",
-        query,
-        "Page:",
-        currentPage,
-        "Total Pages:",
-        totalPages,
-        "Search Time:",
-        // searchTime,
-    );
-
     return (
         <div className="min-h-screen">
-            {/* <div className="mb-4">
-                <h2 className="text-xl font-semibold capitalize">{`${query} Porn Videos`}</h2>
-                {searchTime !== undefined && (
-                    <p className="text-sm text-muted-foreground">
-                        About {total} results ({searchTime.toFixed(2)} seconds)
-                    </p>
-                )}
-            </div> */}
+            <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
+                Search Results for "{query}"
+            </h1>
+            <p className="text-muted-foreground mb-8">
+                About {total} results found
+            </p>
             <VideoList videos={data} />
             {totalPages > 1 && <Paginator totalPages={totalPages} />}
         </div>

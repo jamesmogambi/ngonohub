@@ -22,11 +22,12 @@ const page = async () => {
 
     return (
         <div>
-            {/* Category navigation hints for search engines */}
-            <nav aria-label="Category Directory" className="sr-only">
-                <h1>Porn Categories on KenyaTapes.com</h1>
-                <p>Browse {categories?.length || 0} adult video categories</p>
-            </nav>
+            <h1 className="text-2xl md:text-3xl font-black text-primary mb-6">
+                Porn Categories on NgonoHub
+            </h1>
+            <p className="text-muted-foreground mb-8">
+                Browse {categories?.length || 0} adult video categories
+            </p>
 
             <List categories={categories} />
         </div>

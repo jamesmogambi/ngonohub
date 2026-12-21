@@ -38,32 +38,13 @@ export const metadata: Metadata = {
 export default function Home() {
     return (
         <div className="space-y-8">
-            {/* Hero Section - Brand Welcome */}
-            {/* <div className="relative overflow-hidden rounded-xl bg-linear-to-r from-primary/20 via-purple-900/30 to-primary/20 p-8 border border-primary/20">
-                <div className="relative z-10">
-                    <h1 className="text-2xl md:text-3xl font-medium text-white mb-2">
-                        Welcome to <span className="text-primary">NgonoHub</span>
-                    </h1>
-                    <p className="text-gray-300 text-sm md:text-base max-w-2xl">
-                        Discover the best Kenyan Porn videos, exclusive local content, and premium
-                        XXX videos from across Africa. Updated daily with fresh content.
-                    </p>
-                    <div className="flex gap-4 mt-4 text-xs text-gray-400">
-                        <span className="flex items-center gap-1">
-                            <Sparkles className="h-3 w-3 text-primary" />
-                            HD Quality
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3 text-primary" />
-                            Daily Updates
-                        </span>
-                        <span className="flex items-center gap-1">
-                            <TrendingUp className="h-3 w-3 text-primary" />
-                            Trending Now
-                        </span>
-                    </div>
-                </div>
-            </div> */}
+            <h1 className="text-2xl md:text-3xl font-black text-primary tracking-tight">
+                NgonoHub - Best Free HD Porn Videos & Local XXX Content From Kenya
+            </h1>
+            <p className="text-gray-300 text-sm md:text-base max-w-2xl">
+                Discover the best Kenyan Porn videos, exclusive local content, and premium XXX videos
+                from across Africa. Updated daily with fresh content.
+            </p>
 
             <main className="min-screen space-y-12">
                 <Suspense fallback={<VideoListSkeleton />}>

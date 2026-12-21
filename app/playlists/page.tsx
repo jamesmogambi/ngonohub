@@ -2,6 +2,12 @@
 import React from "react";
 import PlayList from "../members/PlayList";
 import PublicPlayList from "./PublicPlaylist";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Porn Playlists - Kenyan Adult Video Collections",
+    description: "Browse public porn playlists and video collections from Kenya on NgonoHub.",
+};
 
 const page = async ({
     params,
@@ -19,7 +25,7 @@ const page = async ({
     return (
         <div className="text-5xl py-6">
             <div className="">
-                <h3 className="text-2xl ">Porn Playlists</h3>
+                <h1 className="text-2xl font-black text-primary mb-6">Porn Playlists</h1>
             </div>
             <PublicPlayList playlists={res.playlists} />
         </div>
