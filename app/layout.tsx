@@ -28,7 +28,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
     title: {
         default: `${SITE_NAME} | Best Free HD Porn Videos & Local XXX Content From Kenya, Tanzania, Uganda, South Africa, India, USA, Brazil`,
-        template: "%s | " + SITE_NAME,
+        // Pass-through: child pages set full titles (including brand) themselves,
+        // so the template must not append the brand a second time.
+        template: "%s",
     },
     description: getGlobalDescription(),
     metadataBase: new URL(getBaseUrl()),
