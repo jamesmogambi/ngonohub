@@ -147,7 +147,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createUser } from "@/server-actions/user.action";
 import SuccessToast from "@/components/Toasts/SuccessToast";
-import { useSignUp, useClerk } from "@clerk/nextjs";
+import { useClerk } from "@clerk/nextjs";
+import { useSignUp } from "@clerk/nextjs/legacy";
 
 const schema = z.object({
     code: z

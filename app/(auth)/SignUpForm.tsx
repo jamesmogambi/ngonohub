@@ -5,7 +5,8 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import MyTextInput from "./MyTextInput";
 import MyButton from "./MyButton";
-import { useSignUp } from "@clerk/nextjs";
+import { useSignUp } from "@clerk/nextjs/legacy";
+import { createUser } from "@/server-actions/user.action";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import ErrorToast from "@/components/Toasts/ErrorToast";
@@ -51,7 +52,12 @@ const SignUpForm = () => {
                 strategy: "oauth_google",
             });
         } catch (err: any) {
-            setError(err.errors?.[0]?.message || "Google sign-up failed");
+            console.error("Google sign-up error:", err);
+            setError(
+                err?.errors?.[0]?.message ||
+                    err?.message ||
+                    "Google sign-up failed",
+            );
         }
     };
     const onSubmit = async (data: FormData) => {
@@ -65,14 +71,27 @@ const SignUpForm = () => {
 
         setLoader(true);
         try {
-            await signUp.create({ emailAddress: email, password, username });
-            await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+            const result = await signUp.create({ emailAddress: email, password });
+
+            const clerkUserId = (result as any)?.createdUserId || (result as any)?.id;
+            if (clerkUserId) {
+                await createUser({ uid: clerkUserId, username: email });
+            }
+
             toast.custom(() => (
-                <SuccessToast message="Email verification code has been sent to your email." />
+                <SuccessToast message="Account created successfully." />
             ));
-            router.push("/verify-email");
+            router.push("/videos");
         } catch (err: any) {
-            setError(err.errors[0]?.message || "Sign up failed");
+            console.error("Sign-up error:", err);
+
+            const clerkMessage =
+                err?.errors?.[0]?.message ||
+                err?.errors?.[0]?.long_message ||
+                err?.message ||
+                "Sign up failed";
+
+            setError(clerkMessage);
         } finally {
             setLoader(false);
         }

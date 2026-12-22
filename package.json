@@ -19,7 +19,7 @@
         "dump:complete": "npx ts-node --project tsconfig.json --require dotenv/config scripts/generate-complete-dump.ts"
     },
     "dependencies": {
-        "@clerk/nextjs": "^6.12.12",
+        "@clerk/nextjs": "^7.15.3",
         "@mux/mux-player": "^3.5.1",
         "@mux/mux-player-react": "^3.5.1",
         "@neondatabase/serverless": "^1.1.0",

@@ -5,7 +5,8 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import MyButton from "../MyButton";
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
-import { useSignUp, useSignIn, useSession, useClerk } from "@clerk/nextjs";
+import { useSession, useClerk } from "@clerk/nextjs";
+import { useSignUp, useSignIn } from "@clerk/nextjs/legacy";
 
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useRouter } from "next/navigation";

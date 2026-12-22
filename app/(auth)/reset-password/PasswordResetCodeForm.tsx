@@ -125,7 +125,8 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useResetCodeStore } from "@/store/useResetCodeStore";
-import { useSignUp, useClerk } from "@clerk/nextjs";
+import { useClerk } from "@clerk/nextjs";
+import { useSignUp } from "@clerk/nextjs/legacy";
 
 const schema = z.object({
     code: z

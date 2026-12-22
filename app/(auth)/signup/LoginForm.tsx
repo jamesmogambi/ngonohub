@@ -20,7 +20,8 @@ import MyTextInput from "../MyTextInput";
 import Link from "next/link";
 import { useDialogStore } from "@/store/useDialogStore";
 import { useRouter } from "next/navigation";
-import { SignIn, useSignIn } from "@clerk/nextjs";
+import { SignIn } from "@clerk/nextjs";
+import { useSignIn } from "@clerk/nextjs/legacy";
 
 interface Prop {
     className?: string;

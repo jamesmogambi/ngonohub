@@ -5,7 +5,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import MyTextInput from "../MyTextInput";
 import MyButton from "../MyButton";
-import { useSignIn } from "@clerk/nextjs";
+import { useSignIn } from "@clerk/nextjs/legacy";
 import { toast } from "sonner";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import { useRouter } from "next/navigation";
