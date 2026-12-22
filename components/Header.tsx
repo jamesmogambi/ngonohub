@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Logo from "./Logo";
+import Image from "next/image";
 import {ChevronDown, User} from "lucide-react";
 import {
     DropdownMenu,
@@ -125,12 +126,12 @@ const Header = () => {
                         </DropdownMenuContent>
                     </DropdownMenu>
 
-                    {/* <div className="bg-purple-darker  items-center justify-center h-[48px] px-3 inline-flex gap-2">
-            <div className="flex items-center gap-1">
-              <Image height={16} width={20} src={"/KE.svg"} alt="KE" priority />
-              <ChevronDown className="text-primary h-3 w-3 " />
-            </div>
-          </div> */}
+                    <div className="bg-purple-darker  items-center justify-center h-[48px] px-3 inline-flex gap-2">
+                        <div className="flex items-center gap-1">
+                            <Image height={16} width={20} src={"/KE.svg"} alt="KE" priority />
+                            <ChevronDown className="text-primary h-3 w-3 " />
+                        </div>
+                    </div>
 
                     <div
                         className="bg-purple-darker hover:bg-primary hover:text-white cursor-pointer flex items-center  h-[48px] w-[48px] justify-center gap-2">
