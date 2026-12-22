@@ -75,7 +75,7 @@ const SignUpForm = () => {
 
             const clerkUserId = (result as any)?.createdUserId || (result as any)?.id;
             if (clerkUserId) {
-                await createUser({ uid: clerkUserId, username: email });
+                await createUser({ uid: clerkUserId });
             }
 
             toast.custom(() => (

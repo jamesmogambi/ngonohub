@@ -45,6 +45,7 @@ function serializeUser(doc: any): User {
         id: doc._id,
         uid: doc.uid,
         username: doc.username,
+        email: doc.email ?? null,
         dateOfBirth: doc.dateOfBirth ?? null,
         gender: doc.gender ?? null,
         country: doc.country ?? null,
@@ -148,10 +149,10 @@ export async function saveUserInfo(data: Partial<UserInput>): Promise<User | nul
 
 export async function createUser(userInput: UserInput): Promise<UserResponse> {
     try {
-        const { uid, username } = userInput;
+        const { uid, username, email } = userInput;
 
-        if (!uid || !username) {
-            return { success: false, error: "Missing required fields: uid or username" };
+        if (!uid) {
+            return { success: false, error: "Missing required field: uid" };
         }
 
         const db = (await getDatabase()) as any;
@@ -175,7 +176,8 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
         const newDoc = {
             _id: id,
             uid,
-            username,
+            username: username || uid,
+            email: email ?? null,
             dateOfBirth: dob,
             gender: userInput.gender ?? null,
             country: userInput.country ?? null,
@@ -195,7 +197,7 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
         await db.collection(USER_COLLECTION).insertOne(newDoc);
 
         revalidatePath("/members");
-        await sendWelcomeEmail(username, userInput.email || "");
+        await sendWelcomeEmail(username || uid, userInput.email || "");
 
         return {
             success: true,

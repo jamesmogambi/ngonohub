@@ -15,6 +15,7 @@ export const UserInsertSchema = z.object({
     _id: z.string().optional(),
     uid: z.string().min(1),
     username: z.string().min(1).max(255),
+    email: z.string().email().optional().nullable(),
     dateOfBirth: z.string().datetime().optional().nullable(),
     gender: UserGenderSchema.optional().nullable(),
     country: z.string().optional().nullable(),
