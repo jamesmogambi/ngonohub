@@ -38,6 +38,22 @@ const SignUpForm = () => {
     const [error, setError] = useState<any>(null);
 
     const { isLoaded, signUp } = useSignUp();
+    const handleGoogleSignUp = async () => {
+        setError(null);
+        if (!signUp) {
+            setError("Sign-up is not available at the moment.");
+            return;
+        }
+        try {
+            await signUp.authenticateWithRedirect({
+                redirectUrl: "/callback",
+                redirectUrlComplete: "/verify-email",
+                strategy: "oauth_google",
+            });
+        } catch (err: any) {
+            setError(err.errors?.[0]?.message || "Google sign-up failed");
+        }
+    };
     const onSubmit = async (data: FormData) => {
         setError(null);
         const { email, password, username } = data;
@@ -90,6 +106,37 @@ const SignUpForm = () => {
 
             {error && <p className="text-sm text-primary">{error}</p>}
             <MyButton label={loading ? "Submiting ..." : "Register"} type="submit" />
+
+            <div className="pb-4 flex justify-center border-b-[0.1px] border-gray-700 mt-6">
+                <button
+                    type="button"
+                    onClick={handleGoogleSignUp}
+                    disabled={loading}
+                    className="w-full cursor-pointer flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-400 hover:bg-blue-500 rounded-none border border-gray-600 transition-colors"
+                >
+                    <div className="bg-white rounded-full p-1 flex items-center justify-center">
+                        <svg width="16" height="16" viewBox="0 0 24 24" className="shrink-0">
+                            <path
+                                fill="#4285F4"
+                                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09"
+                            />
+                            <path
+                                fill="#EA4335"
+                                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.65H2.18v2.84C3.99 20.53 7.7 23 12 23"
+                            />
+                            <path
+                                fill="#FBBC05"
+                                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s0-1.43.35-2.09V7.07H2.18C1.43 8.55.5 10.22.5 12.25S1.43 15.95 2.18 17.43h3.66c-.87-1.56-1.23-3.34-1.23-3.34z"
+                            />
+                            <path
+                                fill="#34A853"
+                                d="M12 5.39c1.62 0 3.06.4 4.21 1.15l3.57-2.77C17.45 2.48 14.84 1.5 12 1.5 7.7 1.5 3.99 4.04 2.18 7.07h3.66c.87-1.56 2.28-2.66 4.16-2.68z"
+                            />
+                        </svg>
+                    </div>
+                    Sign up with Google
+                </button>
+            </div>
 
             <p className="text-[#a5a1ad] text-[12px] font-normal text-center">
                 By clicking the sign up button you are agreeing to the{" "}
