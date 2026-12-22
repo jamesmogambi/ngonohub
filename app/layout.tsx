@@ -44,11 +44,11 @@ export const metadata: Metadata = {
         siteName: SITE_NAME,
         images: [
             {
-                url: "/opengraph-image.jpg",
+                url: "/og/ngonohub-og.png",
                 width: 1200,
                 height: 630,
                 alt: `${SITE_NAME} - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil`,
-                type: "image/jpeg",
+                type: "image/png",
             },
         ],
         locale: "en_US",

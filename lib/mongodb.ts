@@ -12,10 +12,10 @@ declare global {
 }
 
 function getUri(): string {
-    const uri = process.env.MONGODB_URI;
+    const uri = process.env.MONGODB_URI || process.env.MONGODB_CONNECTION_STRING;
     if (!uri) {
         throw new Error(
-            "MONGODB_URI is not defined in the environment variables. " +
+            "MONGODB_URI (or MONGODB_CONNECTION_STRING) is not defined in the environment variables. " +
                 "Set MONGODB_URI in your .env.local file.",
         );
     }
