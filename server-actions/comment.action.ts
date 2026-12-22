@@ -1,7 +1,9 @@
 // server-actions/comment.action.ts
+// Data fetching backed by MongoDB (replaces MySQL).
 "use server";
 
-import { sql } from "@/lib/db";
+import { getDatabase } from "@/lib/mongodb";
+import { COMMENT_COLLECTION } from "@/lib/schemas";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 // ==========================================
@@ -10,23 +12,23 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function getComments(videoId: string) {
     try {
-        const rows = await sql`
-            SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt"
-            FROM comments
-            WHERE video_id = ${videoId}
-            ORDER BY created_at DESC
-        `;
+        const db = (await getDatabase()) as any;
+        const docs = await db
+            .collection(COMMENT_COLLECTION)
+            .find({ videoId })
+            .sort({ createdAt: -1 })
+            .toArray();
 
-        const comments = rows.map((row) => ({
-            _id: row.id,
-            id: row.id,
-            userId: row.userId,
-            videoId: row.videoId,
-            text: row.text,
-            likes: row.likes || [],
-            dislikes: row.dislikes || [],
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
+        const comments = docs.map((doc: any) => ({
+            _id: doc._id,
+            id: doc._id,
+            userId: doc.userId,
+            videoId: doc.videoId,
+            text: doc.text,
+            likes: doc.likes || [],
+            dislikes: doc.dislikes || [],
+            createdAt: doc.createdAt,
+            updatedAt: doc.updatedAt,
         }));
 
         return { success: true, comments };
@@ -60,10 +62,17 @@ export async function addComment({
         const id = crypto.randomUUID();
         const now = new Date().toISOString();
 
-        await sql`
-            INSERT INTO comments (id, user_id, video_id, text, likes, dislikes, created_at, updated_at)
-            VALUES (${id}, ${userId}, ${videoId}, ${comment}, '[]', '[]', ${now}, ${now})
-        `;
+        const db = (await getDatabase()) as any;
+        await db.collection(COMMENT_COLLECTION).insertOne({
+            _id: id,
+            userId,
+            videoId,
+            text: comment,
+            likes: [],
+            dislikes: [],
+            createdAt: now,
+            updatedAt: now,
+        });
 
         revalidateTag("video-comments");
         revalidateTag("video-by-id");
@@ -90,13 +99,15 @@ export async function addLikeOrDislikeToComment({
             return { success: false, error: "Missing required fields" };
         }
 
-        const result = await sql`SELECT likes, dislikes, video_id AS "videoId" FROM comments WHERE id = ${commentId}`;
+        const db = (await getDatabase()) as any;
+        const comment = await db
+            .collection(COMMENT_COLLECTION)
+            .findOne({ _id: commentId });
 
-        if (result.length === 0) {
+        if (!comment) {
             return { success: false, error: "Comment not found" };
         }
 
-        const comment = result[0];
         const likes: string[] = comment.likes || [];
         const dislikes: string[] = comment.dislikes || [];
         const videoId = comment.videoId;
@@ -106,21 +117,33 @@ export async function addLikeOrDislikeToComment({
 
         if (action === "like") {
             if (hasLiked) {
-                await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
+                await db
+                    .collection(COMMENT_COLLECTION)
+                    .updateOne({ _id: commentId }, { $pull: { likes: userId } });
             } else {
                 if (hasDisliked) {
-                    await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
+                    await db
+                        .collection(COMMENT_COLLECTION)
+                        .updateOne({ _id: commentId }, { $pull: { dislikes: userId } });
                 }
-                await sql`UPDATE comments SET likes = JSON_ARRAY_APPEND(likes, '$', ${userId}) WHERE id = ${commentId}`;
+                await db
+                    .collection(COMMENT_COLLECTION)
+                    .updateOne({ _id: commentId }, { $push: { likes: userId } });
             }
         } else if (action === "dislike") {
             if (hasDisliked) {
-                await sql`UPDATE comments SET dislikes = JSON_REMOVE(dislikes, JSON_UNQUOTE(JSON_SEARCH(dislikes, 'one', ${userId}))) WHERE id = ${commentId}`;
+                await db
+                    .collection(COMMENT_COLLECTION)
+                    .updateOne({ _id: commentId }, { $pull: { dislikes: userId } });
             } else {
                 if (hasLiked) {
-                    await sql`UPDATE comments SET likes = JSON_REMOVE(likes, JSON_UNQUOTE(JSON_SEARCH(likes, 'one', ${userId}))) WHERE id = ${commentId}`;
+                    await db
+                        .collection(COMMENT_COLLECTION)
+                        .updateOne({ _id: commentId }, { $pull: { likes: userId } });
                 }
-                await sql`UPDATE comments SET dislikes = JSON_ARRAY_APPEND(dislikes, '$', ${userId}) WHERE id = ${commentId}`;
+                await db
+                    .collection(COMMENT_COLLECTION)
+                    .updateOne({ _id: commentId }, { $push: { dislikes: userId } });
             }
         }
 
@@ -129,17 +152,18 @@ export async function addLikeOrDislikeToComment({
             revalidatePath(`/video/${videoId}`);
         }
 
-        const updated = await sql`SELECT id, user_id AS "userId", video_id AS "videoId", text, likes, dislikes, created_at AS "createdAt", updated_at AS "updatedAt" FROM comments WHERE id = ${commentId}`;
-        const updatedComment = updated[0];
+        const updated = await db
+            .collection(COMMENT_COLLECTION)
+            .findOne({ _id: commentId });
 
         return {
             success: true,
             updatedComment: {
-                ...updatedComment,
-                likes: updatedComment.likes || [],
-                dislikes: updatedComment.dislikes || [],
-                createdAt: updatedComment.createdAt,
-                updatedAt: updatedComment.updatedAt,
+                ...updated,
+                likes: updated?.likes || [],
+                dislikes: updated?.dislikes || [],
+                createdAt: updated?.createdAt,
+                updatedAt: updated?.updatedAt,
             },
         };
     } catch (error: any) {

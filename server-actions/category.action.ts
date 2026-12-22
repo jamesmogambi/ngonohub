@@ -1,27 +1,34 @@
 // server-actions/category.action.ts
+// Data fetching backed by MongoDB (replaces MySQL).
 "use server";
 
-import { sql } from "@/lib/db";
+import { getDatabase } from "@/lib/mongodb";
+import { CATEGORY_COLLECTION } from "@/lib/schemas";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { Category, CategoryResponse, CategoryInput } from "@/types/category";
 
-function serializeCategory(row: any): Category {
+function serializeCategory(doc: any): Category {
     return {
-        id: row.id,
-        name: row.name,
-        thumbnail: row.thumbnail,
-        createdAt: row.createdAt ?? row.created_at,
-        updatedAt: row.updatedAt ?? row.updated_at,
+        id: doc._id,
+        name: doc.name,
+        thumbnail: doc.thumbnail,
+        createdAt: doc.createdAt ?? doc.created_at,
+        updatedAt: doc.updatedAt ?? doc.updated_at,
     };
 }
 
 export async function getAllCategories(): Promise<CategoryResponse> {
     try {
-        const rows = await sql`SELECT id, name, thumbnail, created_at AS "createdAt", updated_at AS "updatedAt" FROM categories ORDER BY created_at DESC`;
-        const categories: Category[] = rows.map(serializeCategory);
+        const db = (await getDatabase()) as any;
+        const docs = await db
+            .collection(CATEGORY_COLLECTION)
+            .find({})
+            .sort({ createdAt: -1 })
+            .toArray();
+        const categories: Category[] = docs.map(serializeCategory);
         return { success: true, data: categories };
     } catch (error) {
-        console.error("Error fetching categories from MySQL:", error);
+        console.error("Error fetching categories from MongoDB:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -31,19 +38,19 @@ export async function getAllCategories(): Promise<CategoryResponse> {
 
 export async function getCategoryById(id: string): Promise<CategoryResponse> {
     try {
-        const rows = await sql`
-                SELECT id, name, thumbnail, created_at AS "createdAt", updated_at AS "updatedAt"
-                FROM categories WHERE id = ${id}
-            `;
+        const db = (await getDatabase()) as any;
+        const doc = await db
+            .collection(CATEGORY_COLLECTION)
+            .findOne({ _id: id });
 
-        if (rows.length === 0) {
+        if (!doc) {
             return { success: false, error: "Category not found" };
         }
 
-        const category = serializeCategory(rows[0]);
+        const category = serializeCategory(doc);
         return { success: true, data: category };
     } catch (error) {
-        console.error("Error fetching category from MySQL:", error);
+        console.error("Error fetching category from MongoDB:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -86,16 +93,19 @@ export async function createCategories(
             };
         }
 
+        const db = (await getDatabase()) as any;
         const duplicateNames = new Set<string>();
         const duplicateErrors: Array<{ index: number; name: string; error: string }> = [];
 
         for (const cat of validCategories) {
-            const rows = await sql`SELECT id FROM categories WHERE name = ${cat.name} LIMIT 1`;
-            if (rows.length > 0) {
+            const existing = await db
+                .collection(CATEGORY_COLLECTION)
+                .findOne({ name: cat.name });
+            if (existing) {
                 duplicateErrors.push({
                     index: validCategories.indexOf(cat),
                     name: cat.name,
-                    error: "Category with this name already exists in MySQL",
+                    error: "Category with this name already exists in MongoDB",
                 });
                 duplicateNames.add(cat.name);
             }
@@ -108,21 +118,28 @@ export async function createCategories(
         if (categoriesToCreate.length === 0) {
             return {
                 success: false,
-                error: "All categories already exist in MySQL",
+                error: "All categories already exist in MongoDB",
                 errors: [...validationErrors, ...duplicateErrors],
+                succeeded: 0,
+                failed: [...validationErrors, ...duplicateErrors].length,
             };
         }
 
         const createdCategories: Category[] = [];
+        const now = new Date().toISOString();
 
         for (const cat of categoriesToCreate) {
             const id = crypto.randomUUID();
-            const now = new Date().toISOString();
 
-            await sql`
-                INSERT INTO categories (id, name, thumbnail, created_at, updated_at)
-                VALUES (${id}, ${cat.name}, ${cat.thumbnail || ""}, ${now}, ${now})
-            `;
+            const doc = {
+                _id: id,
+                name: cat.name,
+                thumbnail: cat.thumbnail || "",
+                createdAt: now,
+                updatedAt: now,
+            };
+
+            await db.collection(CATEGORY_COLLECTION).insertOne(doc);
 
             createdCategories.push({
                 id,
@@ -143,13 +160,13 @@ export async function createCategories(
         return {
             success: true,
             data: createdCategories,
-            message: `Successfully created ${createdCategories.length} categories in MySQL`,
+            message: `Successfully created ${createdCategories.length} categories in MongoDB`,
             succeeded: createdCategories.length,
             failed: allErrors.length,
             errors: allErrors.length > 0 ? allErrors : undefined,
         };
     } catch (error) {
-        console.error("Error creating categories in MySQL:", error);
+        console.error("Error creating categories in MongoDB:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -162,47 +179,42 @@ export async function updateCategory(id: string, formData: FormData): Promise<Ca
         const name = formData.get("name") as string | null;
         const thumbnail = formData.get("thumbnail") as string | null;
 
-        const existing = await sql`SELECT * FROM categories WHERE id = ${id} LIMIT 1`;
+        const db = (await getDatabase()) as any;
+        const existing = await db
+            .collection(CATEGORY_COLLECTION)
+            .findOne({ _id: id });
 
-        if (existing.length === 0) {
-            return { success: false, error: "Category not found in MySQL" };
+        if (!existing) {
+            return { success: false, error: "Category not found in MongoDB" };
         }
 
-        if (name && name !== existing[0].name) {
-            const nameCheck = await sql`SELECT id FROM categories WHERE name = ${name} LIMIT 1`;
-            if (nameCheck.length > 0) {
+        if (name && name !== existing.name) {
+            const nameCheck = await db
+                .collection(CATEGORY_COLLECTION)
+                .findOne({ name });
+            if (nameCheck) {
                 return {
                     success: false,
-                    error: "Category with this name already exists in MySQL",
+                    error: "Category with this name already exists in MongoDB",
                 };
             }
         }
 
-        const updateParts: string[] = [];
-        const values: any[] = [];
-        let paramIdx = 1;
+        const updateData: Record<string, any> = {};
+        if (name) updateData.name = name;
+        if (thumbnail !== null) updateData.thumbnail = thumbnail;
+        updateData.updatedAt = new Date().toISOString();
 
-        if (name) {
-            updateParts.push(`name = $${paramIdx}`);
-            values.push(name);
-            paramIdx++;
-        }
-        if (thumbnail !== null) {
-            updateParts.push(`thumbnail = $${paramIdx}`);
-            values.push(thumbnail);
-            paramIdx++;
-        }
-        updateParts.push(`updated_at = NOW()`);
-
-        if (updateParts.length > 0) {
-            await sql.query(
-                `UPDATE categories SET ${updateParts.join(", ")} WHERE id = $${paramIdx}`,
-                values,
-            );
+        if (Object.keys(updateData).length > 0) {
+            await db
+                .collection(CATEGORY_COLLECTION)
+                .updateOne({ _id: id }, { $set: updateData });
         }
 
-        const updated = await sql`SELECT * FROM categories WHERE id = ${id} LIMIT 1`;
-        const category = serializeCategory(updated[0]);
+        const updated = await db
+            .collection(CATEGORY_COLLECTION)
+            .findOne({ _id: id });
+        const category = serializeCategory(updated);
 
         revalidateTag("all-categories");
         revalidateTag("category-by-id");
@@ -211,7 +223,7 @@ export async function updateCategory(id: string, formData: FormData): Promise<Ca
 
         return { success: true, data: category };
     } catch (error) {
-        console.error("Error updating category in MySQL:", error);
+        console.error("Error updating category in MongoDB:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -221,13 +233,16 @@ export async function updateCategory(id: string, formData: FormData): Promise<Ca
 
 export async function deleteCategory(id: string): Promise<CategoryResponse> {
     try {
-        const existing = await sql`SELECT id FROM categories WHERE id = ${id} LIMIT 1`;
+        const db = (await getDatabase()) as any;
+        const existing = await db
+            .collection(CATEGORY_COLLECTION)
+            .findOne({ _id: id });
 
-        if (existing.length === 0) {
-            return { success: false, error: "Category not found in MySQL" };
+        if (!existing) {
+            return { success: false, error: "Category not found in MongoDB" };
         }
 
-        await sql`DELETE FROM categories WHERE id = ${id}`;
+        await db.collection(CATEGORY_COLLECTION).deleteOne({ _id: id });
 
         revalidateTag("all-categories");
         revalidateTag("category-by-id");
@@ -235,10 +250,10 @@ export async function deleteCategory(id: string): Promise<CategoryResponse> {
 
         return {
             success: true,
-            message: "Category deleted successfully from MySQL",
+            message: "Category deleted successfully from MongoDB",
         };
     } catch (error) {
-        console.error("Error deleting category from MySQL:", error);
+        console.error("Error deleting category from MongoDB:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",
@@ -252,8 +267,9 @@ export async function deleteCategories(ids: string[]): Promise<CategoryResponse>
             return { success: false, error: "No category IDs provided" };
         }
 
+        const db = (await getDatabase()) as any;
         for (const id of ids) {
-            await sql`DELETE FROM categories WHERE id = ${id}`;
+            await db.collection(CATEGORY_COLLECTION).deleteOne({ _id: id });
         }
 
         revalidateTag("all-categories");
@@ -262,12 +278,12 @@ export async function deleteCategories(ids: string[]): Promise<CategoryResponse>
 
         return {
             success: true,
-            message: `Successfully deleted ${ids.length} categories from MySQL`,
+            message: `Successfully deleted ${ids.length} categories from MongoDB`,
             succeeded: ids.length,
             failed: 0,
         };
     } catch (error) {
-        console.error("Error deleting categories from MySQL:", error);
+        console.error("Error deleting categories from MongoDB:", error);
         return {
             success: false,
             error: error instanceof Error ? error.message : "Unknown error",

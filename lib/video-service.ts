@@ -1,5 +1,7 @@
 // lib/video-service.ts
-import { sql } from "./db";
+// Data fetching backed by MongoDB (replaces MySQL).
+import { getDatabase } from "@/lib/mongodb";
+import { VIDEO_COLLECTION } from "@/lib/schemas";
 import { SearchService } from "./search-service";
 import { Video, VideoInput } from "@/types/video";
 
@@ -22,31 +24,31 @@ export interface PaginatedPageResult<T> {
 
 function serializeVideoRow(row: any): Video {
     return {
-        id: row.id,
-        videoId: row.video_id,
+        id: row._id,
+        videoId: row.videoId,
         title: row.title,
-        sourceUrl: row.source_url,
+        sourceUrl: row.sourceUrl,
         thumbnail: row.thumbnail ?? null,
         views: Number(row.views ?? 0),
         likes: Number(row.likes ?? 0),
         dislikes: Number(row.dislikes ?? 0),
         duration: row.duration ?? null,
-        videoQuality: row.video_quality ?? null,
+        videoQuality: row.videoQuality ?? null,
         uploader: row.uploader ?? null,
         categories: row.categories || [],
         pornstars: row.pornstars || [],
         tags: row.tags || [],
-        userLikes: row.user_likes || [],
-        userDislikes: row.user_dislikes || [],
+        userLikes: row.userLikes || [],
+        userDislikes: row.userDislikes || [],
         comments: row.comments || [],
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-        muxAssetId: row.mux_asset_id ?? null,
-        muxPlaybackId: row.mux_playback_id ?? null,
-        muxDuration: row.mux_duration ?? null,
-        muxStatus: row.mux_status ?? null,
-        muxAspectRatio: row.mux_aspect_ratio ?? null,
-        muxResolution: row.mux_resolution ?? null,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        muxAssetId: row.muxAssetId ?? null,
+        muxPlaybackId: row.muxPlaybackId ?? null,
+        muxDuration: row.muxDuration ?? null,
+        muxStatus: row.muxStatus ?? null,
+        muxAspectRatio: row.muxAspectRatio ?? null,
+        muxResolution: row.muxResolution ?? null,
     };
 }
 
@@ -59,38 +61,85 @@ export class VideoService {
         const id = crypto.randomUUID();
         const now = new Date().toISOString();
 
-        await sql`
-            INSERT INTO videos (id, video_id, title, source_url, thumbnail, views, likes, dislikes, duration, video_quality, uploader, categories, pornstars, tags, user_likes, user_dislikes, comments, created_at, updated_at, mux_asset_id, mux_playback_id, mux_duration, mux_status, mux_aspect_ratio, mux_resolution)
-            VALUES (${id}, ${videoData.videoId}, ${videoData.title}, ${videoData.sourceUrl}, ${videoData.thumbnail ?? null}, ${videoData.views ?? 0}, ${videoData.likes ?? 0}, ${videoData.dislikes ?? 0}, ${videoData.duration ?? null}, ${videoData.videoQuality ?? null}, ${videoData.uploader ?? null}, ${videoData.categories || []}, ${videoData.pornstars || []}, ${videoData.tags || []}, ${videoData.userLikes || []}, ${videoData.userDislikes || []}, ${videoData.comments || []}, ${now}, ${now}, ${videoData.muxAssetId ?? null}, ${videoData.muxPlaybackId ?? null}, ${videoData.muxDuration ?? null}, ${videoData.muxStatus ?? null}, ${videoData.muxAspectRatio ?? null}, ${videoData.muxResolution ?? null})
-        `;
+        const doc = {
+            _id: id,
+            videoId: videoData.videoId,
+            title: videoData.title,
+            sourceUrl: videoData.sourceUrl,
+            thumbnail: videoData.thumbnail ?? null,
+            views: videoData.views ?? 0,
+            likes: videoData.likes ?? 0,
+            dislikes: videoData.dislikes ?? 0,
+            duration: videoData.duration ?? null,
+            videoQuality: videoData.videoQuality ?? null,
+            uploader: videoData.uploader ?? null,
+            categories: videoData.categories || [],
+            pornstars: videoData.pornstars || [],
+            tags: videoData.tags || [],
+            userLikes: videoData.userLikes || [],
+            userDislikes: videoData.userDislikes || [],
+            comments: videoData.comments || [],
+            createdAt: now,
+            updatedAt: now,
+            muxAssetId: videoData.muxAssetId ?? null,
+            muxPlaybackId: videoData.muxPlaybackId ?? null,
+            muxDuration: videoData.muxDuration ?? null,
+            muxStatus: videoData.muxStatus ?? null,
+            muxAspectRatio: videoData.muxAspectRatio ?? null,
+            muxResolution: videoData.muxResolution ?? null,
+        };
 
-        return serializeVideoRow({ ...videoData, id, video_id: videoData.videoId, created_at: now, updated_at: now });
+        const db = (await getDatabase()) as any;
+        await db.collection(VIDEO_COLLECTION).insertOne(doc);
+
+        return serializeVideoRow(doc);
     }
 
     static async findByVideoId(videoId: string): Promise<Video | null> {
-        const rows = await sql`SELECT * FROM videos WHERE video_id = ${videoId} LIMIT 1`;
-        if (rows.length === 0) return null;
-        return serializeVideoRow(rows[0]);
+        const db = (await getDatabase()) as any;
+        const row = await db.collection(VIDEO_COLLECTION).findOne({ videoId });
+        if (!row) return null;
+        return serializeVideoRow(row);
     }
 
     static async findByMuxAssetId(muxAssetId: string): Promise<Video | null> {
-        const rows = await sql`SELECT * FROM videos WHERE mux_asset_id = ${muxAssetId} LIMIT 1`;
-        if (rows.length === 0) return null;
-        return serializeVideoRow(rows[0]);
+        const db = (await getDatabase()) as any;
+        const row = await db
+            .collection(VIDEO_COLLECTION)
+            .findOne({ muxAssetId });
+        if (!row) return null;
+        return serializeVideoRow(row);
     }
 
     static async getAllVideos(limit = 50): Promise<Video[]> {
-        const rows = await sql`SELECT * FROM videos ORDER BY created_at DESC LIMIT ${limit}`;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({})
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
     static async getReadyVideos(limit = 50): Promise<Video[]> {
-        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY created_at DESC LIMIT ${limit}`;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({ muxStatus: "ready" })
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
     static async getAllVideosForSitemap(): Promise<Video[]> {
-        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY created_at DESC`;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({ muxStatus: "ready" })
+            .sort({ createdAt: -1 })
+            .toArray();
         return serializeVideoRows(rows);
     }
 
@@ -98,27 +147,38 @@ export class VideoService {
         category: string;
         page?: number;
         pageSize?: number;
-        sortBy?: "createdAt" | "views" | "likes" | "title" | "muxDuration" | "commentCount" | "rating" | "popularity";
+        sortBy?:
+            | "createdAt"
+            | "views"
+            | "likes"
+            | "title"
+            | "muxDuration"
+            | "commentCount"
+            | "rating"
+            | "popularity";
         sortOrder?: "asc" | "desc";
     }): Promise<PaginatedPageResult<Video>> {
         const { category, page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
-        const countRows = await sql`SELECT COUNT(*) as count FROM videos WHERE JSON_CONTAINS(categories, ${JSON.stringify(category)}) AND mux_status = 'ready'`;
-        const total = Number(countRows[0]?.count ?? 0);
+        const db = (await getDatabase()) as any;
+        const match: any = { categories: category, muxStatus: "ready" };
+        const total = await db.collection(VIDEO_COLLECTION).countDocuments(match);
         const totalPages = Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
 
-        let orderByCol = "created_at";
+        let orderByCol = "createdAt";
         if (sortBy === "likes") orderByCol = "likes";
         else if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
 
-        const safeCol = ["created_at", "views", "likes", "title", "mux_duration", "mux_asset_id"].includes(orderByCol) ? orderByCol : "created_at";
-        const safeDir = sortOrder === "asc" ? "ASC" : "DESC";
+        const sortDir = sortOrder === "asc" ? 1 : -1;
 
-        const rows = await sql.query(
-            `SELECT * FROM videos WHERE JSON_CONTAINS(categories, $1) AND mux_status = 'ready' ORDER BY ${safeCol} ${safeDir} LIMIT $2 OFFSET $3`,
-            [JSON.stringify(category), pageSize, offset],
-        );
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find(match)
+            .sort({ [orderByCol]: sortDir })
+            .skip(offset)
+            .limit(pageSize)
+            .toArray();
 
         return {
             data: serializeVideoRows(rows),
@@ -132,22 +192,35 @@ export class VideoService {
     }
 
     static async getFeaturedVideos(limit = 10): Promise<Video[]> {
-        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY views DESC LIMIT ${limit}`;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({ muxStatus: "ready" })
+            .sort({ views: -1 })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
     static async getPopularVideos(limit = 10): Promise<Video[]> {
-        const rows = await sql`SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY likes DESC LIMIT ${limit}`;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({ muxStatus: "ready" })
+            .sort({ likes: -1 })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
     static async getVideosByPornstar(pornstar: string, limit = 20): Promise<Video[]> {
-        const rows = await sql`
-            SELECT * FROM videos
-            WHERE JSON_CONTAINS(pornstars, ${JSON.stringify(pornstar)}) AND mux_status = 'ready'
-            ORDER BY created_at DESC
-            LIMIT ${limit}
-        `;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({ pornstars: pornstar, muxStatus: "ready" })
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
@@ -168,35 +241,27 @@ export class VideoService {
             throw new Error(`Video not found: ${videoId}`);
         }
 
-        const setParts: string[] = [];
-        const values: any[] = [];
-        let paramIdx = 1;
-
+        const setData: Record<string, any> = {};
         for (const [key, value] of Object.entries(muxData)) {
             if (value !== undefined) {
-                const colName = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-                setParts.push(`${colName} = ?`);
-                values.push(value);
-                paramIdx++;
+                setData[key] = value;
             }
         }
+        setData.updatedAt = new Date().toISOString();
 
-        setParts.push("updated_at = NOW()");
-
-        if (setParts.length > 0) {
-            values.push(video.id);
-            await sql.query(
-                `UPDATE videos SET ${setParts.join(", ")} WHERE id = ?`,
-                values,
-            );
+        if (Object.keys(setData).length > 0) {
+            const db = (await getDatabase()) as any;
+            await db
+                .collection(VIDEO_COLLECTION)
+                .updateOne({ _id: video.id }, { $set: setData });
         }
     }
 
     static async incrementViews(videoId: string): Promise<void> {
-        await sql`
-            UPDATE videos SET views = views + 1, updated_at = NOW()
-            WHERE video_id = ${videoId}
-        `;
+        const db = (await getDatabase()) as any;
+        await db
+            .collection(VIDEO_COLLECTION)
+            .updateOne({ videoId }, { $inc: { views: 1 }, $set: { updatedAt: new Date().toISOString() } });
     }
 
     static async handleLikeOrDislike(videoId: string, userId: string, action: "like" | "dislike"): Promise<{
@@ -216,27 +281,47 @@ export class VideoService {
         let likesDelta = 0;
         let dislikesDelta = 0;
 
+        const db = (await getDatabase()) as any;
+
         if (action === "like") {
             if (hasLiked) {
-                await sql`UPDATE videos SET user_likes = JSON_REMOVE(user_likes, JSON_UNQUOTE(JSON_SEARCH(user_likes, 'one', ${userId}))), likes = likes - 1, updated_at = NOW() WHERE id = ${video.id}`;
+                await db.collection(VIDEO_COLLECTION).updateOne(
+                    { _id: video.id },
+                    { $pull: { userLikes: userId }, $inc: { likes: -1 }, $set: { updatedAt: new Date().toISOString() } },
+                );
                 likesDelta = -1;
             } else {
-                await sql`UPDATE videos SET user_likes = JSON_ARRAY_APPEND(user_likes, '$', ${userId}), likes = likes + 1, updated_at = NOW() WHERE id = ${video.id}`;
+                await db.collection(VIDEO_COLLECTION).updateOne(
+                    { _id: video.id },
+                    { $push: { userLikes: userId }, $inc: { likes: 1 }, $set: { updatedAt: new Date().toISOString() } },
+                );
                 likesDelta = 1;
                 if (hasDisliked) {
-                    await sql`UPDATE videos SET user_dislikes = JSON_REMOVE(user_dislikes, JSON_UNQUOTE(JSON_SEARCH(user_dislikes, 'one', ${userId}))), dislikes = dislikes - 1, updated_at = NOW() WHERE id = ${video.id}`;
+                    await db.collection(VIDEO_COLLECTION).updateOne(
+                        { _id: video.id },
+                        { $pull: { userDislikes: userId }, $inc: { dislikes: -1 } },
+                    );
                     dislikesDelta = -1;
                 }
             }
         } else if (action === "dislike") {
             if (hasDisliked) {
-                await sql`UPDATE videos SET user_dislikes = JSON_REMOVE(user_dislikes, JSON_UNQUOTE(JSON_SEARCH(user_dislikes, 'one', ${userId}))), dislikes = dislikes - 1, updated_at = NOW() WHERE id = ${video.id}`;
+                await db.collection(VIDEO_COLLECTION).updateOne(
+                    { _id: video.id },
+                    { $pull: { userDislikes: userId }, $inc: { dislikes: -1 }, $set: { updatedAt: new Date().toISOString() } },
+                );
                 dislikesDelta = -1;
             } else {
-                await sql`UPDATE videos SET user_dislikes = JSON_ARRAY_APPEND(user_dislikes, '$', ${userId}), dislikes = dislikes + 1, updated_at = NOW() WHERE id = ${video.id}`;
+                await db.collection(VIDEO_COLLECTION).updateOne(
+                    { _id: video.id },
+                    { $push: { userDislikes: userId }, $inc: { dislikes: 1 }, $set: { updatedAt: new Date().toISOString() } },
+                );
                 dislikesDelta = 1;
                 if (hasLiked) {
-                    await sql`UPDATE videos SET user_likes = JSON_REMOVE(user_likes, JSON_UNQUOTE(JSON_SEARCH(user_likes, 'one', ${userId}))), likes = likes - 1, updated_at = NOW() WHERE id = ${video.id}`;
+                    await db.collection(VIDEO_COLLECTION).updateOne(
+                        { _id: video.id },
+                        { $pull: { userLikes: userId }, $inc: { likes: -1 } },
+                    );
                     likesDelta = -1;
                 }
             }
@@ -253,21 +338,26 @@ export class VideoService {
     }
 
     static async getVideoById(id: string): Promise<Video | null> {
-        const rows = await sql`SELECT * FROM videos WHERE id = ${id} LIMIT 1`;
-        if (rows.length === 0) return null;
-        return serializeVideoRow(rows[0]);
+        const db = (await getDatabase()) as any;
+        const row = await db.collection(VIDEO_COLLECTION).findOne({ _id: id });
+        if (!row) return null;
+        return serializeVideoRow(row);
     }
 
     static async deleteVideo(videoId: string): Promise<boolean> {
         const video = await this.findByVideoId(videoId);
         if (!video || !video.id) return false;
-        await sql`DELETE FROM videos WHERE id = ${video.id}`;
+        const db = (await getDatabase()) as any;
+        await db.collection(VIDEO_COLLECTION).deleteOne({ _id: video.id });
         return true;
     }
 
     static async getVideoCount(): Promise<number> {
-        const rows = await sql`SELECT COUNT(*) as count FROM videos WHERE mux_status = 'ready'`;
-        return Number(rows[0]?.count ?? 0);
+        const db = (await getDatabase()) as any;
+        const count = await db
+            .collection(VIDEO_COLLECTION)
+            .countDocuments({ muxStatus: "ready" });
+        return count;
     }
 
     private static getSearchScore(video: Video, term: string): number {
@@ -301,13 +391,19 @@ export class VideoService {
 
         const relatedVideosMap = new Map<string, { video: Video; score: number }>();
 
+        const db = (await getDatabase()) as any;
+
         if (currentVideo.categories && currentVideo.categories.length > 0) {
-                for (const category of currentVideo.categories.slice(0, 3)) {
-                const rows = await sql`
-                    SELECT * FROM videos
-                    WHERE JSON_CONTAINS(categories, ${JSON.stringify(category)}) AND mux_status = 'ready' AND video_id != ${currentVideoId}
-                    LIMIT ${limit}
-                `;
+            for (const category of currentVideo.categories.slice(0, 3)) {
+                const rows = await db
+                    .collection(VIDEO_COLLECTION)
+                    .find({
+                        categories: category,
+                        muxStatus: "ready",
+                        videoId: { $ne: currentVideoId },
+                    })
+                    .limit(limit)
+                    .toArray();
                 for (const row of rows) {
                     const video = serializeVideoRow(row);
                     const existing = relatedVideosMap.get(video.videoId);
@@ -321,12 +417,16 @@ export class VideoService {
         }
 
         if (currentVideo.pornstars && currentVideo.pornstars.length > 0) {
-                for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
-                const rows = await sql`
-                    SELECT * FROM videos
-                    WHERE JSON_CONTAINS(pornstars, ${JSON.stringify(pornstar)}) AND mux_status = 'ready' AND video_id != ${currentVideoId}
-                    LIMIT ${limit}
-                `;
+            for (const pornstar of currentVideo.pornstars.slice(0, 3)) {
+                const rows = await db
+                    .collection(VIDEO_COLLECTION)
+                    .find({
+                        pornstars: pornstar,
+                        muxStatus: "ready",
+                        videoId: { $ne: currentVideoId },
+                    })
+                    .limit(limit)
+                    .toArray();
                 for (const row of rows) {
                     const video = serializeVideoRow(row);
                     const existing = relatedVideosMap.get(video.videoId);
@@ -361,11 +461,16 @@ export class VideoService {
         limit = 10,
     ): Promise<Video[]> {
         if (!categories || categories.length === 0) return [];
-        const rows = await sql`
-            SELECT * FROM videos
-            WHERE JSON_CONTAINS(categories, ${JSON.stringify(categories[0])}) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
-            LIMIT ${limit}
-        `;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({
+                categories: categories[0],
+                muxStatus: "ready",
+                videoId: { $ne: excludeVideoId },
+            })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
@@ -375,16 +480,22 @@ export class VideoService {
         limit = 10,
     ): Promise<Video[]> {
         if (!pornstars || pornstars.length === 0) return [];
-        const rows = await sql`
-            SELECT * FROM videos
-            WHERE JSON_CONTAINS(pornstars, ${JSON.stringify(pornstars[0])}) AND mux_status = 'ready' AND video_id != ${excludeVideoId}
-            LIMIT ${limit}
-        `;
+        const db = (await getDatabase()) as any;
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find({
+                pornstars: pornstars[0],
+                muxStatus: "ready",
+                videoId: { $ne: excludeVideoId },
+            })
+            .limit(limit)
+            .toArray();
         return serializeVideoRows(rows);
     }
 
     static async bulkUpdateVideoCategories(): Promise<{ updated: number; errors: number }> {
-        const rows = await sql`SELECT id, categories FROM videos`;
+        const db = (await getDatabase()) as any;
+        const rows = await db.collection(VIDEO_COLLECTION).find({}).toArray();
         let updated = 0;
         let errors = 0;
 
@@ -397,11 +508,17 @@ export class VideoService {
                     if (currentCategories.includes("Ebony")) {
                         newCategories.push("Kenyan");
                     }
-                    await sql`
-                        UPDATE videos
-                        SET categories = ${[...new Set(newCategories)]}, updated_at = NOW()
-                        WHERE id = ${row.id}
-                    `;
+                    await db
+                        .collection(VIDEO_COLLECTION)
+                        .updateOne(
+                            { _id: row._id },
+                            {
+                                $set: {
+                                    categories: [...new Set(newCategories)],
+                                    updatedAt: new Date().toISOString(),
+                                },
+                            },
+                        );
                     updated++;
                 }
             } catch (err) {
@@ -423,28 +540,39 @@ export class VideoService {
         params: {
             page?: number;
             pageSize?: number;
-            sortBy?: "createdAt" | "views" | "likes" | "title" | "muxDuration" | "commentCount" | "rating" | "popularity";
+            sortBy?:
+                | "createdAt"
+                | "views"
+                | "likes"
+                | "title"
+                | "muxDuration"
+                | "commentCount"
+                | "rating"
+                | "popularity";
             sortOrder?: "asc" | "desc";
         };
     }): Promise<PaginatedPageResult<Video>> {
         const { page = 1, pageSize = 20, sortBy = "createdAt", sortOrder = "desc" } = params;
 
-        const countRows = await sql`SELECT COUNT(*) as count FROM videos WHERE mux_status = 'ready'`;
-        const total = Number(countRows[0]?.count ?? 0);
+        const db = (await getDatabase()) as any;
+        const match = { muxStatus: "ready" };
+        const total = await db.collection(VIDEO_COLLECTION).countDocuments(match);
         const totalPages = Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
 
-        let orderByCol = "created_at";
+        let orderByCol = "createdAt";
         if (sortBy === "likes") orderByCol = "likes";
         else if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
 
-        const safeCol = ["created_at", "views", "likes", "title", "mux_duration"].includes(orderByCol) ? orderByCol : "created_at";
-        const safeDir = sortOrder === "asc" ? "ASC" : "DESC";
+        const sortDir = sortOrder === "asc" ? 1 : -1;
 
-        const rows = await sql.query(
-            `SELECT * FROM videos WHERE mux_status = 'ready' ORDER BY ${safeCol} ${safeDir} LIMIT $1 OFFSET $2`,
-            [pageSize, offset],
-        );
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find(match)
+            .sort({ [orderByCol]: sortDir })
+            .skip(offset)
+            .limit(pageSize)
+            .toArray();
 
         return {
             data: serializeVideoRows(rows),
@@ -515,7 +643,15 @@ export class VideoService {
         query: string;
         category?: string;
         pornstar?: string;
-        sortBy?: "relevance" | "views" | "likes" | "recent" | "duration" | "comments" | "rating" | "popularity";
+        sortBy?:
+            | "relevance"
+            | "views"
+            | "likes"
+            | "recent"
+            | "duration"
+            | "comments"
+            | "rating"
+            | "popularity";
         page?: number;
         pageSize?: number;
     }): Promise<PaginatedPageResult<Video>> {
@@ -534,47 +670,32 @@ export class VideoService {
             };
         }
 
-        const whereParts: string[] = [];
-        const values: any[] = [];
-        let paramIdx = 1;
+        const db = (await getDatabase()) as any;
+        const match: any = { muxStatus: "ready" };
+        if (category) match.categories = category;
+        if (pornstar) match.pornstars = pornstar;
 
-        if (category) {
-            whereParts.push(`JSON_CONTAINS(categories, ?)`);
-            values.push(JSON.stringify(category));
-            paramIdx++;
-        }
-        if (pornstar) {
-            whereParts.push(`JSON_CONTAINS(pornstars, ?)`);
-            values.push(JSON.stringify(pornstar));
-            paramIdx++;
-        }
-        whereParts.push(`mux_status = 'ready'`);
-
-        const whereClause = whereParts.length > 0 ? `WHERE ${whereParts.join(" AND ")}` : "";
-
-        const countRows = await sql.query(
-            `SELECT COUNT(*) as count FROM videos ${whereClause}`,
-            values,
-        );
-        const total = Number(countRows[0]?.count ?? 0);
+        const total = await db.collection(VIDEO_COLLECTION).countDocuments(match);
         const totalPages = Math.ceil(total / pageSize);
 
-        let orderByCol = "created_at";
+        let orderByCol = "createdAt";
         if (sortBy === "views" || sortBy === "popularity") orderByCol = "views";
         else if (sortBy === "likes" || sortBy === "rating") orderByCol = "likes";
-        else if (sortBy === "recent") orderByCol = "created_at";
-        else if (sortBy === "duration") orderByCol = "mux_duration";
+        else if (sortBy === "recent") orderByCol = "createdAt";
+        else if (sortBy === "duration") orderByCol = "muxDuration";
 
+        const sortDir = -1;
         const offset = (page - 1) * pageSize;
 
-        const safeCol = ["created_at", "views", "likes", "title", "mux_duration"].includes(orderByCol) ? orderByCol : "created_at";
+        const rows = await db
+            .collection(VIDEO_COLLECTION)
+            .find(match)
+            .sort({ [orderByCol]: sortDir })
+            .skip(offset)
+            .limit(pageSize)
+            .toArray();
 
-        const dataRows = await sql.query(
-            `SELECT * FROM videos ${whereClause} ORDER BY ${safeCol} DESC LIMIT ? OFFSET ?`,
-            [...values, pageSize, offset],
-        );
-
-        let results = serializeVideoRows(dataRows);
+        let results = serializeVideoRows(rows);
 
         if (sortBy === "relevance" && page === 1) {
             results.sort((a, b) => {

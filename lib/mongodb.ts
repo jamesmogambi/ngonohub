@@ -2,7 +2,7 @@
 // MongoDB connection module using the official mongodb driver (not Mongoose).
 // SERVER-ONLY: import this only from server code (API routes, server actions).
 // Do not import from client components.
-import { MongoClient, Db } from "mongodb";
+import { MongoClient, Db, Collection } from "mongodb";
 
 let clientPromise: Promise<MongoClient> | null = null;
 
@@ -55,6 +55,13 @@ function getClientPromise(): Promise<MongoClient> {
 export async function getDatabase(): Promise<Db> {
     const connectedClient = await getClientPromise();
     return connectedClient.db(getDbName());
+}
+
+// We use string UUIDs as _id (not ObjectId), so collections are typed as any
+// to avoid the driver's default ObjectId constraint on _id.
+export async function getCollection(collectionName: string): Promise<Collection<any>> {
+    const db = await getDatabase();
+    return db.collection<any>(collectionName);
 }
 
 export async function getClient(): Promise<MongoClient> {
