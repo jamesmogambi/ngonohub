@@ -39,6 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ]);
     const keywords = Array.from(keywordSet);
 
+    const ogImageUrl = video.thumbnail
+        ? video.thumbnail
+        : video.muxPlaybackId
+            ? `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?width=1200&height=630&fit_mode=smartcrop`
+            : `${baseUrl}/og-default.jpg`;
+
     return {
         title: `${formatMetaDataTitle(video.title)} | ${SITE_NAME}`,
         description: `Watch ${formatMetaDataTitle(video.title)} on ${SITE_NAME}. ${categoryList ? `Category: ${categoryList}. ` : ""}High-quality local adult content and home-made tapes in HD. ${video.views ? `Over ${video.views} views.` : ""}`,
@@ -54,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             type: "video.movie",
             images: [
                 {
-                    url: video.thumbnail,
+                    url: ogImageUrl,
                     width: 1200,
                     height: 630,
                     alt: formatMetaDataTitle(video.title),
@@ -74,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             card: "summary_large_image",
             title: formatMetaDataTitle(video.title),
             description: `Watch ${formatMetaDataTitle(video.title)} on ${SITE_NAME}.`,
-            images: [video.thumbnail],
+            images: [ogImageUrl],
             creator: "@" + SITE_NAME,
         },
         robots: {
