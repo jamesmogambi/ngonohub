@@ -185,20 +185,31 @@ const VerifyEmailForm = () => {
             const res = await signUp.attemptEmailAddressVerification({ code });
 
             if (res.createdUserId) {
-                const { createdUserId, username, createdSessionId } = res;
+                const { createdUserId, createdSessionId } = res;
+                const queryUsername = new URLSearchParams(window.location.search).get("username");
+                const email = signUp.emailAddress || "";
+                const baseUsername = (
+                    queryUsername ||
+                    res.username ||
+                    email.split("@")[0] ||
+                    "user"
+                )
+                    .replace(/[^a-zA-Z0-9_-]/g, "")
+                    .slice(0, 30);
+                const username = baseUsername || "user";
 
-                if (!username) {
-                    throw new Error("Username is required");
-                }
-
-                const userResponse = await createUser({ uid: createdUserId, username, email: signUp.emailAddress || "" });
+                const userResponse = await createUser({
+                    uid: createdUserId,
+                    username,
+                    email,
+                });
                 if (!userResponse.success) {
                     throw new Error(userResponse.error || "User creation failed");
                 }
 
                 await setActive({ session: createdSessionId });
                 toast.custom(() => <SuccessToast message="Sign Up successful" />);
-                window.location.href = "/";
+                router.push("/videos");
             }
         } catch (err: any) {
             console.error("❌ Error:", err);

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import MyButton from "../MyButton";
 import MyTextInput from "../MyTextInput";
 import Link from "next/link";
@@ -37,6 +37,13 @@ const schema = z.object({
 });
 
 type FormData = z.infer<typeof schema>;
+
+const codeSchema = z.object({
+    code: z.string().min(6, "Please enter the code sent to your email."),
+});
+
+type CodeFormData = z.infer<typeof codeSchema>;
+
 const LoginForm = ({ children, className }: Prop) => {
     const {
         register,
@@ -46,9 +53,17 @@ const LoginForm = ({ children, className }: Prop) => {
         resolver: zodResolver(schema),
     });
 
-    const { signIn } = useSignIn();
+    const { signIn, setActive } = useSignIn();
     const [loading, setLoader] = useState(false);
     const [error, setError] = useState<any>(null);
+    const [step, setStep] = useState<"credentials" | "email_code">("credentials");
+    const [codeMode, setCodeMode] = useState<"first" | "second">("first");
+    const [codeLoading, setCodeLoading] = useState(false);
+    const signInResource = useRef<any>(null);
+
+    const codeForm = useForm<CodeFormData>({
+        resolver: zodResolver(codeSchema),
+    });
 
     const handleGoogleSignIn = async () => {
         setError(null);
@@ -73,30 +88,163 @@ const LoginForm = ({ children, className }: Prop) => {
 
     const router = useRouter();
 
+    const completeSignIn = async (result: any) => {
+        if (result.status === "complete" && result.createdSessionId) {
+            if (setActive) {
+                await setActive({ session: result.createdSessionId });
+            }
+            setOpen(false);
+            window.location.href = "/videos?sortBy=createdAt";
+            return true;
+        }
+        return false;
+    };
+
     const onSubmit = async (data: FormData) => {
-        // console.log("login form data", data);
         const { email, password } = data;
 
         setError(null);
         setLoader(true);
+        setStep("credentials");
+        const signInClient = signIn;
+        signInResource.current = signInClient;
 
         try {
-            if (signIn) {
-                await signIn.create({ identifier: email, password });
-
-                // TODO: Close the dialogue after successful login programtically
-
-                setOpen(false);
-
-                window.location.href = "/videos?sortBy=createdAt";
-            } else {
+            if (!signInClient) {
                 throw new Error("SignIn instance is undefined.");
             }
+
+            const result = await signInClient.create({
+                strategy: "password",
+                identifier: email,
+                password,
+            });
+            signInResource.current = result;
+
+            if (await completeSignIn(result)) {
+                return;
+            }
+
+            if (result.status === "needs_client_trust" || result.status === "needs_second_factor") {
+                const hasEmailCode = result.supportedSecondFactors?.some(
+                    (factor) => factor.strategy === "email_code",
+                );
+
+                if (hasEmailCode) {
+                    const prepared = await result.prepareSecondFactor({ strategy: "email_code" });
+                    signInResource.current = prepared;
+                    setCodeMode("second");
+                    setStep("email_code");
+                    setError("Enter the code sent to your email to continue.");
+                    return;
+                }
+
+                setError("This sign-in requires a verification method that isn't available.");
+                return;
+            }
+
+            if (result.status === "needs_new_password") {
+                setOpen(false);
+                router.push("/restore-password");
+                return;
+            }
+
+            if (result.status === "needs_protect_check") {
+                setError("Additional verification is required. Please try again.");
+                return;
+            }
+
+            setError("Sign-in is not complete. Please try again.");
         } catch (error: any) {
-            setError(error.errors[0]?.message || "Login failed");
+            if (!signInClient) {
+                setError("Sign-in is not available. Please try again.");
+                return;
+            }
+            const errorCode = error?.code ?? error?.errors?.[0]?.code;
+            const errorMessage = error?.errors?.[0]?.message ?? error?.message;
+
+            if (
+                errorCode === "strategy_for_user_invalid" ||
+                errorMessage === "Invalid verification strategy"
+            ) {
+                try {
+                    const emailSignIn = await signInClient.create({
+                        strategy: "email_code",
+                        identifier: email,
+                    });
+                    signInResource.current = emailSignIn;
+
+                    if (await completeSignIn(emailSignIn)) {
+                        return;
+                    }
+
+                    if (emailSignIn.status === "needs_first_factor") {
+                        setCodeMode("first");
+                        setStep("email_code");
+                        setError(
+                            "This account doesn't use a password. Enter the code sent to your email.",
+                        );
+                        return;
+                    }
+
+                    setError("Sign-in is not complete. Please try again.");
+                    return;
+                } catch {
+                    setError(
+                        "This account doesn't use a password. Continue with Google to sign in.",
+                    );
+                    return;
+                }
+            }
+
+            setError(error.errors?.[0]?.message || "Login failed");
         } finally {
             setLoader(false);
         }
+    };
+
+    const onCodeSubmit = async (data: CodeFormData) => {
+        setError(null);
+        setCodeLoading(true);
+
+        try {
+            const resource = signInResource.current;
+            if (!resource) {
+                throw new Error("SignIn instance is undefined.");
+            }
+
+            const result =
+                codeMode === "second"
+                    ? await resource.attemptSecondFactor({
+                          strategy: "email_code",
+                          code: data.code,
+                      })
+                    : await resource.attemptFirstFactor({
+                          strategy: "email_code",
+                          code: data.code,
+                      });
+
+            if (await completeSignIn(result)) {
+                return;
+            }
+
+            if (result.status === "needs_client_trust" || result.status === "needs_second_factor") {
+                setError("Additional verification is required.");
+                return;
+            }
+
+            setError("Sign-in is not complete. Please try again.");
+        } catch (error: any) {
+            setError(error.errors?.[0]?.message || "Invalid code. Please try again.");
+        } finally {
+            setCodeLoading(false);
+        }
+    };
+
+    const resetToCredentials = () => {
+        setStep("credentials");
+        setError(null);
+        codeForm.reset();
     };
 
     // handle forgot password
@@ -129,7 +277,14 @@ const LoginForm = ({ children, className }: Prop) => {
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 mt-4">
+                    <form
+                        onSubmit={
+                            step === "credentials"
+                                ? handleSubmit(onSubmit)
+                                : codeForm.handleSubmit(onCodeSubmit)
+                        }
+                        className="space-y-5 mt-4"
+                    >
                         <button
                             type="button"
                             onClick={handleGoogleSignIn}
@@ -163,25 +318,57 @@ const LoginForm = ({ children, className }: Prop) => {
                             </div>
                             Continue with Google
                         </button>
-                        <div className="space-y-3">
-                            <MyTextInput
-                                placeholder="Email"
-                                name="email"
-                                register={register}
-                                error={errors.email?.message}
-                            />
-                            <MyTextInput
-                                placeholder="Password"
-                                name="password"
-                                type="password"
-                                register={register}
-                                error={errors.password?.message}
-                            />
-                        </div>
+                        {step === "credentials" ? (
+                            <>
+                                <div className="space-y-3">
+                                    <MyTextInput
+                                        placeholder="Email"
+                                        name="email"
+                                        register={register}
+                                        error={errors.email?.message}
+                                    />
+                                    <MyTextInput
+                                        placeholder="Password"
+                                        name="password"
+                                        type="password"
+                                        register={register}
+                                        error={errors.password?.message}
+                                    />
+                                </div>
 
-                        {error && <p className="text-sm text-red-600">{error}</p>}
+                                {error && <p className="text-sm text-red-600">{error}</p>}
 
-                        <MyButton label={loading ? "Submiting ..." : "Sign in"} type="submit" />
+                                <MyButton
+                                    label={loading ? "Submiting ..." : "Sign in"}
+                                    type="submit"
+                                />
+                            </>
+                        ) : (
+                            <>
+                                {error && <p className="text-sm text-red-600">{error}</p>}
+
+                                <MyTextInput
+                                    placeholder="Enter code"
+                                    name="code"
+                                    type="text"
+                                    register={codeForm.register}
+                                    error={codeForm.formState.errors.code?.message}
+                                />
+
+                                <MyButton
+                                    label={codeLoading ? "Verifying..." : "Verify Code"}
+                                    type="submit"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={resetToCredentials}
+                                    className="text-[12px] text-white text-center cursor-pointer w-full"
+                                >
+                                    Use a different method
+                                </button>
+                            </>
+                        )}
                     </form>
 
                     <div className="flex flex-col w-full">

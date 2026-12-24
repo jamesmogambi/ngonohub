@@ -6,6 +6,8 @@ import { Category, CategoryResponse } from "@/types/category";
 import { notFound } from "next/navigation";
 import { getAllKeywords, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
     title: `Kenyan Porn Categories - Browse Local Adult Content | ${SITE_NAME}`,
     description:
