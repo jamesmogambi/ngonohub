@@ -2,6 +2,7 @@
 // Daily Telegram autopost cron endpoint.
 // Selects approved, not-yet-posted videos and posts them to a Telegram channel.
 // Protected by CRON_SECRET. All tracking is stored in MongoDB (never in memory).
+import { timingSafeEqual } from "crypto";
 import { getDatabase } from "@/lib/mongodb";
 import { VIDEO_COLLECTION, TELEGRAM_STATS_COLLECTION } from "@/lib/schemas";
 import { formatVideoSlug } from "@/lib/utils";
@@ -17,6 +18,43 @@ function getNairobiDate(): string {
 
 function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function safeEqual(a: string, b: string): boolean {
+    const left = Buffer.from(a);
+    const right = Buffer.from(b);
+    return left.length === right.length && timingSafeEqual(left, right);
+}
+
+function isAuthorized(request: Request): boolean {
+    const secret = process.env.CRON_SECRET;
+    if (!secret) return false;
+
+    const header = (request.headers.get("authorization") || "").trim();
+    const bearer = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim();
+    const token = bearer || header || request.headers.get("x-cron-secret")?.trim() || "";
+
+    return safeEqual(token, secret);
+}
+
+function parseBooleanFlag(value: unknown): boolean | undefined {
+    if (typeof value === "boolean") return value;
+    if (typeof value !== "string") return undefined;
+
+    switch (value.trim().toLowerCase()) {
+        case "true":
+        case "1":
+        case "yes":
+        case "on":
+            return true;
+        case "false":
+        case "0":
+        case "no":
+        case "off":
+            return false;
+        default:
+            return undefined;
+    }
 }
 
 async function ensureStats(db: any, todayDate: string, now: Date) {
@@ -49,20 +87,18 @@ async function readStats(db: any) {
 }
 
 async function incrementStats(db: any, todayDate: string, postsPerDay: number, now: Date) {
-    const result = await db
-        .collection(TELEGRAM_STATS_COLLECTION)
-        .findOneAndUpdate(
-            {
-                _id: STATS_ID,
-                date: todayDate,
-                todayCount: { $lt: postsPerDay },
-            },
-            {
-                $inc: { totalPosted: 1, todayCount: 1 },
-                $set: { lastRunAt: now },
-            },
-            { returnDocument: "after" },
-        );
+    const result = await db.collection(TELEGRAM_STATS_COLLECTION).findOneAndUpdate(
+        {
+            _id: STATS_ID,
+            date: todayDate,
+            todayCount: { $lt: postsPerDay },
+        },
+        {
+            $inc: { totalPosted: 1, todayCount: 1 },
+            $set: { lastRunAt: now },
+        },
+        { returnDocument: "after" },
+    );
     return result != null;
 }
 
@@ -143,31 +179,65 @@ async function sendTelegramMessage(
 }
 
 export async function GET(request: Request) {
-    // --- Auth ---
-    const authHeader = request.headers.get("authorization") || "";
-    const expected = `Bearer ${process.env.CRON_SECRET}`;
-    if (!process.env.CRON_SECRET || authHeader !== expected) {
+    return handlePostDaily(request);
+}
+
+export async function POST(request: Request) {
+    return handlePostDaily(request);
+}
+
+async function handlePostDaily(request: Request): Promise<Response> {
+    if (!isAuthorized(request)) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    try {
+        return await runPostDaily(request);
+    } catch (error) {
+        console.error("post-daily failed", error);
+        return Response.json(
+            {
+                error: "Internal server error",
+                detail: error instanceof Error ? error.message : "Unknown error",
+            },
+            { status: 500 },
+        );
+    }
+}
+
+async function runPostDaily(request: Request): Promise<Response> {
     // --- Env ---
     const botToken = process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
     const channelId = process.env.CHANNEL_ID || process.env.TELEGRAM_CHAT_ID;
     const postsPerDay = Number(process.env.POSTS_PER_DAY || 4);
     const baseUrl =
-        process.env.NEXT_PUBLIC_BASE_URL ||
-        process.env.BASE_URL ||
-        "https://ngonohub.site";
-
-    if (!botToken || !channelId) {
-        return Response.json(
-            { error: "BOT_TOKEN and CHANNEL_ID must be set" },
-            { status: 500 },
-        );
-    }
+        process.env.NEXT_PUBLIC_BASE_URL || process.env.BASE_URL || "https://ngonohub.site";
 
     const url = new URL(request.url);
-    const dryRun = url.searchParams.get("dryRun") === "true";
+    let dryRun =
+        parseBooleanFlag(url.searchParams.get("dryRun")) ??
+        parseBooleanFlag(url.searchParams.get("dry")) ??
+        false;
+
+    if (request.method === "POST") {
+        try {
+            const raw = await request.text();
+            const contentType = (request.headers.get("content-type") || "").toLowerCase();
+            let body: any = null;
+
+            if (raw) {
+                if (contentType.includes("application/json")) {
+                    body = JSON.parse(raw);
+                } else if (contentType.includes("application/x-www-form-urlencoded")) {
+                    body = Object.fromEntries(new URLSearchParams(raw));
+                }
+            }
+
+            if (body && typeof body === "object") {
+                dryRun = parseBooleanFlag(body.dryRun) ?? parseBooleanFlag(body.dry) ?? dryRun;
+            }
+        } catch {}
+    }
 
     const now = new Date();
     const todayDate = getNairobiDate();
@@ -184,11 +254,52 @@ export async function GET(request: Request) {
         date: todayDate,
     };
 
-    const todayCount: number = stats.date === todayDate ? (stats.todayCount || 0) : 0;
+    const todayCount: number = stats.date === todayDate ? stats.todayCount || 0 : 0;
     const remaining = Math.max(0, postsPerDay - todayCount);
+
+    if (dryRun) {
+        if (remaining === 0) {
+            return Response.json({
+                dryRun: true,
+                posted: 0,
+                failed: 0,
+                remaining: 0,
+                candidates: 0,
+                todayCount,
+                postsPerDay,
+                message: "Daily post limit reached.",
+            });
+        }
+
+        const candidates = await db
+            .collection(VIDEO_COLLECTION)
+            .find({ approved: true, postedAt: null })
+            .sort({ createdAt: 1 })
+            .limit(remaining)
+            .toArray();
+
+        const wouldPost = candidates.length;
+
+        return Response.json({
+            dryRun: true,
+            posted: wouldPost,
+            failed: 0,
+            remaining: Math.max(0, postsPerDay - (todayCount + wouldPost)),
+            candidates: wouldPost,
+            todayCount,
+            postsPerDay,
+            errors: [],
+            message: wouldPost === 0 ? "No approved, unposted videos available." : undefined,
+        });
+    }
+
+    if (!botToken || !channelId) {
+        return Response.json({ error: "BOT_TOKEN and CHANNEL_ID must be set" }, { status: 500 });
+    }
 
     let posted = 0;
     let failed = 0;
+    const errors: string[] = [];
 
     if (remaining > 0) {
         // Select candidates: approved, not yet posted. Oldest first.
@@ -199,41 +310,30 @@ export async function GET(request: Request) {
             .limit(remaining)
             .toArray();
 
+        const staleBefore = new Date(Date.now() - CLAIM_STALE_MS).toISOString();
+
         for (const video of candidates) {
             // --- Atomically claim the video (prevents duplicates on concurrent runs) ---
-            const claimed = await db
-                .collection(VIDEO_COLLECTION)
-                .findOneAndUpdate(
-                    {
-                        _id: video._id,
-                        approved: true,
-                        postedAt: null,
-                        $or: [
-                            { telegramClaimedAt: null },
-                            {
-                                telegramClaimedAt: {
-                                    $lt: new Date(
-                                        Date.now() - CLAIM_STALE_MS,
-                                    ).toISOString(),
-                                },
+            const claimed = await db.collection(VIDEO_COLLECTION).findOneAndUpdate(
+                {
+                    _id: video._id,
+                    approved: true,
+                    postedAt: null,
+                    $or: [
+                        { telegramClaimedAt: null },
+                        {
+                            telegramClaimedAt: {
+                                $lt: staleBefore,
                             },
-                        ],
-                    },
-                    { $set: { telegramClaimedAt: now.toISOString() } },
-                    { returnDocument: "after" },
-                );
+                        },
+                    ],
+                },
+                { $set: { telegramClaimedAt: now.toISOString() } },
+                { returnDocument: "after" },
+            );
 
             if (!claimed) {
                 // Already claimed by another run or already posted
-                continue;
-            }
-
-            if (dryRun) {
-                // Simulate without sending or changing state
-                await db
-                    .collection(VIDEO_COLLECTION)
-                    .updateOne({ _id: video._id }, { $unset: { telegramClaimedAt: "" } });
-                posted += 1;
                 continue;
             }
 
@@ -245,8 +345,8 @@ export async function GET(request: Request) {
             const photoUrl = video.thumbnail
                 ? video.thumbnail
                 : video.muxPlaybackId
-                    ? `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?width=1200&height=630&fit_mode=smartcrop`
-                    : undefined;
+                  ? `https://image.mux.com/${video.muxPlaybackId}/thumbnail.jpg?width=1200&height=630&fit_mode=smartcrop`
+                  : undefined;
 
             // --- Send ---
             let result = await sendTelegramMessage(botToken, channelId, text, photoUrl);
@@ -259,15 +359,13 @@ export async function GET(request: Request) {
 
             if (result.ok) {
                 // --- Mark posted (claim becomes the post record) ---
-                await db
-                    .collection(VIDEO_COLLECTION)
-                    .updateOne(
-                        { _id: video._id },
-                        {
-                            $set: { postedAt: now.toISOString() },
-                            $unset: { telegramClaimedAt: "" },
-                        },
-                    );
+                await db.collection(VIDEO_COLLECTION).updateOne(
+                    { _id: video._id },
+                    {
+                        $set: { postedAt: now.toISOString() },
+                        $unset: { telegramClaimedAt: "" },
+                    },
+                );
                 // --- Atomically increment stats (enforces daily ceiling) ---
                 await incrementStats(db, todayDate, postsPerDay, now);
                 posted += 1;
@@ -275,11 +373,9 @@ export async function GET(request: Request) {
                 // --- Release claim on error so it can be retried next run ---
                 await db
                     .collection(VIDEO_COLLECTION)
-                    .updateOne(
-                        { _id: video._id },
-                        { $unset: { telegramClaimedAt: "" } },
-                    );
+                    .updateOne({ _id: video._id }, { $unset: { telegramClaimedAt: "" } });
                 failed += 1;
+                errors.push(`${video._id}: ${result.error || "Unknown error"}`);
             }
         }
     }
@@ -289,10 +385,15 @@ export async function GET(request: Request) {
         totalPosted: 0,
         todayCount: 0,
     };
+    const todayTotal = finalStats.date === todayDate ? finalStats.todayCount || 0 : 0;
 
     return Response.json({
+        dryRun: false,
         posted,
         failed,
-        remaining: Math.max(0, postsPerDay - (finalStats.date === todayDate ? (finalStats.todayCount || 0) : 0)),
+        remaining: Math.max(0, postsPerDay - todayTotal),
+        todayCount: todayTotal,
+        postsPerDay,
+        errors: errors.slice(0, 20),
     });
 }
