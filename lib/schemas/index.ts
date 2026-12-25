@@ -57,6 +57,10 @@ export {
     type SupportTicketInsert,
     type SupportTicketUpdate,
 } from "./support-tickets";
+export {
+    TELEGRAM_STATS_COLLECTION,
+    type TelegramStats,
+} from "./telegram-stats";
 
 import { USER_COLLECTION } from "./users";
 import { VIDEO_COLLECTION } from "./videos";
@@ -65,6 +69,7 @@ import { COMMENT_COLLECTION } from "./comments";
 import { PLAYLIST_COLLECTION } from "./playlists";
 import { SEARCH_TERM_COLLECTION } from "./search-terms";
 import { SUPPORT_TICKET_COLLECTION } from "./support-tickets";
+import { TELEGRAM_STATS_COLLECTION } from "./telegram-stats";
 
 export const COLLECTIONS = [
     USER_COLLECTION,
@@ -74,6 +79,7 @@ export const COLLECTIONS = [
     PLAYLIST_COLLECTION,
     SEARCH_TERM_COLLECTION,
     SUPPORT_TICKET_COLLECTION,
+    TELEGRAM_STATS_COLLECTION,
 ] as const;
 
 export type CollectionName = (typeof COLLECTIONS)[number];

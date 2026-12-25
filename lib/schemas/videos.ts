@@ -22,6 +22,10 @@ export const VideoInsertSchema = z.object({
     comments: z.array(z.string()).default([]),
     createdAt: z.string().datetime().optional(),
     updatedAt: z.string().datetime().optional(),
+    // Telegram autopost fields
+    approved: z.boolean().default(false),
+    postedAt: z.string().datetime().optional().nullable(),
+    telegramClaimedAt: z.string().datetime().optional().nullable(),
     muxAssetId: z.string().optional().nullable(),
     muxPlaybackId: z.string().optional().nullable(),
     muxDuration: z.number().optional().nullable(),

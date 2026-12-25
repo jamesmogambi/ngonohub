@@ -31,13 +31,25 @@ const Footer = async () => {
                     </Link>
                 ))}
                 <Link
-                    href={"https://t.me/+-lwVsBB6p1lmZjVk"}
+                    href={"https://t.me/ngonohub_official"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={"font-normal text-[15px] flex items-center gap-2"}
                 >
                     <span>Telegram Channel</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3l10.491 6.898a2 2 0 0 1 0 3.396L5 21v-6"></path><path d="M12 18l8-4-8-4-8 4 8 4z"></path></svg>
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <path d="M5 3l10.491 6.898a2 2 0 0 1 0 3.396L5 21v-6"></path>
+                        <path d="M12 18l8-4-8-4-8 4 8 4z"></path>
+                    </svg>
                 </Link>
                 <Link
                     href={"/advertising"}
@@ -56,9 +68,7 @@ const Footer = async () => {
                 >
                     <RTA />
                 </Link>
-                <div className="text-[14px]  text-[#9292a9]">
-                    Copyright &copy; 2026 NgonoHub
-                </div>
+                <div className="text-[14px]  text-[#9292a9]">Copyright &copy; 2026 NgonoHub</div>
             </div>
         </div>
     );
