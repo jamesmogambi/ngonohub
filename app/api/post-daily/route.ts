@@ -293,9 +293,6 @@ export async function GET(request: Request) {
     return Response.json({
         posted,
         failed,
-        todayCount: finalStats.date === todayDate ? (finalStats.todayCount || 0) : 0,
-        totalPosted: finalStats.totalPosted || 0,
         remaining: Math.max(0, postsPerDay - (finalStats.date === todayDate ? (finalStats.todayCount || 0) : 0)),
-        dryRun,
     });
 }
