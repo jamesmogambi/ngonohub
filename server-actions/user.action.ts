@@ -163,6 +163,7 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
                 success: true,
                 data: serializeUser(existing),
                 message: "User already exists",
+                created: false,
             };
         }
 
@@ -203,6 +204,7 @@ export async function createUser(userInput: UserInput): Promise<UserResponse> {
             success: true,
             data: serializeUser(newDoc),
             message: "User created successfully in MongoDB",
+            created: true,
         };
     } catch (error) {
         console.error("Error creating user in MongoDB:", error);

@@ -8,6 +8,7 @@ import MyButton from "./MyButton";
 import { useSignUp } from "@clerk/nextjs/legacy";
 import { useClerk } from "@clerk/nextjs";
 import { createUser } from "@/server-actions/user.action";
+import { trackSignUp } from "@/lib/analytics";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import ErrorToast from "@/components/Toasts/ErrorToast";
@@ -83,6 +84,10 @@ const SignUpForm = () => {
                 if (!userResponse.success) {
                     setError(userResponse.error || "User creation failed");
                     return;
+                }
+
+                if (userResponse.created) {
+                    trackSignUp("email");
                 }
 
                 if (resource.createdSessionId && setActive) {

@@ -10,6 +10,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import React, { Suspense } from "react";
 import ScrollToTop from "@/components/ScrollToTop";
+import Script from "next/script";
 import { getAllKeywords, getGlobalDescription, getGlobalOgDescription, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 const geistSans = Geist({
@@ -123,6 +124,38 @@ export default function RootLayout({
     return (
         <html lang="en" dir="ltr">
             <head>
+                <script
+                    async
+                    src="https://www.googletagmanager.com/gtm.js?id=GTM-MBVV2L3G"
+                />
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            window.dataLayer = window.dataLayer || [];
+                            function gtag(){dataLayer.push(arguments);}
+                            gtag('js', new Date());
+                        `,
+                    }}
+                />
+
+                {process.env.NEXT_PUBLIC_GA_ID ? (
+                    <>
+                        <Script
+                            src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+                            strategy="afterInteractive"
+                        />
+                        <Script id="ga4-init" strategy="afterInteractive">
+                            {`
+                                window.dataLayer = window.dataLayer || [];
+                                function gtag(){dataLayer.push(arguments);}
+                                window.gtag = gtag;
+                                gtag('js', new Date());
+                                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
+                            `}
+                        </Script>
+                    </>
+                ) : null}
+
                 {/* ============================================
                     PRECONNECT & DNS PREFETCH - Performance
                     ============================================ */}

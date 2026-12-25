@@ -146,6 +146,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createUser } from "@/server-actions/user.action";
+import { trackSignUp } from "@/lib/analytics";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import { useClerk } from "@clerk/nextjs";
 import { useSignUp } from "@clerk/nextjs/legacy";
@@ -205,6 +206,10 @@ const VerifyEmailForm = () => {
                 });
                 if (!userResponse.success) {
                     throw new Error(userResponse.error || "User creation failed");
+                }
+
+                if (userResponse.created) {
+                    trackSignUp("email");
                 }
 
                 await setActive({ session: createdSessionId });

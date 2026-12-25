@@ -337,8 +337,8 @@ async function runPostDaily(request: Request): Promise<Response> {
                 continue;
             }
 
-            const slug = formatVideoSlug(video.title || "");
-            const link = `${baseUrl}/video/${video.videoId}/${slug}`;
+const slug = formatVideoSlug(video.title || "");
+const link = `${baseUrl}/video/${video.videoId}/${slug}?utm_source=telegram&utm_medium=channel&utm_campaign=${encodeURIComponent(video.videoId)}`;
             const text = `🔞 ${video.title}\n\n${link}`;
 
             // Compute thumbnail for the Telegram post

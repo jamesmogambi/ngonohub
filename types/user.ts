@@ -42,4 +42,5 @@ export interface UserResponse {
     data?: User | User[] | Video | Video[];
     error?: string;
     message?: string;
+    created?: boolean;
 }
