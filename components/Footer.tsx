@@ -38,17 +38,20 @@ const Footer = async () => {
                 >
                     <span>Telegram Channel</span>
                     <svg
-                        width="16"
-                        height="16"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="22"
+                        height="22"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
+                        aria-hidden="true"
                     >
-                        <path d="M5 3l10.491 6.898a2 2 0 0 1 0 3.396L5 21v-6"></path>
-                        <path d="M12 18l8-4-8-4-8 4 8 4z"></path>
+                        <path d="M3 10v4h4l11 5V5L7 10H3z" />
+                        <path d="M7 14l2 6h3l-2-5" />
+                        <path d="M21 10v4" />
                     </svg>
                 </Link>
                 <Link
@@ -68,7 +71,7 @@ const Footer = async () => {
                 >
                     <RTA />
                 </Link>
-                <div className="text-[14px]  text-[#9292a9]">Copyright &copy; 2026 NgonoHub</div>
+                <div className="text-[14px]  text-[#9292a9]">Copyright &copy; 2027 NgonoHub</div>
             </div>
         </div>
     );
