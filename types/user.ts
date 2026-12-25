@@ -5,6 +5,7 @@ export interface User {
     id: string;
     uid: string;
     username: string;
+    email?: string | null;
     dateOfBirth?: string | null;
     gender?: "MAN" | "FEMALE" | "SHEMALE" | null;
     country?: string | null;
@@ -23,7 +24,7 @@ export interface User {
 
 export interface UserInput {
     uid?: string;
-    username: string;
+    username?: string;
     email?: string;
     dateOfBirth?: Date | string | null;
     gender?: string | null;
@@ -41,4 +42,5 @@ export interface UserResponse {
     data?: User | User[] | Video | Video[];
     error?: string;
     message?: string;
+    created?: boolean;
 }

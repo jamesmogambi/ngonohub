@@ -1,7 +1,7 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Logo from "./Logo";
-import {ChevronDown, User} from "lucide-react";
+import { ChevronDown, User } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,15 +10,16 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {ValueNoneIcon} from "@radix-ui/react-icons";
+import { ValueNoneIcon } from "@radix-ui/react-icons";
 import SearchInput from "./SearchInput";
 import MobileNav from "./MobileNav";
 import LoginForm from "@/app/(auth)/signup/LoginForm";
 import Link from "next/link";
-import {useAuth, useClerk, useUser} from "@clerk/nextjs";
-import {useDialogStore} from "@/store/useDialogStore";
-import {capitalizeFirstLetter, getFirstLetterUppercase} from "@/lib/utils";
+import { useAuth, useClerk, useUser } from "@clerk/nextjs";
+import { useDialogStore } from "@/store/useDialogStore";
+import { capitalizeFirstLetter, getFirstLetterUppercase } from "@/lib/utils";
 import CountryFlag from "react-country-flag";
+import { saveUserInfo } from "@/server-actions/user.action";
 
 export const dropDownItems = [
     {
@@ -59,34 +60,50 @@ export const dropDownItems = [
 ];
 
 const countries = [
-    {code: "KE", name: "Kenya"},
-    {code: "TZ", name: "Tanzania"},
-    {code: "UG", name: "Uganda"},
-    {code: "RW", name: "Rwanda"},
-    {code: "BI", name: "Burundi"},
-    {code: "SS", name: "South Sudan"},
-    {code: "ET", name: "Ethiopia"},
-    {code: "SO", name: "Somalia"},
-    {code: "DJ", name: "Djibouti"},
-    {code: "ER", name: "Eritrea"},
-    {code: "ZA", name: "South Africa"},
-    {code: "BR", name: "Brazil"},
-    {code: "IN", name: "India"},
-    {code: "US", name: "USA"},
+    { code: "KE", name: "Kenya" },
+    { code: "TZ", name: "Tanzania" },
+    { code: "UG", name: "Uganda" },
+    { code: "RW", name: "Rwanda" },
+    { code: "BI", name: "Burundi" },
+    { code: "SS", name: "South Sudan" },
+    { code: "ET", name: "Ethiopia" },
+    { code: "SO", name: "Somalia" },
+    { code: "DJ", name: "Djibouti" },
+    { code: "ER", name: "Eritrea" },
+    { code: "ZA", name: "South Africa" },
+    { code: "BR", name: "Brazil" },
+    { code: "IN", name: "India" },
+    { code: "US", name: "USA" },
 ];
 
 const Header = () => {
-    const uid = "423636363";
+    const [selectedCountry, setSelectedCountry] = useState<string>("KE");
 
-    const {isSignedIn, sessionId, userId} = useAuth();
-    const {user} = useClerk();
-    // const user = useUser();
+    const { isSignedIn, sessionId, userId } = useAuth();
+    const { user } = useClerk();
 
-    // console.log("--logged in user--", user);
+    const { openDialog } = useDialogStore();
 
-    const {openDialog} = useDialogStore();
+    const [countryLoading, setCountryLoading] = useState(false);
 
-    const userCountry = (user?.publicMetadata as {country?: string})?.country || "KE";
+    useEffect(() => {
+        const stored = (user?.publicMetadata as { country?: string })?.country;
+        if (stored) setSelectedCountry(stored);
+    }, [user]);
+
+    const handleCountrySelect = async (code: string) => {
+        setSelectedCountry(code);
+        setCountryLoading(true);
+        try {
+            if (userId) {
+                await saveUserInfo({ country: code } as any);
+            }
+        } catch (err) {
+            console.error("Error saving country:", err);
+        } finally {
+            setCountryLoading(false);
+        }
+    };
 
     return (
         <>
@@ -95,45 +112,39 @@ const Header = () => {
 
                 <div className="flex items-center gap-3">
                     <DropdownMenu>
-                        <DropdownMenuTrigger
-                            className="bg-purple-darker hover:outline-none cursor-pointer flex items-center  h-[48px] w-auto px-3 justify-center gap-2">
+                        <DropdownMenuTrigger className="bg-purple-darker hover:outline-none cursor-pointer flex items-center  h-[48px] w-auto px-3 justify-center gap-2">
                             <div className="flex items-center gap-1">
                                 <CountryFlag
-                                    countryCode={userCountry}
+                                    countryCode={selectedCountry}
                                     svg
-                                    style={{width: "20px", height: "16px"}}
+                                    style={{ width: "20px", height: "16px" }}
                                 />
-                                <ChevronDown className="text-primary h-3 w-3 "/>
+                                <ChevronDown className="text-primary h-3 w-3 " />
                             </div>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                            className="bg-purple-darker border-0 outline-0 text-white py-4 rounded-none">
+                        <DropdownMenuContent className="bg-purple-darker border-0 outline-0 text-white py-4 rounded-none">
                             {countries.map((country) => (
-                                <DropdownMenuItem
-                                    key={country.code}
-                                    className="flex cursor-pointer items-center gap-4 focus:text-white focus:bg-purple-darker">
-                                    <div className="flex items-center gap-4">
-                                        <CountryFlag
-                                            countryCode={country.code}
-                                            svg
-                                            style={{width: "20px", height: "16px"}}
-                                        />
-                                        <span>{country.name}</span>
-                                    </div>
-                                </DropdownMenuItem>
+                        <DropdownMenuItem
+                            key={country.code}
+                            className={`flex cursor-pointer items-center gap-4 focus:text-white focus:bg-purple-darker ${
+                                selectedCountry === country.code ? "bg-purple-dark" : ""
+                            }`}
+                            onClick={() => handleCountrySelect(country.code)}
+                        >
+                            <div className="flex items-center gap-4">
+                                <CountryFlag
+                                    countryCode={country.code}
+                                    svg
+                                    style={{ width: "20px", height: "16px" }}
+                                />
+                                <span>{country.name}</span>
+                            </div>
+                        </DropdownMenuItem>
                             ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
 
-                    {/* <div className="bg-purple-darker  items-center justify-center h-[48px] px-3 inline-flex gap-2">
-            <div className="flex items-center gap-1">
-              <Image height={16} width={20} src={"/KE.svg"} alt="KE" priority />
-              <ChevronDown className="text-primary h-3 w-3 " />
-            </div>
-          </div> */}
-
-                    <div
-                        className="bg-purple-darker hover:bg-primary hover:text-white cursor-pointer flex items-center  h-[48px] w-[48px] justify-center gap-2">
+                    <div className="bg-purple-darker hover:bg-primary hover:text-white cursor-pointer flex items-center  h-[48px] w-[48px] justify-center gap-2">
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 24 24"
@@ -149,24 +160,21 @@ const Header = () => {
                     </div>
 
                     <DropdownMenu>
-                        <DropdownMenuTrigger
-                            className="bg-purple-darker hover:outline-none cursor-pointer flex items-center  h-[48px] w-auto px-3 justify-center gap-2">
-                            <ValueNoneIcon className="h-5 w-5"/>
-                            <ChevronDown className="text-primary h-3 w-3 "/>
+                        <DropdownMenuTrigger className="bg-purple-darker hover:outline-none cursor-pointer flex items-center  h-[48px] w-auto px-3 justify-center gap-2">
+                            <ValueNoneIcon className="h-5 w-5" />
+                            <ChevronDown className="text-primary h-3 w-3 " />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                            className="bg-purple-darker border-0 outline-0 text-white py-4 rounded-none">
+                        <DropdownMenuContent className="bg-purple-darker border-0 outline-0 text-white py-4 rounded-none">
                             {/* <DropdownMenuLabel>My Account</DropdownMenuLabel>
     <DropdownMenuSeparator /> */}
-                            <DropdownMenuItem
-                                className="flex items-center gap-4 focus:text-white focus:bg-purple-darker">
-                                <ValueNoneIcon className="h-8 w-8 text-white"/>
+                            <DropdownMenuItem className="flex items-center gap-4 focus:text-white focus:bg-purple-darker">
+                                <ValueNoneIcon className="h-8 w-8 text-white" />
                                 <span className=" ">Straight</span>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
 
-                    <SearchInput/>
+                    <SearchInput />
 
                     {isSignedIn ? (
                         <div>
@@ -176,18 +184,16 @@ const Header = () => {
               <ChevronDown className="text-primary h-3 w-3 " /> */}
 
                                     <div className="bg-purple-darker flex p-0.5  ">
-                                        <div
-                                            className="text-primary text-xl uppercase bg-purple-dark px-6 font-semibold p-3">
+                                        <div className="text-primary text-xl uppercase bg-purple-dark px-6 font-semibold p-3">
                                             {getFirstLetterUppercase(user?.username || "u")}
                                         </div>
                                         <div className="flex items-center text-base gap-2  px-6">
                                             {capitalizeFirstLetter(user?.username || "")}
-                                            <ChevronDown className="text-primary h-5 w-5"/>
+                                            <ChevronDown className="text-primary h-5 w-5" />
                                         </div>
                                     </div>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    className="bg-purple-darker space-y-2 border-0 outline-0 text-white py-4 rounded-none">
+                                <DropdownMenuContent className="bg-purple-darker space-y-2 border-0 outline-0 text-white py-4 rounded-none">
                                     {/* <DropdownMenuLabel>My Account</DropdownMenuLabel>
     <DropdownMenuSeparator /> */}
 
@@ -210,15 +216,14 @@ const Header = () => {
                     ) : (
                         // <LoginForm />
                         <LoginForm>
-                            <div
-                                className="bg-purple-darker cursor-pointer hover:bg-primary hover:text-white flex items-center  h-[48px] w-[48px] justify-center gap-2">
-                                <User className=""/>
+                            <div className="bg-purple-darker cursor-pointer hover:bg-primary hover:text-white flex items-center  h-[48px] w-[48px] justify-center gap-2">
+                                <User className="" />
                             </div>
                         </LoginForm>
                     )}
                 </div>
             </header>
-            <MobileNav className="flex lg:hidden"/>
+            <MobileNav className="flex lg:hidden" />
         </>
     );
 };

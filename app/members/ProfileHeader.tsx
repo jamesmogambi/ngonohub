@@ -92,10 +92,10 @@ const ProfileHeader = ({ className }: Prop) => {
                 </div>
 
                 <div className="flex flex-col gap-3 justify-center">
-                    <div className="flex items-center gap-3">
+                    {/* <div className="flex items-center gap-3">
                         <h2 className="capitalize ">{user?.username}</h2>
                         <Image alt="country" src={"/KE.svg"} height={20} width={30} priority />
-                    </div>
+                    </div> */}
 
                     <div
                         onClick={handleEditClick}

@@ -1,15 +1,20 @@
 // app/api/db-test/route.ts
-// Example API route demonstrating how to import and use the MySQL SQL client.
-import { sql } from "@/lib/db";
+// Example API route demonstrating MongoDB connection (replaces MySQL).
+import { ping } from "@/lib/mongodb";
+import { getDatabase } from "@/lib/mongodb";
+import { VIDEO_COLLECTION } from "@/lib/schemas";
 
 export async function GET() {
   try {
-    // Run a simple query to verify the database connection.
-    const result = await sql`SELECT NOW() AS current_time;`;
+    await ping();
+
+    const db = (await getDatabase()) as any;
+    const count = await db.collection(VIDEO_COLLECTION).countDocuments();
 
     return Response.json({
       success: true,
-      currentTime: result[0]?.current_time ?? null,
+      message: "MongoDB connected",
+      videoCount: count,
     });
   } catch (error) {
     console.error("Database query failed:", error);

@@ -146,8 +146,10 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createUser } from "@/server-actions/user.action";
+import { trackSignUp } from "@/lib/analytics";
 import SuccessToast from "@/components/Toasts/SuccessToast";
-import { useSignUp, useClerk } from "@clerk/nextjs";
+import { useClerk } from "@clerk/nextjs";
+import { useSignUp } from "@clerk/nextjs/legacy";
 
 const schema = z.object({
     code: z
@@ -184,20 +186,35 @@ const VerifyEmailForm = () => {
             const res = await signUp.attemptEmailAddressVerification({ code });
 
             if (res.createdUserId) {
-                const { createdUserId, username, createdSessionId } = res;
+                const { createdUserId, createdSessionId } = res;
+                const queryUsername = new URLSearchParams(window.location.search).get("username");
+                const email = signUp.emailAddress || "";
+                const baseUsername = (
+                    queryUsername ||
+                    res.username ||
+                    email.split("@")[0] ||
+                    "user"
+                )
+                    .replace(/[^a-zA-Z0-9_-]/g, "")
+                    .slice(0, 30);
+                const username = baseUsername || "user";
 
-                if (!username) {
-                    throw new Error("Username is required");
-                }
-
-                const userResponse = await createUser({ uid: createdUserId, username, email: signUp.emailAddress || "" });
+                const userResponse = await createUser({
+                    uid: createdUserId,
+                    username,
+                    email,
+                });
                 if (!userResponse.success) {
                     throw new Error(userResponse.error || "User creation failed");
                 }
 
+                if (userResponse.created) {
+                    trackSignUp("email");
+                }
+
                 await setActive({ session: createdSessionId });
                 toast.custom(() => <SuccessToast message="Sign Up successful" />);
-                window.location.href = "/";
+                router.push("/videos");
             }
         } catch (err: any) {
             console.error("❌ Error:", err);

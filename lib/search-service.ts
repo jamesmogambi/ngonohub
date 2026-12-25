@@ -1,5 +1,7 @@
 // lib/search-service.ts
-import { sql } from "./db";
+// Data fetching backed by MongoDB (replaces MySQL).
+import { getDatabase } from "@/lib/mongodb";
+import { SEARCH_TERM_COLLECTION } from "@/lib/schemas";
 
 export interface SearchTerm {
     id: string;
@@ -13,15 +15,27 @@ export class SearchService {
         if (!term || term.trim() === "") return;
 
         const normalizedTerm = term.trim().toLowerCase();
+        const now = new Date().toISOString();
 
         try {
-            await sql`
-                INSERT INTO search_terms (id, term, normalized_term, count, last_searched_at)
-                VALUES (${normalizedTerm}, ${normalizedTerm}, 1, NOW())
-                ON DUPLICATE KEY UPDATE
-                    count = count + 1,
-                    last_searched_at = NOW()
-            `;
+            const db = (await getDatabase()) as any;
+            await db
+                .collection(SEARCH_TERM_COLLECTION)
+                .updateOne(
+                    { _id: normalizedTerm },
+                    {
+                        $setOnInsert: {
+                            _id: normalizedTerm,
+                            term: normalizedTerm,
+                            normalizedTerm,
+                            createdAt: now,
+                            updatedAt: now,
+                        },
+                        $set: { lastSearchedAt: now, updatedAt: now },
+                        $inc: { count: 1 },
+                    },
+                    { upsert: true },
+                );
         } catch (error) {
             console.error("Error tracking search term:", error);
         }
@@ -29,18 +43,19 @@ export class SearchService {
 
     static async getPopularSearchTerms(limit = 10): Promise<SearchTerm[]> {
         try {
-            const rows = await sql`
-                SELECT id, term, count, last_searched_at
-                FROM search_terms
-                ORDER BY count DESC
-                LIMIT ${limit}
-            `;
+            const db = (await getDatabase()) as any;
+            const rows = await db
+                .collection(SEARCH_TERM_COLLECTION)
+                .find({})
+                .sort({ count: -1 })
+                .limit(limit)
+                .toArray();
 
-            return rows.map((row) => ({
-                id: row.id,
+            return rows.map((row: any) => ({
+                id: row._id,
                 term: row.term,
                 count: Number(row.count),
-                lastSearchedAt: row.last_searched_at ?? null,
+                lastSearchedAt: row.lastSearchedAt ?? null,
             }));
         } catch (error) {
             console.error("Error fetching popular search terms:", error);

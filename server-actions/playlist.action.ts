@@ -1,7 +1,9 @@
 // server-actions/playlist.action.ts
+// Data fetching backed by MongoDB (replaces MySQL).
 "use server";
 
-import { sql } from "@/lib/db";
+import { getDatabase } from "@/lib/mongodb";
+import { PLAYLIST_COLLECTION } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
 
 export interface Playlist {
@@ -31,10 +33,16 @@ export async function createPlaylist({
         const id = crypto.randomUUID();
         const now = new Date().toISOString();
 
-        await sql`
-            INSERT INTO playlists (id, title, description, user_id, videos, created_at, updated_at)
-            VALUES (${id}, ${title}, ${description || ""}, ${userId}, '[]', ${now}, ${now})
-        `;
+        const db = (await getDatabase()) as any;
+        await db.collection(PLAYLIST_COLLECTION).insertOne({
+            _id: id,
+            title,
+            description: description || "",
+            userId,
+            videos: [],
+            createdAt: now,
+            updatedAt: now,
+        });
 
         revalidatePath("/members");
 
@@ -51,21 +59,21 @@ export async function getPlaylistsByUserId(userId: string) {
             return { success: false, error: "Missing userId" };
         }
 
-        const rows = await sql`
-            SELECT id, title, description, user_id AS "userId", videos, created_at AS "createdAt", updated_at AS "updatedAt"
-            FROM playlists
-            WHERE user_id = ${userId}
-            ORDER BY created_at DESC
-        `;
+        const db = (await getDatabase()) as any;
+        const docs = await db
+            .collection(PLAYLIST_COLLECTION)
+            .find({ userId })
+            .sort({ createdAt: -1 })
+            .toArray();
 
-        const playlists = rows.map((row) => ({
-            id: row.id,
-            title: row.title,
-            description: row.description,
-            userId: row.userId,
-            videos: row.videos || [],
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
+        const playlists = docs.map((doc: any) => ({
+            id: doc._id,
+            title: doc.title,
+            description: doc.description,
+            userId: doc.userId,
+            videos: doc.videos || [],
+            createdAt: doc.createdAt,
+            updatedAt: doc.updatedAt,
         }));
 
         return { success: true, playlists };
@@ -87,15 +95,16 @@ export async function addVideoToPlaylist({
             return { success: false, error: "Playlist ID and Video ID are required" };
         }
 
-        const result = await sql`
-            SELECT videos FROM playlists WHERE id = ${playlistId}
-        `;
+        const db = (await getDatabase()) as any;
+        const result = await db
+            .collection(PLAYLIST_COLLECTION)
+            .findOne({ _id: playlistId });
 
-        if (result.length === 0) {
+        if (!result) {
             return { success: false, error: "Playlist not found" };
         }
 
-        const currentVideos: string[] = result[0].videos || [];
+        const currentVideos: string[] = result.videos || [];
 
         if (currentVideos.includes(videoId)) {
             return { success: false, message: "Video already in playlist" };
@@ -104,11 +113,12 @@ export async function addVideoToPlaylist({
         const updatedVideos = [...currentVideos, videoId];
         const now = new Date().toISOString();
 
-        await sql`
-            UPDATE playlists
-            SET videos = ${updatedVideos}, updated_at = ${now}
-            WHERE id = ${playlistId}
-        `;
+        await db
+            .collection(PLAYLIST_COLLECTION)
+            .updateOne(
+                { _id: playlistId },
+                { $set: { videos: updatedVideos, updatedAt: now } },
+            );
 
         return { success: true, message: "Video added to playlist" };
     } catch (error: any) {

@@ -8,7 +8,7 @@ import MyTextInput from "../MyTextInput";
 import MyButton from "../MyButton";
 import SuccessToast from "@/components/Toasts/SuccessToast";
 import { toast } from "sonner";
-import { useSignIn } from "@clerk/nextjs";
+import { useSignIn } from "@clerk/nextjs/legacy";
 import PasswordResetCodeForm from "./PasswordResetCodeForm";
 
 const schema = z

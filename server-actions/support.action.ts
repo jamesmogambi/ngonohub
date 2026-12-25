@@ -1,7 +1,9 @@
 // server-actions/support.action.ts
+// Data fetching backed by MongoDB (replaces MySQL).
 "use server";
 
-import { sql } from "@/lib/db";
+import { getDatabase } from "@/lib/mongodb";
+import { SUPPORT_TICKET_COLLECTION } from "@/lib/schemas";
 import nodemailer from "nodemailer";
 import fs from "fs";
 import path from "path";
@@ -90,10 +92,17 @@ export async function submitSupportForm(formData: FormData) {
             }
         }
 
-        await sql`
-            INSERT INTO support_tickets (id, subject, email, message, file_url, file_name, created_at, status)
-            VALUES (${crypto.randomUUID()}, ${subject}, ${email}, ${message}, ${fileUrl || null}, ${fileName || null}, NOW(), 'new')
-        `;
+        const db = (await getDatabase()) as any;
+        await db.collection(SUPPORT_TICKET_COLLECTION).insertOne({
+            _id: crypto.randomUUID(),
+            subject,
+            email,
+            message,
+            fileUrl: fileUrl || null,
+            fileName: fileName || null,
+            createdAt: new Date().toISOString(),
+            status: "new",
+        });
 
         const mailOptions = {
             from: process.env.EMAIL_USER,

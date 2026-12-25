@@ -3,7 +3,7 @@ import Link from "next/link";
 export const MobileLogo = () => {
     return (
         <Link href="/">
-            <img src="/logo.svg" alt="NgonoHub" className="h-10 w-auto" />
+            <img src="/logo.svg" alt="NgonoHub" className="h-12 w-auto" />
         </Link>
     );
 };

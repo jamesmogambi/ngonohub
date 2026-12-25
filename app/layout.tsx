@@ -10,6 +10,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import React, { Suspense } from "react";
 import ScrollToTop from "@/components/ScrollToTop";
+import Script from "next/script";
 import { getAllKeywords, getGlobalDescription, getGlobalOgDescription, getBaseUrl, SITE_NAME } from "@/lib/metadata";
 
 const geistSans = Geist({
@@ -44,11 +45,11 @@ export const metadata: Metadata = {
         siteName: SITE_NAME,
         images: [
             {
-                url: "/opengraph-image.jpg",
+                url: "/og/ngonohub-og.png",
                 width: 1200,
                 height: 630,
                 alt: `${SITE_NAME} - Premium Free Porn Videos From Kenya, Uganda, South Africa, India, USA, Brazil`,
-                type: "image/jpeg",
+                type: "image/png",
             },
         ],
         locale: "en_US",
@@ -121,153 +122,184 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <ClerkProvider>
-            <html lang="en" dir="ltr">
-                <head>
-                    {/* ============================================
-                        PRECONNECT & DNS PREFETCH - Performance
-                        ============================================ */}
-                    <link rel="preconnect" href="https://image.mux.com" />
-                    <link rel="dns-prefetch" href="https://image.mux.com" />
-                    <link rel="preconnect" href="https://cdn.sanity.io" />
-                    <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+        <html lang="en" dir="ltr">
+            <head>
+                <script
+                    async
+                    src="https://www.googletagmanager.com/gtm.js?id=GTM-MBVV2L3G"
+                />
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            window.dataLayer = window.dataLayer || [];
+                            function gtag(){dataLayer.push(arguments);}
+                            gtag('js', new Date());
+                        `,
+                    }}
+                />
 
-                    {/* ============================================
-                        FAVICON
-                        Static /favicon.ico + PNGs (reliable + legacy browsers).
-                        app/icon.tsx also provides a dynamic fallback link.
-                        ============================================ */}
-                    <link rel="icon" href="/favicon.ico" sizes="any" />
-                    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
-                    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+                {process.env.NEXT_PUBLIC_GA_ID ? (
+                    <>
+                        <Script
+                            src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+                            strategy="afterInteractive"
+                        />
+                        <Script id="ga4-init" strategy="afterInteractive">
+                            {`
+                                window.dataLayer = window.dataLayer || [];
+                                function gtag(){dataLayer.push(arguments);}
+                                window.gtag = gtag;
+                                gtag('js', new Date());
+                                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
+                            `}
+                        </Script>
+                    </>
+                ) : null}
 
-                    {/* Apple Touch Icon - iOS devices */}
-                    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+                {/* ============================================
+                    PRECONNECT & DNS PREFETCH - Performance
+                    ============================================ */}
+                <link rel="preconnect" href="https://image.mux.com" />
+                <link rel="dns-prefetch" href="https://image.mux.com" />
+                <link rel="preconnect" href="https://cdn.sanity.io" />
+                <link rel="dns-prefetch" href="https://cdn.sanity.io" />
 
-                    {/* Android Chrome - uses manifest.json */}
-                    <link rel="manifest" href="/manifest.json" />
+                {/* ============================================
+                    FAVICON
+                    Static /favicon.ico + PNGs (reliable + legacy browsers).
+                    app/icon.tsx also provides a dynamic fallback link.
+                    ============================================ */}
+                <link rel="icon" href="/favicon.ico" sizes="any" />
+                <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+                <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
 
-                    {/* ============================================
-                        ADDITIONAL META TAGS - AI & Search
-                        ============================================ */}
-                    {/* Content distribution */}
-                    <meta name="distribution" content="global" />
-                    <meta
-                        name="robots"
-                        content="index, follow, max-snippet:50, max-image-preview:large, max-video-preview:-1"
-                    />
+                {/* Apple Touch Icon - iOS devices */}
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
-                    {/* Geo targeting for local search */}
-                    <meta name="geo.region" content="KE" />
-                    <meta name="geo.placename" content="Kenya" />
-                    <meta name="geo.position" content="-1.286389;36.817223" />
-                    <meta name="ICBM" content="-1.286389, 36.817223" />
+                {/* Android Chrome - uses manifest.json */}
+                <link rel="manifest" href="/manifest.json" />
 
-                    {/* AI crawler specific meta tags */}
-                    <meta name="OAI-SearchBot" content="index, follow" />
-                    <meta name="PerplexityBot" content="index, follow" />
+                {/* ============================================
+                    ADDITIONAL META TAGS - AI & Search
+                    ============================================ */}
+                {/* Content distribution */}
+                <meta name="distribution" content="global" />
+                <meta
+                    name="robots"
+                    content="index, follow, max-snippet:50, max-image-preview:large, max-video-preview:-1"
+                />
 
-                    {/* Additional meta for better categorization */}
-                    <meta name="content-type" content="free porn video platform" />
-                    <meta name="platform" content="free porn entertainment" />
-                    <meta name="video-platform" content="true" />
-                    <meta name="has-video" content="true" />
+                {/* Geo targeting for local search */}
+                <meta name="geo.region" content="KE" />
+                <meta name="geo.placename" content="Kenya" />
+                <meta name="geo.position" content="-1.286389;36.817223" />
+                <meta name="ICBM" content="-1.286389, 36.817223" />
 
-                    {/* ============================================
-                        JSON-LD SCHEMA - Critical for AI understanding
-                        ============================================ */}
+                {/* AI crawler specific meta tags */}
+                <meta name="OAI-SearchBot" content="index, follow" />
+                <meta name="PerplexityBot" content="index, follow" />
+
+                {/* Additional meta for better categorization */}
+                <meta name="content-type" content="free porn video platform" />
+                <meta name="platform" content="free porn entertainment" />
+                <meta name="video-platform" content="true" />
+                <meta name="has-video" content="true" />
+
+                {/* ============================================
+                    JSON-LD SCHEMA - Critical for AI understanding
+                    ============================================ */}
 <script
-                        type="application/ld+json"
-                        dangerouslySetInnerHTML={{
-                            __html: JSON.stringify({
-                                "@context": "https://schema.org",
-                                "@type": "Organization",
-                                name: SITE_NAME,
-                                url: getBaseUrl(),
-                                logo: `${getBaseUrl()}/logo.png`,
-                                description:
-                                    "Premium Kenyan free porn videos and local XXX content from Kenya, Tanzania, Uganda, South Africa, India, USA and Brazil.",
-                                sameAs: [
-                                    `${getBaseUrl()}`,
-                                ],
-                                contactPoint: [
-                                    {
-                                        "@type": "ContactPoint",
-                                        contactType: "customer service",
-                                        email: "support@ngonohub.site",
-                                        availableLanguage: ["English", "Swahili"],
-                                    },
-                                ],
-                                areaServed: [
-                                    { "@type": "Country", name: "Kenya" },
-                                    { "@type": "Country", name: "Tanzania" },
-                                    { "@type": "Country", name: "Uganda" },
-                                    { "@type": "Country", name: "South Africa" },
-                                    { "@type": "Country", name: "India" },
-                                    { "@type": "Country", name: "United States" },
-                                    { "@type": "Country", name: "Brazil" },
-                                ],
-                            }),
-                        }}
-                    />
-                    <script
-                        type="application/ld+json"
-                        dangerouslySetInnerHTML={{
-                            __html: JSON.stringify({
-                                "@context": "https://schema.org",
-                                "@type": "WebSite",
-                                name: SITE_NAME,
-                                url: getBaseUrl(),
-                                description:
-                                    "Premium Kenyan free porn videos and local XXX content",
-                                potentialAction: {
-                                    "@type": "SearchAction",
-                                    target: `${getBaseUrl()}/search?q={search_term_string}`,
-                                    "query-input": "required name=search_term_string",
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "Organization",
+                            name: SITE_NAME,
+                            url: getBaseUrl(),
+                            logo: `${getBaseUrl()}/logo.png`,
+                            description:
+                                "Premium Kenyan free porn videos and local XXX content from Kenya, Tanzania, Uganda, South Africa, India, USA and Brazil.",
+                            sameAs: [
+                                `${getBaseUrl()}`,
+                            ],
+                            contactPoint: [
+                                {
+                                    "@type": "ContactPoint",
+                                    contactType: "customer service",
+                                    email: "support@ngonohub.site",
+                                    availableLanguage: ["English", "Swahili"],
                                 },
-                                audience: {
-                                    "@type": "Audience",
-                                    audienceType: "adult viewers",
-                                },
-                                inLanguage: "en",
-                                sameAs: [
-                                    `${getBaseUrl()}`,
-                                ],
-                            }),
-                        }}
-                    />
+                            ],
+                            areaServed: [
+                                { "@type": "Country", name: "Kenya" },
+                                { "@type": "Country", name: "Tanzania" },
+                                { "@type": "Country", name: "Uganda" },
+                                { "@type": "Country", name: "South Africa" },
+                                { "@type": "Country", name: "India" },
+                                { "@type": "Country", name: "United States" },
+                                { "@type": "Country", name: "Brazil" },
+                            ],
+                        }),
+                    }}
+                />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "WebSite",
+                            name: SITE_NAME,
+                            url: getBaseUrl(),
+                            description:
+                                "Premium Kenyan free porn videos and local XXX content",
+                            potentialAction: {
+                                "@type": "SearchAction",
+                                target: `${getBaseUrl()}/search?q={search_term_string}`,
+                                "query-input": "required name=search_term_string",
+                            },
+                            audience: {
+                                "@type": "Audience",
+                                audienceType: "adult viewers",
+                            },
+                            inLanguage: "en",
+                            sameAs: [
+                                `${getBaseUrl()}`,
+                            ],
+                        }),
+                    }}
+                />
 
-                    {/* Video Platform Schema */}
-                    <script
-                        type="application/ld+json"
-                        dangerouslySetInnerHTML={{
-                            __html: JSON.stringify({
-                                "@context": "https://schema.org",
-                                "@type": "CollectionPage",
-                                name: "NgonoHub Video Collection",
-                                description:
-                                    "Premium Kenyan free porn videos and local XXX content",
-                                about: {
-                                    "@type": "Thing",
-                                    name: "Kenyan Free Porn Entertainment",
-                                },
-                                hasPart: {
-                                    "@type": "VideoObject",
-                                    name: "Kenyan Free Porn Videos",
-                                    description: "Exclusive Kenyan free porn content in HD",
-                                thumbnailUrl:
-                                    `${getBaseUrl()}/opengraph-image.jpg`,
-                                    contentUrl: `${getBaseUrl()}`,
-                                    uploadDate: new Date().toISOString(),
-                                    duration: "PT10M",
-                                },
-                            }),
-                        }}
-                    />
-                </head>
-                <body
-                    className={`${geistSans.variable} ${geistMono.variable} antialiased flex min-h-screen h-screen flex-1 flex-row overflow-y-hidden`}
-                >
+                {/* Video Platform Schema */}
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "CollectionPage",
+                            name: "NgonoHub Video Collection",
+                            description:
+                                "Premium Kenyan free porn videos and local XXX content",
+                            about: {
+                                "@type": "Thing",
+                                name: "Kenyan Free Porn Entertainment",
+                            },
+                            hasPart: {
+                                "@type": "VideoObject",
+                                name: "Kenyan Free Porn Videos",
+                                description: "Exclusive Kenyan free porn content in HD",
+                            thumbnailUrl:
+                                `${getBaseUrl()}/opengraph-image.jpg`,
+                                contentUrl: `${getBaseUrl()}`,
+                                uploadDate: new Date().toISOString(),
+                                duration: "PT10M",
+                            },
+                        }),
+                    }}
+                />
+            </head>
+            <body
+                className={`${geistSans.variable} ${geistMono.variable} antialiased flex min-h-screen h-screen flex-1 flex-row overflow-y-hidden`}
+            ><ClerkProvider>
                     <main id="page-top" className="flex-1 overflow-y-auto">
                         <div className="p-6 px-8 flex-1">
                             <Header />
@@ -288,8 +320,7 @@ export default function RootLayout({
                         position="top-right"
                         duration={10000}
                     />
-                </body>
-            </html>
-        </ClerkProvider>
+                </ClerkProvider></body>
+        </html>
     );
 }

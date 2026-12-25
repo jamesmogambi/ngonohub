@@ -12,6 +12,10 @@ import {cn} from "@/lib/utils";
 import {ChevronDown, X} from "lucide-react";
 import React, {useState} from "react";
 
+interface Option {
+    [key: string]: string | number | boolean;
+}
+
 interface Props {
     name: string;
     type?: string;
@@ -20,34 +24,42 @@ interface Props {
     isMust?: boolean;
     className?: string;
     label: string;
-    options: string[];
+    options: string[] | Option[];
     placeholder?: string;
     onChange: (value: any, name: any) => void;
     value?: any;
     defaultValue?: any;
     inputClass?: string;
+    optionLabel?: keyof Option;
+    optionValue?: keyof Option;
 }
 
 const SelectInput = ({
-                         name,
-                         type = "text",
-                         register,
-                         error,
-                         isMust = false,
-                         className = "",
-                         options,
-                         label,
-                         placeholder = "- Select -",
-                         onChange,
-                         value,
-                         defaultValue,
-                         inputClass,
-                     }: Props) => {
-    // const handleSelectChange = (value: string) => {
-    //     if (onChange) {
-    //       onChange(value, name); // Call the onChange handler with the selected value
-    //     }
-    //   };
+    name,
+    type = "text",
+    register,
+    error,
+    isMust = false,
+    className = "",
+    options,
+    label,
+    placeholder = "- Select -",
+    onChange,
+    value,
+    defaultValue,
+    inputClass,
+    optionLabel,
+    optionValue,
+}: Props) => {
+    const getOptionLabel = (opt: string | Option): string => {
+        if (typeof opt === "string") return opt;
+        return String(opt[optionLabel || "name"]);
+    };
+
+    const getOptionValue = (opt: string | Option): string => {
+        if (typeof opt === "string") return opt;
+        return String(opt[optionValue || "name"]);
+    };
 
     return (
         <div className={cn("", className)}>
@@ -71,15 +83,19 @@ const SelectInput = ({
                     <SelectGroup>
                         <SelectLabel>Select</SelectLabel>
 
-                        {options.map((i) => (
-                            <SelectItem
-                                key={i}
-                                className="rounded-none focus:text-white focus:bg-purple-dark"
-                                value={i}
-                            >
-                                {i}
-                            </SelectItem>
-                        ))}
+                        {options.map((opt) => {
+                            const labelVal = getOptionLabel(opt);
+                            const valueVal = getOptionValue(opt);
+                            return (
+                                <SelectItem
+                                    key={valueVal}
+                                    className="rounded-none focus:text-white focus:bg-purple-dark"
+                                    value={valueVal}
+                                >
+                                    {labelVal}
+                                </SelectItem>
+                            );
+                        })}
                     </SelectGroup>
                 </SelectContent>
             </Select>
